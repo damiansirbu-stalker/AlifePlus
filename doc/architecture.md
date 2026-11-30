@@ -489,7 +489,7 @@ Invariants:
 - Pure veto: no item transfer, no money, no save-side effect beyond the ledger.
 - No frame or timer hook: recording is death-driven, the block fires on the player's input or the engine's throttled corpse scan (once per 250ms per NPC), and the ray runs only for a claimed, in-range corpse.
 
-Release (current). A claim ends by time (per-flow freshness, then the 6h sweep) or by the owner squad or the actor leaving the radius or losing the line. It does not end when the body is looted, so an emptied corpse stays claimed for the freshness window. The fair-release rework (todo-alifeplus-next.md) changes this to clear-on-loot and makes the near_actor wrapper authoritative over the vanilla radius; not yet implemented.
+Release. A claim ends by time (per-flow freshness, then the 6h sweep) or by the owner squad or the actor leaving the radius or losing the line. It does not end when the body is looted, so an emptied corpse stays claimed for the freshness window.
 
 ### Faction market (ap_ext_market)
 
@@ -779,7 +779,7 @@ NONE (disabled or no entries), NO_TEMPLATES, NO_MSG, NO_SENDER, SENT.
 
 ### Content
 
-ui_st_ap_news.xml ships per locale (eng, rus). Per-consequence templates plus mutant faction and species display plurals plus ago strings. Validator enforces id-set parity between locales.
+ui_st_ap_news.xml ships per locale (eng, rus). Per-consequence templates plus mutant faction and species display plurals plus ago strings. The validator checks that both locales ship, that numbered pools run without gaps, that no text is empty, that every `#slot#` resolves, and that no `$$ACTION_*` token appears.
 
 ---
 
