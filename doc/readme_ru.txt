@@ -1,4 +1,4 @@
-- Версия: 1.8.10-snapshot (xlibs 1.9.1, demonized latest)
+- Версия: 1.8.10-snapshot (xlibs 1.10.2, demonized latest)
 - Changelog: https://github.com/damiansirbu-stalker/AlifePlus/blob/main/doc/changelog
 - Health: https://damiansirbu-stalker.github.io/AlifePlus/health/
 - JitProfiler: https://damiansirbu-stalker.github.io/AlifePlus/jitprofiler/
