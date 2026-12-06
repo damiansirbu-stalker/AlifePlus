@@ -540,10 +540,10 @@ Reset ALL to Defaults restores every setting to factory state and takes effect o
 Reset ALL to Stateless Defaults restores factory state, then disables trade, item consumption, stash fill, stash loot, smart ownership, and alpha creature modifications.
 AlifePlus dispatch and travel still run. Use the stateless preset on installs where another mod owns those systems.
 
-Presets:
-  Calm Zone: A-Life Rate 4, Cause Budget 5, Consequence Budget 1, Global Rate Limit 2
-  Vanilla+: A-Life Rate 5, Cause Budget 20, Consequence Budget 2, Global Rate Limit 5 (defaults)
-  Chaotic: A-Life Rate 20+, Cause Budget 30+, Consequence Budget 5+, Global Rate Limit 15+
+Suggested values, set by hand, with every cause budget set to the same value:
+  Calm Zone: A-Life Rate 4, cause budgets 5, Consequence budget 1, Global consequence rate limit 2
+  Defaults: A-Life Rate 5, cause budgets 20, Consequence budget 2, Global consequence rate limit 5
+  Chaotic: A-Life Rate 20, cause budgets 30, Consequence budget 5, Global consequence rate limit 15
 
 ---
 
