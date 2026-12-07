@@ -240,30 +240,34 @@ Each MCM cause section uses one tag widget (`_tag()`, faded khaki) per per-cause
 ### Line order inside the tag
 
 ```
-Cause: <Display Name> Available    ← radiant; "Available" suffix only on radiant
-Cause: <Display Name>              ← reactive consequence
-Desc: <one short sentence; no implementation jargon>
-Range: <eye | radio | scent>
-Period: <active | dormant>         ← radiant only; reactions omit
-Rules: <semicolon-separated clauses, max 3 words each>
+Cause: <Display Name> Available    ← radiant cause; "Available" suffix only on radiant
+Cause: <Display Name>              ← reactive cause
+Desc: <one sentence>
+Rules: <semicolon-separated clauses, in the order below>
 ```
 
-Range and Period are intrinsic properties of the cause, separated from filter rules. Reactions omit `Period:` (they fire on engine events, not gated by squad period).
+A consequence block puts `Desc` first, then `Cause`, then `Rules`. A radiant consequence has no `Rules` line, because its rules ran in its cause.
+
+A cause's Desc states only the event, never a consequence: causes and consequences are decoupled, and any consequence may answer the cause.
+A radiant cause's Desc names what the squad found ("A hungry squad finds a campfire to eat at"), and a reactive cause's Desc names what happened ("An alpha mutant is killed").
+A consequence's Desc names what the squad does, with the code's own verb: chase, scavenge, investigate, loot, revenge, support, flee, hunt, help, rob, haunt, conquer, swarm, infest.
 
 ### Rules clause order
 
-Semicolon-separated, always in this order:
+Semicolon-separated, always in this order, a slot left out when the code has no such check:
 
-1. `alignment_<set>`
-2. `personality(<TRAIT>, <TRAIT>)`; adjacent to alignment
-3. world-state predicate (`not at base`, `stash non-empty`, `items >= min`, etc.)
-4. threshold mechanism (`Hull(<drive>)` or `MVT(<cause>)`)
-
-Alignment and personality always sit adjacent at the front. Branch-specific clauses (state, threshold) follow.
+1. range: `eye range`, `radio range`, `scent range`, or `other maps` for off-map causes
+2. time, radiant causes only: `day`, `night`, `any time`, or `day (night for nocturnal species)`
+3. who: the alignment label (`outlaw stalkers`, `non-cowardly mutants`)
+4. `personality(<trait>, <trait>)`, an inverted trait written `low <trait>`
+5. world-state predicates (`not at base`, `stash non-empty`, `map population share`)
+6. caps (`travel cap`, `max faction smarts per level`)
+7. `tactically sound`, radiant only
+8. timing: `need overdue` for needs, `instinct overdue` for instincts, `revisit overdue` for opportunities
 
 ### Clause brevity
 
-Max 3 words per clause. Hyphenated compounds count as one word; formal vocabulary forms like `personality(territory, aggression)`, `Hull(<drive>)`, `MVT(<cause>)` count as one token regardless of inner length. Union alignments (multi-set merges) use a single short label (`non-cowardly mutants`, `non-ecologist stalkers`) rather than enumerating the members. If a clause naturally needs more than 3 words, coin a shorter label or split it into two clauses.
+Max 3 words per clause. Hyphenated compounds count as one word, and `personality(territory, aggression)` counts as one token regardless of inner length. Union alignments (multi-set merges) use a single short label (`non-cowardly mutants`, `non-ecologist stalkers`) rather than enumerating the members. If a clause naturally needs more than 3 words, coin a shorter label or split it into two clauses.
 
 ### Display name vs code identifier
 
@@ -275,7 +279,7 @@ For radiant causes only, the display name carries the suffix ` Available` on the
 
 ### No identifiers in MCM
 
-Never put `_`-joined programmer identifiers (`area_conquer`, `stash_loot`, `cause_area_infest_threshold`) in user-facing MCM text; slider labels, descriptions, tag bodies. Use the display-name form (`Area Conquer`, `Stash Loot`) inside formal vocabulary, and plain English everywhere else. The cfg-key (`cause_area_conquer_threshold`) lives in code only; the user sees `MVT(Area Conquer)`.
+Never put `_`-joined programmer identifiers (`area_conquer`, `stash_loot`, `cause_area_infest_threshold`) in user-facing MCM text; slider labels, descriptions, tag bodies. Use the display-name form (`Area Conquer`, `Stash Loot`) inside formal vocabulary, and plain English everywhere else. The cfg-key (`cause_area_conquer_threshold`) lives in code only; the player sees `MVT(Area Conquer)`.
 
 `alignment_<set>` is internal vocabulary for technical docs (architecture.md, this file, integration.md) only. User-facing MCM text uses plain English instead:
 
@@ -301,7 +305,7 @@ Never put `_`-joined programmer identifiers (`area_conquer`, `stash_loot`, `caus
 
 Family with multiple specific causes (area, stash, needs, instincts): slide banner at the top (no umbrella tag), then for each specific cause: a self-contained sub-cause tag (`Cause:` line) and the cause's settings (toggle, any branch-only sliders), separated by line dividers.
 
-Drive-grouped families (needs, instincts): threshold slider is per-drive, while toggles are per-answer (a drive may have multiple answers, e.g. slumber has slumber_field/slumber_lair/slumber_surge). Threshold sliders are rendered together at the end of the page after a `div_drives` divider, one per drive. Caller-facing label on each threshold tells the user which drive it affects.
+Drive-grouped families (needs, instincts): threshold slider is per-drive, while toggles are per-answer (a drive may have multiple answers, e.g. slumber has slumber_field/slumber_lair/slumber_surge). Threshold sliders are rendered together at the end of the page after a `div_drives` divider, one per drive. Caller-facing label on each threshold tells the player which drive it affects.
 
 Family with a single cause (alpha, alphakill, massacre, squadkill, basekill, wounded, harvest): just one tag, no sub-divisions.
 
