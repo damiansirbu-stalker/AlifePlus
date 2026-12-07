@@ -241,49 +241,50 @@
     <text>Framework</text>
   </string>
   <string id="ui_mcm_ap_framework_desc">
-    <text>Event pipeline controls. The ap_squad_on_change sweep produces squad events at exactly the A-Life Rate, split between the player's map and background maps by the A-Life Ratio. Cause and Consequence budgets cap what the events may do to the world.</text>
+    <text>The framework paces the whole mod. A-Life Rate sets how often squads get a turn, A-Life Ratio splits the turns and the reactions between you and the rest of the Zone, and the budgets cap how much the world may change each minute.</text>
   </string>
   <string id="ui_mcm_ap_framework_alife_ratio">
     <text>A-Life Ratio</text>
   </string>
   <string id="ui_mcm_ap_framework_alife_ratio_desc">
-    <text>How the produced events are split between the player's map and background maps, similar to X-Ray's original going speed. Higher values favor the player's map (8 gives about 4 of 5 events to it). Zero splits evenly. Negative values favor background maps.</text>
+    <text>How squad turns split between your map and the other maps, and reactions between near you and farther away. Higher favors your side, and 8 gives it about 4 of 5. Below 0 favors the far side. At 0 the turns split evenly and every reaction passes.</text>
   </string>
   <string id="ui_mcm_ap_framework_alife_rate">
     <text>A-Life Rate</text>
   </string>
   <string id="ui_mcm_ap_framework_alife_rate_desc">
-    <text>[events per minute]\nHow many squads get their moment of attention each minute, across all maps. An event is not an action: it is one look at one real squad in the live simulation. Whether that squad then does something, and what, follows from its own state at that moment: hunger, fear, losses, territory, opportunities around it. Most looks end with the squad carrying on as it was. Squads whose situation really changed are looked at first, quiet squads take turns. This setting paces the simulation, it does not script it. Direct reactive events (deaths, item use) are separate.</text>
+    <text>[events per minute]
+How many squads get a turn each minute, across all maps. A turn is a look at a squad, and most squads carry on as they were. Squads whose situation changed go first, and deaths and item use set off reactions apart from this.</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_reactions">
     <text>Reactions budget</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_reactions_desc">
-    <text>Max reaction publishes per 60s (massacre, squadkill, basekill, wounded, harvest, alpha, alphakill).</text>
+    <text>At most this many reactions in a minute, across every reaction cause.</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_per_causer">
     <text>Reactions per causer</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_per_causer_desc">
-    <text>Max reactions a single source entity may trigger within 1 in-game hour. The causer is the killer, the wounded NPC, or the artefact taker (actor or NPC). Stops uneven situations where one source dominates the reactions: a hostile map where the player is the only enemy, a lone predator clearing out a lair, or a single squad on a long killing spree.</text>
+    <text>At most this many reactions a single killer, wounded stalker or artefact taker sets off in a game hour. It keeps a lone source from driving them all, like the player fighting alone on a map or a predator clearing a lair.</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_needs">
     <text>Needs budget</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_needs_desc">
-    <text>Max stalker-needs publishes per 60s (hunger, sleep, rest, heal, shelter, money, supply, job, social).</text>
+    <text>At most this many needs in a minute, across every need cause.</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_instincts">
     <text>Instincts budget</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_instincts_desc">
-    <text>Max mutant-instinct publishes per 60s (scatter, feed, slumber, roam, pack).</text>
+    <text>At most this many instincts in a minute, across every instinct cause.</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_opportunities">
     <text>Opportunities budget</text>
   </string>
   <string id="ui_mcm_ap_framework_cause_max_opportunities_desc">
-    <text>Max territorial-opportunity publishes per 60s (stash interactions, area conquest, swarm, infest).</text>
+    <text>At most this many opportunities in a minute, across every opportunity cause.</text>
   </string>
   <string id="ui_mcm_ap_framework_consequence_max_events">
     <text>Consequence budget</text>
@@ -292,41 +293,41 @@
     <text>[per minute]\nEach consequence fires at most this many times a minute, spaced evenly. At 4, a consequence waits at least 15 seconds between firings.</text>
   </string>
   <string id="ui_mcm_ap_framework_global_consequence_max_events">
-    <text>Global consequence rate limit</text>
+    <text>Global budget</text>
   </string>
   <string id="ui_mcm_ap_framework_global_consequence_max_events_desc">
-    <text>[per minute]\nThe consequences of squad events fire at most this many times a minute, all together. Reactions do not count toward it. Once the limit is reached, squad events are skipped until the oldest firing is a minute old, whatever the A-Life Rate.</text>
+    <text>[per minute]\nThe consequences of squad turns fire at most this many times a minute, all together. Reactions do not count toward it. Once the limit is reached, turns are skipped until the oldest firing is a minute old, whatever the A-Life Rate.</text>
   </string>
   <string id="ui_mcm_ap_framework_allow_external_ownership">
     <text>Allow external ownership</text>
   </string>
   <string id="ui_mcm_ap_framework_allow_external_ownership_desc">
-    <text>When enabled, other mods can register squad ownership. AP will not touch squads owned by other mods (Warfare, BAO, etc). When disabled, AP ignores external ownership claims and controls all eligible squads.</text>
+    <text>Another mod that drives squads can claim them, and AlifePlus leaves those squads alone. If you turn this off, AlifePlus ignores the claims and directs every eligible squad.</text>
   </string>
   <string id="ui_mcm_ap_framework_emission_override">
     <text>Emission override</text>
   </string>
   <string id="ui_mcm_ap_framework_emission_override_desc">
-    <text>During an emission or a psi storm, AlifePlus hands every squad it directs near you back to the game, which sends it to shelter. It gives no new orders until the emission ends. Outpost residents out in the open move to the nearest shelter their faction may enter, and go home afterwards.</text>
+    <text>In an emission or a psi storm, the squads AlifePlus directs near you go back to the game, which sends them to shelter, and get no new orders until it ends. Outpost residents in the open walk to shelter and home afterwards.</text>
   </string>
   <!-- ==================== FLAVOR ==================== -->
   <string id="ui_mcm_ap_flavor_dynamic_jobs_title">
     <text>Dynamic jobs</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_desc">
-    <text>A calm stalker near you takes a short job where he stands, then returns to his routine. Vanilla hands out jobs only through smart terrain slots. Here the stalker's situation picks the job. The universal jobs are a smoke, a drink, the PDA, binoculars and a guard stance. Within 30 m of an artefact anomaly he sweeps a detector or searches the ground, and with a mutant close he turns wary. A squad leader gives orders and a squad laughs and spars. Army, Duty, Mercenaries and Monolith drill, bandits and renegades sway drunk. The system skips a stalker who is running, crouching, wounded, talking or alert. An enemy or danger ends the job at once.</text>
+    <text>A calm stalker near you takes a short job where he stands, picked by his situation, most often a smoke, a drink, the PDA or binoculars, then returns to his routine. Near an artefact anomaly he sweeps a detector, and with mutants close he turns wary. A leader gives orders, a squad laughs and spars, military factions drill and bandits sway drunk. An enemy or danger ends the job at once, and a running, crouching, wounded, talking or alert stalker is never picked.</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_enabled">
     <text>Enable dynamic jobs</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_enabled_desc">
-    <text>Turns dynamic jobs on or off.</text>
+    <text>Calm stalkers near you take short jobs where they stand, then return to their routine.</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_radius_m">
     <text>Radius (meters)</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_radius_m_desc">
-    <text>Only stalkers within this distance of you take a job. Smaller keeps the jobs where you can see them.</text>
+    <text>Only stalkers within this distance of you take a job. A smaller radius keeps the jobs where you can see them.</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_hold_sec">
     <text>Job length (seconds)</text>
@@ -335,13 +336,13 @@
     <text>How long the job holds before the stalker returns to his routine.</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_npc_cooldown_sec">
-    <text>Per-stalker cooldown (seconds)</text>
+    <text>Stalker cooldown (s)</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_npc_cooldown_sec_desc">
-    <text>Minimum real seconds before the same stalker takes another job.</text>
+    <text>Real seconds before the same stalker can take another job.</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_global_cooldown_sec">
-    <text>Global cooldown (seconds)</text>
+    <text>Global cooldown (s)</text>
   </string>
   <string id="ui_mcm_ap_flavor_dynamic_jobs_dynamic_jobs_global_cooldown_sec_desc">
     <text>At least this many real seconds pass between any two jobs. A crowded camp never plays several at once.</text>
@@ -352,43 +353,43 @@
     <text>News</text>
   </string>
   <string id="ui_mcm_ap_news_desc">
-    <text>PDA gossip composer. Zone events (kills, conquests, raids, mutant activity) are recorded as they happen, then periodically composed into radio chatter and delivered via PDA by an event-connected stalker.</text>
+    <text>Your PDA carries radio gossip about what squads do across the Zone, told by a stalker tied to each event. Fights, conquests, raids and mutant activity are told some time after they happen, while stalkers near you chatter about what happens around you at once.</text>
   </string>
   <string id="ui_mcm_ap_news_news_enabled">
     <text>Enable news</text>
   </string>
   <string id="ui_mcm_ap_news_news_enabled_desc">
-    <text>Master toggle for the PDA news composer. When disabled, no gossip is dispatched. Event recording continues regardless.</text>
+    <text>The radio gossip on your PDA. If you turn this off, no gossip is sent, but events are still recorded for when you turn it back on.</text>
   </string>
   <string id="ui_mcm_ap_news_chatter_enabled">
     <text>Enable chatter</text>
   </string>
   <string id="ui_mcm_ap_news_chatter_enabled_desc">
-    <text>Local, immediate lines about what is happening near you, spoken by a nearby stalker on the PDA feed the instant it happens. Disable to mute them.</text>
+    <text>Stalkers near you speak on the PDA feed the moment something happens around you. If you turn this off, they stay quiet.</text>
   </string>
   <string id="ui_mcm_ap_news_chatter_interval_sec">
-    <text>Chatter interval (seconds)</text>
+    <text>Chatter gap (s)</text>
   </string>
   <string id="ui_mcm_ap_news_chatter_interval_sec_desc">
-    <text>Minimum real seconds between chatter lines. When many events fire at once, this drops the extras so the feed is not flooded.</text>
+    <text>Real seconds between chatter lines. When many things happen at once, the extra lines are dropped and the feed stays readable.</text>
   </string>
   <string id="ui_mcm_ap_news_news_interval_min_sec">
-    <text>Compose interval min</text>
+    <text>Min wait (s)</text>
   </string>
   <string id="ui_mcm_ap_news_news_interval_min_sec_desc">
-    <text>[seconds]\nMinimum delay between PDA messages. Each tick picks a random delay between min and max, so cadence feels human instead of mechanical.</text>
+    <text>[seconds]\nThe shortest wait between gossip messages. Each wait is picked at random between the min and the max, and the radio keeps no fixed rhythm.</text>
   </string>
   <string id="ui_mcm_ap_news_news_interval_max_sec">
-    <text>Compose interval max</text>
+    <text>Max wait (s)</text>
   </string>
   <string id="ui_mcm_ap_news_news_interval_max_sec_desc">
-    <text>[seconds]\nMaximum delay between PDA messages. Higher means a quieter Zone overall. Set min and max to the same value for fixed cadence.</text>
+    <text>[seconds]\nThe longest wait between gossip messages. A higher value makes a quieter Zone, and if you set the min and max equal, messages come at a fixed pace.</text>
   </string>
   <string id="ui_mcm_ap_news_news_scope">
     <text>News scope</text>
   </string>
   <string id="ui_mcm_ap_news_news_scope_desc">
-    <text>Which faction radios you tune into. Own faction only: only your faction speaks. Own and allies: your faction plus factions friendly to you. Any non-enemy: any stalker from a faction not hostile to you. Secret faction channels (Monolith, Army, Greh, ISG) stay member-only regardless.</text>
+    <text>Whose radio you hear. Own faction only: your faction alone. Own and allies: your faction and those friendly to you. Any non-enemy: every faction not hostile to you. Monolith, Army, Sin and ISG channels stay member-only.</text>
   </string>
   <string id="ap_news_news_scope_lst_own">
     <text>Own faction only</text>
@@ -403,7 +404,7 @@
     <text>Max news age</text>
   </string>
   <string id="ui_mcm_ap_news_news_max_age_game_hours_desc">
-    <text>[game hours]\nHow old an event can be and still get gossiped about. Each compose tick picks a random event from the past N game hours. Lower = fresher news, higher = wider gossip pool.</text>
+    <text>[game hours]\nHow old an event can be and still be told. A lower value keeps the news fresh, and a higher one gives the radio more to tell.</text>
   </string>
   <!-- ==================== CAUSES / REACTIONS (page banner) ==================== -->
   <string id="ui_mcm_ap_causes_reactions_title">
@@ -415,213 +416,213 @@
   </string>
   <!-- ==================== CAUSES / ALPHA ==================== -->
   <string id="ui_mcm_ap_causes_alpha_tag">
-    <text>Cause: Alpha\nDesc: Mutant accumulated enough kills to level up as an alpha. 10 levels, each requiring more kills. Stalkers use engine rank instead.\nRules: kill threshold</text>
+    <text>Cause: Alpha\nDesc: A mutant that kills enough rises an alpha level, up to 10. Stalkers use their game rank instead.\nRules: kill threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_alpha_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_alpha_enabled_desc">
-    <text>Fire cause:alpha when a mutant reaches a new alpha level.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_alpha_kills_per_level">
     <text>Kills per level</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_alpha_kills_per_level_desc">
-    <text>Kills required per alpha level. At 2: level 1 at 2 kills, level 10 at 20 kills.</text>
+    <text>Kills a mutant needs for each alpha level. At 3, it reaches level 1 at 3 kills and the top level 10 at 30.</text>
   </string>
   <!-- ==================== CAUSES / ALPHAKILL ==================== -->
   <string id="ui_mcm_ap_causes_alphakill_tag">
-    <text>Cause: Alphakill\nDesc: An alpha mutant has died.\nRules: alpha died</text>
+    <text>Cause: Alphakill\nDesc: An alpha mutant is killed.\nRules: alpha died</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_alphakill_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_alphakill_enabled_desc">
-    <text>Fire cause:alphakill event when alpha mutants die. Required for targeted pack hunt.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <!-- ==================== CAUSES / MASSACRE ==================== -->
   <string id="ui_mcm_ap_causes_massacre_tag">
-    <text>Cause: Massacre\nDesc: Deaths pile up at a smart terrain.\nRules: multiple human deaths; not at base</text>
+    <text>Cause: Massacre\nDesc: Human deaths pile up at a smart terrain within a short time.\nRules: multiple human deaths; not at base</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_massacre_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_massacre_enabled_desc">
-    <text>Track death accumulation and fire massacre events when threshold reached.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_massacre_threshold">
     <text>Death threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_massacre_threshold_desc">
-    <text>Deaths required in area before massacre event fires.</text>
+    <text>How many human deaths at a smart terrain make a massacre, counted within the decay time.</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_massacre_decay_time">
     <text>Decay time</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_massacre_decay_time_desc">
-    <text>[seconds]\nTime window for death accumulation. Deaths older than this don't count.</text>
+    <text>[seconds]\nHow long a death counts toward a massacre. Older deaths drop out.</text>
   </string>
   <!-- ==================== CAUSES / STASH ==================== -->
   <string id="ui_mcm_ap_causes_stash_loot_tag">
-    <text>Cause: Stash Loot Available\nDesc: Squad finds a non-empty stash and loots it.\nRules: eye range; day; loot-seeking stalkers; personality(greed, perception); stash non-empty; destination non-base; tactics; MVT</text>
+    <text>Cause: Stash Loot Available\nDesc: A stalker squad sees a stash with loot in it.\nRules: eye range; day; loot-seeking stalkers; personality(greed, perception); stash non-empty; destination non-base; tactically sound; revisit overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_stash_ambush_tag">
-    <text>Cause: Stash Ambush Available\nDesc: Outlaw squad stakes out a heavily-stocked stash.\nRules: eye range; day; outlaw stalkers; personality(greed, aggression); items &gt;= min; destination non-base; tactics; MVT</text>
+    <text>Cause: Stash Ambush Available\nDesc: An outlaw squad sees a well-stocked stash.\nRules: eye range; day; outlaw stalkers; personality(greed, aggression); items &gt;= min; destination non-base; tactically sound; revisit overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_stash_fill_tag">
-    <text>Cause: Stash Fill Available\nDesc: Squad finds an empty stash and stocks it.\nRules: eye range; day; principled stalkers or ecologists; personality(greed, relation); stash empty; destination non-base; tactics; MVT</text>
+    <text>Cause: Stash Fill Available\nDesc: A stalker squad sees an empty stash.\nRules: eye range; day; principled stalkers or ecologists; personality(greed, relation); stash empty; destination non-base; tactically sound; revisit overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_loot_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_loot_enabled_desc">
-    <text>Allow loot cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_ambush_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_ambush_enabled_desc">
-    <text>Allow ambush cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_fill_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_fill_enabled_desc">
-    <text>Allow fill cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_loot_threshold">
-    <text>MVT threshold</text>
+    <text>Revisit time (hours)</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_loot_threshold_desc">
-    <text>Game hours per squad before another loot attempt. MVT recovery time.</text>
+    <text>How long a squad waits before it tries to loot a stash again. Lower sends squads back sooner.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_ambush_threshold">
-    <text>MVT threshold</text>
+    <text>Revisit time (hours)</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_ambush_threshold_desc">
-    <text>Game hours per squad before another ambush attempt. MVT recovery time.</text>
+    <text>How long a squad waits before it tries to ambush a stash again. Lower sends squads back sooner.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_fill_threshold">
-    <text>MVT threshold</text>
+    <text>Revisit time (hours)</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_fill_threshold_desc">
-    <text>Game hours per squad before another fill attempt. MVT recovery time.</text>
+    <text>How long a squad waits before it tries to fill a stash again. Lower sends squads back sooner.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_ambush_min_items">
     <text>Min items</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_stash_ambush_min_items_desc">
-    <text>Minimum item count for outlaws to stake out a stash. Below this, outlaws leave the stash alone.</text>
+    <text>How many items a stash must hold before outlaws stake it out. A thinner stash is left alone.</text>
   </string>
   <!-- ==================== CAUSES / SQUADKILL ==================== -->
   <string id="ui_mcm_ap_causes_squadkill_tag">
-    <text>Cause: Squadkill\nDesc: A squad has been wiped out.\nRules: human squad wiped; not at base</text>
+    <text>Cause: Squadkill\nDesc: A human squad is wiped out to the last man.\nRules: human squad wiped; not at base</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_squadkill_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_squadkill_enabled_desc">
-    <text>Fire cause:squadkill event when last squad member dies.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <!-- ==================== CAUSES / BASEKILL ==================== -->
   <string id="ui_mcm_ap_causes_basekill_tag">
-    <text>Cause: Basekill\nDesc: Deaths pile up at a faction base.\nRules: multiple human deaths; at base</text>
+    <text>Cause: Basekill\nDesc: Human deaths pile up at a faction base within a short time.\nRules: multiple human deaths; at base</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_basekill_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_basekill_enabled_desc">
-    <text>Track deaths at faction bases and fire events when threshold reached.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_basekill_threshold">
     <text>Death threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_basekill_threshold_desc">
-    <text>Deaths required at base before event fires.</text>
+    <text>How many human deaths at a faction base make an attack on it, counted within the decay time.</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_basekill_decay_time">
     <text>Decay time</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_basekill_decay_time_desc">
-    <text>[seconds]\nTime window for death accumulation at base.</text>
+    <text>[seconds]\nHow long a death counts toward an attack on a base. Older deaths drop out.</text>
   </string>
   <!-- ==================== CAUSES / WOUNDED ==================== -->
   <string id="ui_mcm_ap_causes_wounded_tag">
-    <text>Cause: Wounded\nDesc: An NPC or player used a healing item.\nRules: healing item used; not at base</text>
+    <text>Cause: Wounded\nDesc: A stalker or the player heals with a medkit or bandage.\nRules: healing item used; not at base</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_wounded_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_wounded_enabled_desc">
-    <text>Fire event when NPC or player uses healing item.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <!-- ==================== CAUSES / AREA ==================== -->
   <string id="ui_mcm_ap_causes_area_conquer_tag">
-    <text>Cause: Area Conquer Available\nDesc: Stalker squad claims an empty smart.\nRules: eye range; day; non-ecologist stalkers; personality(territory, aggression); empty smart; not at base; max faction smarts per level; tactics; MVT</text>
+    <text>Cause: Area Conquer Available\nDesc: A stalker squad sees an empty smart terrain.\nRules: eye range; day; non-ecologist stalkers; personality(territory, aggression); map population share; empty smart; not at base; max faction smarts per level; tactically sound; revisit overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_area_swarm_tag">
-    <text>Cause: Area Swarm Available\nDesc: Mutant squad claims an empty smart.\nRules: eye range; day (night for nocturnal species); non-cowardly mutants; personality(territory, aggression); empty smart; not at base; max faction smarts per level; tactics; MVT</text>
+    <text>Cause: Area Swarm Available\nDesc: A mutant pack sees an empty smart terrain.\nRules: eye range; day (night for nocturnal species); non-cowardly mutants; personality(territory, aggression); map population share; empty smart; not at base; max faction smarts per level; tactically sound; revisit overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_area_infest_tag">
-    <text>Cause: Area Infest Available\nDesc: Mutant claims a lair or surge shelter.\nRules: eye range; day (night for nocturnal species); non-cowardly mutants; personality(territory, survival); species-specific shelter; not at base; not infested; has alpha; per-level cap; tactics; MVT</text>
+    <text>Cause: Area Infest Available\nDesc: A mutant pack led by an alpha finds a lair or shelter its species takes.\nRules: eye range; day (night for nocturnal species); non-cowardly mutants; personality(territory, survival); species-specific shelter; not at base; not infested; has alpha; per-level cap; tactically sound; revisit overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_conquer_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_conquer_enabled_desc">
-    <text>Allow conquer cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_conquer_threshold">
-    <text>MVT threshold</text>
+    <text>Revisit time (hours)</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_conquer_threshold_desc">
-    <text>Game hours per squad before another conquer attempt. MVT recovery time.</text>
+    <text>How long a squad waits before it tries to conquer ground again. Lower sends squads back sooner.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_conquer_max_faction_smarts_per_level">
-    <text>Max faction smarts per level</text>
+    <text>Faction cap</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_conquer_max_faction_smarts_per_level_desc">
-    <text>A faction stops conquering on a level once it holds this many conquered smart terrains there. Only camps taken by conquest count.</text>
+    <text>A faction stops conquering on a map once it holds this many conquered areas there. Only areas taken by conquest count.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_swarm_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_swarm_enabled_desc">
-    <text>Allow swarm cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_swarm_threshold">
-    <text>MVT threshold</text>
+    <text>Revisit time (hours)</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_swarm_threshold_desc">
-    <text>Game hours per squad before another swarm attempt. MVT recovery time.</text>
+    <text>How long a squad waits before it tries to swarm ground again. Lower sends squads back sooner.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_swarm_max_faction_smarts_per_level">
-    <text>Max mutant smarts per level</text>
+    <text>Mutant cap</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_swarm_max_faction_smarts_per_level_desc">
-    <text>Mutants stop swarming on a level once they hold this many swarmed smart terrains there. All mutant species count as a single side.</text>
+    <text>Mutants stop swarming on a map once they hold this many swarmed areas there. All mutant species count as a single side.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_infest_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_infest_enabled_desc">
-    <text>Allow infest cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_infest_threshold">
-    <text>MVT threshold</text>
+    <text>Revisit time (hours)</text>
   </string>
   <string id="ui_mcm_ap_causes_opportunities_cause_area_infest_threshold_desc">
-    <text>Game hours per squad before another infest attempt. MVT recovery time.</text>
+    <text>How long a squad waits before it tries to infest a place again. Lower sends squads back sooner.</text>
   </string>
   <!-- ==================== CAUSES / HARVEST ==================== -->
   <string id="ui_mcm_ap_causes_harvest_tag">
-    <text>Cause: Harvest\nDesc: An NPC or player picked up an artefact.\nRules: artefact picked up</text>
+    <text>Cause: Harvest\nDesc: A stalker or the player picks up an artefact.\nRules: artefact picked up</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_harvest_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_reactions_cause_harvest_enabled_desc">
-    <text>Fire cause:harvest when artefact is picked up.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <!-- ==================== CAUSES / NEEDS ==================== -->
   <string id="ui_mcm_ap_causes_needs_title">
@@ -629,953 +630,953 @@
   </string>
   <!-- Per-cause tags (14 sub-causes) -->
   <string id="ui_mcm_ap_causes_needs_hunger_campfire_tag">
-    <text>Cause: Hunger Campfire Available\nDesc: Hungry squad heads to a campfire to eat.\nRules: radio range; any stalker; personality(survival); campfire; non-hostile; tactics; Hull</text>
+    <text>Cause: Hunger Campfire Available\nDesc: A hungry squad finds a campfire to eat at.\nRules: radio range; any time; any stalker; personality(survival); campfire; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_sleep_campfire_tag">
-    <text>Cause: Sleep Campfire Available\nDesc: Tired squad beds down at a campfire.\nRules: radio range; night; any stalker; personality(survival); campfire; non-hostile; tactics; Hull</text>
+    <text>Cause: Sleep Campfire Available\nDesc: A tired squad finds a campfire to sleep at.\nRules: radio range; night; any stalker; personality(survival); campfire; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_rest_campfire_tag">
-    <text>Cause: Rest Campfire Available\nDesc: Worn squad takes a halt at a campfire.\nRules: radio range; any stalker; personality(survival); campfire; non-hostile; tactics; Hull</text>
+    <text>Cause: Rest Campfire Available\nDesc: A worn squad finds a campfire to rest at.\nRules: radio range; any time; any stalker; personality(survival); campfire; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_heal_shelter_tag">
-    <text>Cause: Heal Shelter Available\nDesc: Squad heads to a nearby building to heal up.\nRules: radio range; any stalker; personality(territory, survival); surge shelter; non-hostile; tactics; Hull</text>
+    <text>Cause: Heal Shelter Available\nDesc: A hurt squad finds a shelter to heal in.\nRules: radio range; any time; any stalker; personality(territory, survival); surge shelter; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_shelter_indoor_tag">
-    <text>Cause: Shelter Indoor Available\nDesc: Squad takes an indoor surge shelter.\nRules: radio range; night; any stalker; personality(territory, discipline); surge shelter; non-hostile; tactics; Hull</text>
+    <text>Cause: Shelter Indoor Available\nDesc: A squad finds a surge shelter for the night.\nRules: radio range; night; any stalker; personality(territory, discipline); surge shelter; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_shelter_outdoor_tag">
-    <text>Cause: Shelter Outdoor Available\nDesc: Squad takes a campfire as outdoor shelter.\nRules: radio range; night; any stalker; personality(perception); campfire; non-hostile; tactics; Hull</text>
+    <text>Cause: Shelter Outdoor Available\nDesc: A squad finds a campfire for the night.\nRules: radio range; night; any stalker; personality(perception); campfire; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_supply_trader_tag">
-    <text>Cause: Supply Trader Available\nDesc: Squad heads to a smart hosting a curated trader, medic, or mechanic to restock.\nRules: radio range; day; any stalker; personality(greed, relation); service NPC at smart; non-hostile; tactics; Hull</text>
+    <text>Cause: Supply Trader Available\nDesc: A squad finds a trader, medic or mechanic to restock at.\nRules: radio range; day; any stalker; personality(greed, relation); service NPC at smart; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_supply_trader_offmap_tag">
-    <text>Cause: Supply Trader Off-map Available\nDesc: Squad heads to a base on another map to restock. Peer of supply_trader; peaceful greedy factions travel for trade.\nRules: all-level scan; excludes source level; offmap balance cap applies; off-map travelers; personality(greed, inv_aggression); base; non-hostile; tactics; Hull</text>
+    <text>Cause: Supply Trader Off-map Available\nDesc: A squad finds a base on another map to restock at.\nRules: other maps; day; off-map travelers; personality(greed, low aggression); base; non-hostile; travel cap; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_barter_tag">
-    <text>Cause: Barter Available\nDesc: Squad heads to an occupied camp to swap surplus for what it lacks with a stalker of its faction there, no money. Shares the supply drive with the trader causes.\nRules: radio range; day; squad present; personality(greed, relation); non-hostile; tactics; Hull</text>
+    <text>Cause: Barter Available\nDesc: A squad finds an occupied camp to barter at.\nRules: radio range; day; any stalker; personality(greed, relation); squad present; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_barter_offmap_tag">
-    <text>Cause: Barter Off-map Available\nDesc: Squad heads to an occupied camp on another map to barter. Peer of barter; peaceful greedy factions travel to swap.\nRules: all-level scan; excludes source level; offmap balance cap applies; off-map travelers; personality(greed, inv_aggression); squad present; non-hostile; tactics; Hull</text>
+    <text>Cause: Barter Off-map Available\nDesc: A squad finds an occupied camp on another map to barter at.\nRules: other maps; day; off-map travelers; personality(greed, low aggression); squad present; not at base; non-hostile; travel cap; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_money_harvest_tag">
-    <text>Cause: Money Harvest Available\nDesc: Squad heads to an anomaly to pull artefacts.\nRules: radio range; day; self-serving stalkers; personality(greed, perception); anomaly; non-hostile; tactics; Hull</text>
+    <text>Cause: Money Harvest Available\nDesc: A squad finds an artefact anomaly to harvest.\nRules: radio range; day; self-serving stalkers; personality(greed, perception); artefact anomaly; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_money_hunt_tag">
-    <text>Cause: Money Hunt Available\nDesc: Squad heads to a lair to hunt mutants.\nRules: radio range; day; naturalist stalkers; personality(greed, perception); lair; non-hostile; tactics; Hull</text>
+    <text>Cause: Money Hunt Available\nDesc: A squad finds a mutant lair to hunt.\nRules: radio range; day; naturalist stalkers; personality(greed, perception); lair; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_job_outpost_tag">
-    <text>Cause: Job Outpost Available\nDesc: Squad mans a remote post on watch.\nRules: radio range; day; principled stalkers; personality(territory, discipline); not at base; not at lair; non-hostile; tactics; Hull</text>
+    <text>Cause: Job Outpost Available\nDesc: A squad finds a remote post to guard.\nRules: radio range; day; principled stalkers; personality(territory, discipline); not at base; not at lair; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_job_explore_tag">
-    <text>Cause: Job Explore Available\nDesc: Squad scouts an unclaimed smart.\nRules: radio range; day; self-serving stalkers; personality(perception, territory); unclaimed; tactics; Hull</text>
+    <text>Cause: Job Explore Available\nDesc: A squad finds an unclaimed smart terrain to scout.\nRules: radio range; day; self-serving stalkers; personality(perception, territory); unclaimed; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_job_explore_offmap_tag">
-    <text>Cause: Job Explore Off-map Available\nDesc: Squad scouts an unclaimed smart on another map. Peer of job_explore; peaceful curious factions scout neighbor maps.\nRules: all-level scan; excludes source level; offmap balance cap applies; off-map travelers; personality(perception, inv_aggression); unclaimed faction; tactics; Hull</text>
+    <text>Cause: Job Explore Off-map Available\nDesc: A squad finds an unclaimed smart terrain on another map to scout.\nRules: other maps; day; off-map travelers; personality(perception, low aggression); unclaimed; travel cap; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_job_research_tag">
-    <text>Cause: Job Research Available\nDesc: Ecologist squad samples an anomaly field.\nRules: radio range; day; ecologists; personality(perception, discipline); anomaly; non-hostile; tactics; Hull</text>
+    <text>Cause: Job Research Available\nDesc: An ecologist squad finds an artefact anomaly to research.\nRules: radio range; day; ecologists; personality(perception, discipline); artefact anomaly; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_social_campfire_tag">
-    <text>Cause: Social Campfire Available\nDesc: Squad gathers at a campfire to drink.\nRules: radio range; any stalker; personality(relation); campfire; non-hostile; tactics; Hull</text>
+    <text>Cause: Social Campfire Available\nDesc: A squad finds a campfire for company.\nRules: radio range; any time; any stalker; personality(relation); campfire; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_social_base_tag">
-    <text>Cause: Social Base Available\nDesc: Squad returns to base for downtime.\nRules: radio range; principled stalkers; personality(relation, territory); base; non-hostile; tactics; Hull</text>
+    <text>Cause: Social Base Available\nDesc: A squad finds its base for downtime.\nRules: radio range; any time; principled stalkers; personality(relation, territory); base; non-hostile; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_social_offmap_tag">
-    <text>Cause: Social Off-map Available\nDesc: Squad visits a campfire on another map for company. Peer of social_base; peaceful sociable factions visit other camps.\nRules: all-level scan; excludes source level; offmap balance cap applies; off-map travelers; personality(relation, inv_aggression); campfire; non-hostile; tactics; Hull</text>
+    <text>Cause: Social Off-map Available\nDesc: A squad finds a campfire on another map for company.\nRules: other maps; any time; off-map travelers; personality(relation, low aggression); campfire; non-hostile; travel cap; tactically sound; need overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_hunger_threshold">
     <text>Hunger threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_hunger_threshold_desc">
-    <text>[game-hours]\nTime between hunger events.</text>
+    <text>[game-hours]\nHow long after it last ate at a campfire a squad's hunger need is overdue. A lower value sends squads more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_sleep_threshold">
     <text>Sleep threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_sleep_threshold_desc">
-    <text>[game-hours]\nTime between sleep events. Night-gated (20:00-05:00).</text>
+    <text>[game-hours]\nHow long after it last slept at a campfire a squad's sleep need is overdue. A lower value sends squads more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_rest_threshold">
     <text>Rest threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_rest_threshold_desc">
-    <text>[game-hours]\nTime between rest events (smoke, drink, relax).</text>
+    <text>[game-hours]\nHow long after it last rested at a campfire a squad's rest need is overdue. A lower value sends squads more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_heal_threshold">
     <text>Heal threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_heal_threshold_desc">
-    <text>[game-hours]\nTime between healing events.</text>
+    <text>[game-hours]\nHow long after it last healed in a shelter a squad's heal need is overdue. A lower value sends squads more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_shelter_threshold">
     <text>Shelter threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_shelter_threshold_desc">
-    <text>[game-hours]\nTime between shelter events.</text>
+    <text>[game-hours]\nHow long after it last spent a night under shelter a squad's shelter need is overdue. A lower value sends squads more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_money_threshold">
     <text>Money threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_money_threshold_desc">
-    <text>[game-hours]\nTime between money-seeking events.</text>
+    <text>[game-hours]\nHow long after it last harvested artefacts or hunted mutants a squad's money need is overdue. A lower value sends squads more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_supply_threshold">
     <text>Supply threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_supply_threshold_desc">
-    <text>[game-hours]\nTime between supply events (trader visit, barter).</text>
+    <text>[game-hours]\nHow long after it last traded or bartered a squad's supply need is overdue. A lower value sends squads more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_threshold">
     <text>Job threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_threshold_desc">
-    <text>[game-hours]\nTime between job events (guard, explore, research).</text>
+    <text>[game-hours]\nHow long after it last guarded a post, scouted or researched a squad's job need is overdue. A lower value sends squads more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_social_threshold">
     <text>Social threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_social_threshold_desc">
-    <text>[game-hours]\nTime between social events (campfire gathering, base visit).</text>
+    <text>[game-hours]\nHow long after it last had company at a campfire or base a squad's social need is overdue. A lower value sends squads more often.</text>
   </string>
   <!-- Per-cause enable labels (uniform "Enabled") -->
   <string id="ui_mcm_ap_causes_needs_cause_hunger_campfire_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_hunger_campfire_enabled_desc">
-    <text>Allow hunger_campfire cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_sleep_campfire_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_sleep_campfire_enabled_desc">
-    <text>Allow sleep_campfire cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_rest_campfire_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_rest_campfire_enabled_desc">
-    <text>Allow rest_campfire cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_heal_shelter_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_heal_shelter_enabled_desc">
-    <text>Allow heal_shelter cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_shelter_indoor_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_shelter_indoor_enabled_desc">
-    <text>Allow shelter_indoor cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_shelter_outdoor_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_shelter_outdoor_enabled_desc">
-    <text>Allow shelter_outdoor cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_supply_trader_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_supply_trader_enabled_desc">
-    <text>Allow supply_trader cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_money_harvest_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_money_harvest_enabled_desc">
-    <text>Allow money_harvest cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_money_hunt_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_money_hunt_enabled_desc">
-    <text>Allow money_hunt cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_outpost_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_outpost_enabled_desc">
-    <text>Allow job_outpost cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_explore_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_explore_enabled_desc">
-    <text>Allow job_explore cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_research_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_research_enabled_desc">
-    <text>Allow job_research cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_social_campfire_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_social_campfire_enabled_desc">
-    <text>Allow social_campfire cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_social_base_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_social_base_enabled_desc">
-    <text>Allow social_base cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_social_offmap_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_social_offmap_enabled_desc">
-    <text>Allow social_offmap cause to publish (peer of social_base; peaceful sociable factions visit other camps).</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_supply_trader_offmap_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_supply_trader_offmap_enabled_desc">
-    <text>Allow supply_trader_offmap cause to publish (peer of supply_trader; peaceful greedy factions travel for trade).</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_barter_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_barter_enabled_desc">
-    <text>Allow barter cause to publish (stalkers swap surplus for what they lack with a same-faction squad, no money).</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_barter_offmap_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_barter_offmap_enabled_desc">
-    <text>Allow barter_offmap cause to publish (peer of barter; peaceful greedy factions travel to an occupied camp on another map to swap).</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_explore_offmap_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_needs_cause_job_explore_offmap_enabled_desc">
-    <text>Allow job_explore_offmap cause to publish (peer of job_explore; peaceful curious factions scout neighbor maps).</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <!-- ==================== CONSEQUENCES / ALPHA PROMOTE ==================== -->
   <string id="ui_mcm_ap_consequences_alpha_promote_title">
     <text>Alpha\nPromote</text>
   </string>
   <string id="ui_mcm_ap_consequences_alpha_promote_tag">
-    <text>Desc: Registers a new alpha or raises its level\nCause: Alpha\nRules: mutant; kill threshold</text>
+    <text>Desc: The mutant is promoted. It hits harder, takes less damage, never panics and drops trophies.\nCause: Alpha\nRules: mutant; kill threshold</text>
   </string>
   <string id="ui_mcm_ap_consequences_alpha_promote_consequence_alpha_promote_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_alpha_promote_consequence_alpha_promote_enabled_desc">
-    <text>Register mutants as alphas when they level up from kills.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_alpha_promote_consequence_alpha_promote_max_alphas">
-    <text>Maximum alphas</text>
+    <text>Alpha cap</text>
   </string>
   <string id="ui_mcm_ap_consequences_alpha_promote_consequence_alpha_promote_max_alphas_desc">
-    <text>Maximum number of alphas allowed worldwide. Only blocks new alphas, not level-ups.</text>
+    <text>The most alphas alive across the Zone. It stops new promotions, while existing alphas still rise a level.</text>
   </string>
   <!-- ==================== CONSEQUENCES / ALPHAKILL TARGETED ==================== -->
   <string id="ui_mcm_ap_consequences_alphakill_targeted_title">
     <text>Alphakill Targeted</text>
   </string>
   <string id="ui_mcm_ap_consequences_alphakill_targeted_tag">
-    <text>Desc: Same-species mutants chase the killer\nCause: Alphakill\nRules: scent range; same species; personality(aggression)</text>
+    <text>Desc: Mutants of the alpha's species chase its killer wherever he moves.\nCause: Alphakill\nRules: scent range; same species; personality(aggression)</text>
   </string>
   <string id="ui_mcm_ap_consequences_alphakill_targeted_consequence_alphakill_targeted_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_alphakill_targeted_consequence_alphakill_targeted_enabled_desc">
-    <text>Nearby mutants of the alpha's species pursue the killer.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_alphakill_targeted_consequence_alphakill_targeted_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_alphakill_targeted_consequence_alphakill_targeted_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_alphakill_targeted_consequence_alphakill_targeted_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_alphakill_targeted_consequence_alphakill_targeted_max_squads_desc">
-    <text>Maximum squads that pursue the killer.</text>
+    <text>The most kin squads that chase the killer, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / MASSACRE SCAVENGE ==================== -->
   <string id="ui_mcm_ap_consequences_massacre_scavenge_title">
     <text>Massacre Scavenge</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_scavenge_tag">
-    <text>Desc: Cowardly mutants scavenge the corpses\nCause: Massacre\nRules: scent range; cowardly mutants; personality(survival, perception)</text>
+    <text>Desc: Cowardly mutants scavenge the corpses at the site.\nCause: Massacre\nRules: scent range; cowardly mutants; personality(survival, perception)</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_scavenge_consequence_massacre_scavenge_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_scavenge_consequence_massacre_scavenge_enabled_desc">
-    <text>Cowardly mutants converge on massacre sites.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_scavenge_consequence_massacre_scavenge_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_scavenge_consequence_massacre_scavenge_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_scavenge_consequence_massacre_scavenge_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_scavenge_consequence_massacre_scavenge_max_squads_desc">
-    <text>Maximum scavenger squads that respond to a massacre.</text>
+    <text>The most scavenger squads drawn to the massacre, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / MASSACRE INVESTIGATE ==================== -->
   <string id="ui_mcm_ap_consequences_massacre_investigate_title">
     <text>Massacre\nInvestigate</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_investigate_tag">
-    <text>Desc: Victim-faction stalkers head to the kill site\nCause: Massacre\nRules: radio range; non-renegade stalkers; personality(perception, relation)</text>
+    <text>Desc: Squads of the victims' faction investigate the site.\nCause: Massacre\nRules: radio range; non-renegade stalkers; personality(perception, relation)</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_investigate_consequence_massacre_investigate_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_investigate_consequence_massacre_investigate_enabled_desc">
-    <text>Stalker factions investigate when their own die.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_investigate_consequence_massacre_investigate_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_investigate_consequence_massacre_investigate_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_investigate_consequence_massacre_investigate_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_investigate_consequence_massacre_investigate_max_squads_desc">
-    <text>Maximum faction squads that investigate a massacre (random 1..N).</text>
+    <text>The most squads sent to investigate the massacre, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / MASSACRE LOOT ==================== -->
   <string id="ui_mcm_ap_consequences_massacre_loot_title">
     <text>Massacre\nLoot</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_loot_tag">
-    <text>Desc: Outlaws strip the corpses\nCause: Massacre\nRules: radio range; outlaw stalkers; personality(greed, perception)</text>
+    <text>Desc: Outlaws loot the corpses at the site.\nCause: Massacre\nRules: radio range; outlaw stalkers; personality(greed, perception)</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_loot_consequence_massacre_loot_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_loot_consequence_massacre_loot_enabled_desc">
-    <text>Outlaws strip corpses at massacre sites.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_loot_consequence_massacre_loot_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_loot_consequence_massacre_loot_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_loot_consequence_massacre_loot_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_massacre_loot_consequence_massacre_loot_max_squads_desc">
-    <text>Maximum outlaw squads that walk to loot a massacre.</text>
+    <text>The most outlaw squads that loot the massacre, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / STASH AMBUSH ==================== -->
   <string id="ui_mcm_ap_consequences_stash_ambush_title">
     <text>Stash\nAmbush</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_ambush_tag">
-    <text>Desc: Squad arrives and waits to ambush a looter\nCause: Stash Ambush Available</text>
+    <text>Desc: The outlaws camp the stash and ambush whoever comes to loot it.\nCause: Stash Ambush Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_ambush_consequence_stash_ambush_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_ambush_consequence_stash_ambush_enabled_desc">
-    <text>Outlaws camp at a well-stocked stash they spot and wait.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_ambush_consequence_stash_ambush_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_ambush_consequence_stash_ambush_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / STASH LOOT ==================== -->
   <string id="ui_mcm_ap_consequences_stash_loot_title">
     <text>Stash\nLoot</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_loot_tag">
-    <text>Desc: Squad takes per-category bands from the stash (ammo matching equipped weapons, medkits, bandages, food, drink, antirad, grenades). Quest items skip the whole stash. Optional MCM toggle skips stashes with crafting items.\nCause: Stash Loot Available</text>
+    <text>Desc: The squad loots the stash, ammo for its guns and its share of supplies, and the rest is lost. A stash with quest items is left alone.\nCause: Stash Loot Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_loot_consequence_stash_loot_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_loot_consequence_stash_loot_enabled_desc">
-    <text>Scavengers head to stashes they spot and loot them.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_loot_consequence_stash_loot_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_loot_consequence_stash_loot_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_loot_consequence_stash_loot_skip_crafting">
-    <text>Skip stashes with crafting items</text>
+    <text>Skip crafting stashes</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_loot_consequence_stash_loot_skip_crafting_desc">
-    <text>If a stash contains any crafting workflow item (tools, kits, weapon parts, upgrades), the squad leaves the entire stash untouched. Preserves the player's crafting supply chain. Disable to let squads loot every stash regardless of contents.</text>
+    <text>A squad leaves a stash alone if it holds any crafting item: tools, kits, weapon parts or upgrades. Your crafting supplies stay where you put them, and if you turn this off, squads loot every stash.</text>
   </string>
   <!-- ==================== CONSEQUENCES / STASH FILL ==================== -->
   <string id="ui_mcm_ap_consequences_stash_fill_title">
     <text>Stash\nFill</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_fill_tag">
-    <text>Desc: Squad deposits squad surplus above each category's max into a stash, capped per event.\nCause: Stash Fill Available</text>
+    <text>Desc: The squad fills the stash with its surplus, up to a cap per visit.\nCause: Stash Fill Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_fill_consequence_stash_fill_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_fill_consequence_stash_fill_enabled_desc">
-    <text>Stalkers hide supplies in stashes they discover.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_fill_consequence_stash_fill_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_stash_fill_consequence_stash_fill_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / SQUADKILL REVENGE ==================== -->
   <string id="ui_mcm_ap_consequences_squadkill_revenge_title">
     <text>Squadkill Revenge</text>
   </string>
   <string id="ui_mcm_ap_consequences_squadkill_revenge_tag">
-    <text>Desc: Victim-faction squads chase the killer\nCause: Squadkill\nRules: radio range; unprincipled or outlaw stalkers; personality(aggression, relation)</text>
+    <text>Desc: Squads of the victims' faction chase the killer for revenge wherever he moves.\nCause: Squadkill\nRules: radio range; unprincipled or outlaw stalkers; personality(aggression, relation)</text>
   </string>
   <string id="ui_mcm_ap_consequences_squadkill_revenge_consequence_squadkill_revenge_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_squadkill_revenge_consequence_squadkill_revenge_enabled_desc">
-    <text>Nearby friendly squads pursue killers when squad is wiped.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_squadkill_revenge_consequence_squadkill_revenge_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_squadkill_revenge_consequence_squadkill_revenge_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_squadkill_revenge_consequence_squadkill_revenge_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_squadkill_revenge_consequence_squadkill_revenge_max_squads_desc">
-    <text>Maximum avenger squads that pursue a killer (random 1..N).</text>
+    <text>The most avenger squads that chase the killer, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / BASEKILL SUPPORT ==================== -->
   <string id="ui_mcm_ap_consequences_basekill_support_title">
     <text>Basekill Support</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_support_tag">
-    <text>Desc: Victim-faction squads rush to defend the base\nCause: Basekill\nRules: radio range; non-renegade stalkers; personality(discipline, relation)</text>
+    <text>Desc: Squads of the base's faction rush to support it.\nCause: Basekill\nRules: radio range; non-renegade stalkers; personality(discipline, relation)</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_support_consequence_basekill_support_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_support_consequence_basekill_support_enabled_desc">
-    <text>Nearby squads rush to reinforce base under attack.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_support_consequence_basekill_support_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_support_consequence_basekill_support_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_support_consequence_basekill_support_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_support_consequence_basekill_support_max_squads_desc">
-    <text>Maximum reinforcement squads sent to defend base (random 1..N).</text>
+    <text>The most reinforcement squads sent to the base, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / BASEKILL FLEE ==================== -->
   <string id="ui_mcm_ap_consequences_basekill_flee_title">
     <text>Basekill Flee</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_flee_tag">
-    <text>Desc: Nearby squads flee to a distant friendly base\nCause: Basekill\nRules: eye range; non-principled stalkers; personality(inv_discipline, inv_territory); base on level</text>
+    <text>Desc: Squads at the base flee to a distant friendly base.\nCause: Basekill\nRules: eye range; non-principled stalkers; personality(low discipline, low territory); base on level</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_flee_consequence_basekill_flee_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_flee_consequence_basekill_flee_enabled_desc">
-    <text>Squads abandon base under heavy attack and retreat to safety.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_flee_consequence_basekill_flee_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_flee_consequence_basekill_flee_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_flee_consequence_basekill_flee_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_basekill_flee_consequence_basekill_flee_max_squads_desc">
-    <text>Maximum squads that flee per event (random 1..N).</text>
+    <text>The most squads that flee the base, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / WOUNDED HUNT ==================== -->
   <string id="ui_mcm_ap_consequences_wounded_hunt_title">
     <text>Wounded\nHunt</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_hunt_tag">
-    <text>Desc: Predator and aberrant mutants converge on the wounded\nCause: Wounded\nRules: radio range; predator or aberrant species; personality(aggression, perception)</text>
+    <text>Desc: Predator and aberrant mutants hunt the wounded.\nCause: Wounded\nRules: scent range; predator or aberrant species; personality(aggression, perception)</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_hunt_consequence_wounded_hunt_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_hunt_consequence_wounded_hunt_enabled_desc">
-    <text>Predator and aberrant mutants hunt wounded.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_hunt_consequence_wounded_hunt_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_hunt_consequence_wounded_hunt_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_hunt_consequence_wounded_hunt_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_hunt_consequence_wounded_hunt_max_squads_desc">
-    <text>Maximum mutant squads drawn to wounded (random 1..N).</text>
+    <text>The most mutant squads drawn to the wounded, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / WOUNDED FACTION HELP ==================== -->
   <string id="ui_mcm_ap_consequences_wounded_help_title">
     <text>Wounded\nHelp</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_help_tag">
-    <text>Desc: Same-faction squads converge on the wounded\nCause: Wounded\nRules: radio range; non-outlaw stalkers; personality(relation, discipline)</text>
+    <text>Desc: Squads of the same faction rush to help the wounded.\nCause: Wounded\nRules: radio range; non-outlaw stalkers; personality(relation, discipline)</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_help_consequence_wounded_help_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_help_consequence_wounded_help_enabled_desc">
-    <text>Faction members rush to assist wounded comrades.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_help_consequence_wounded_help_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_help_consequence_wounded_help_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_help_consequence_wounded_help_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_wounded_help_consequence_wounded_help_max_squads_desc">
-    <text>Maximum helper squads sent per event (random 1..N).</text>
+    <text>The most squads sent to help the wounded, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / AREA CONQUER ==================== -->
   <string id="ui_mcm_ap_consequences_area_conquer_title">
     <text>Area\nConquer</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_conquer_tag">
-    <text>Desc: Stalker squad arrives and adds its faction to the spawn pool\nCause: Area Conquer Available</text>
+    <text>Desc: The squad conquers the smart terrain and holds it for its faction.\nCause: Area Conquer Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_conquer_consequence_area_conquer_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_conquer_consequence_area_conquer_enabled_desc">
-    <text>Dispatch human squads to claim empty areas.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_conquer_consequence_area_conquer_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_conquer_consequence_area_conquer_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / AREA SWARM ==================== -->
   <string id="ui_mcm_ap_consequences_area_swarm_title">
     <text>Area\nSwarm</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_swarm_tag">
-    <text>Desc: Mutant pack arrives and adds its species to the spawn pool\nCause: Area Swarm Available</text>
+    <text>Desc: The pack swarms the smart terrain and holds it for its species.\nCause: Area Swarm Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_swarm_consequence_area_swarm_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_swarm_consequence_area_swarm_enabled_desc">
-    <text>Dispatch mutant squads to claim empty areas.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_swarm_consequence_area_swarm_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_swarm_consequence_area_swarm_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / HARVEST ROB ==================== -->
   <string id="ui_mcm_ap_consequences_harvest_rob_title">
     <text>Harvest\nRob</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_rob_tag">
-    <text>Desc: Outlaws chase the artefact taker\nCause: Harvest\nRules: radio range; outlaw stalkers; personality(greed, aggression)</text>
+    <text>Desc: Outlaws chase the artefact taker to rob him.\nCause: Harvest\nRules: radio range; outlaw stalkers; personality(greed, aggression)</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_rob_consequence_harvest_rob_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_rob_consequence_harvest_rob_enabled_desc">
-    <text>Outlaws pursue artefact takers.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_rob_consequence_harvest_rob_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_rob_consequence_harvest_rob_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_rob_consequence_harvest_rob_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_rob_consequence_harvest_rob_max_squads_desc">
-    <text>Maximum hunter squads that pursue the artefact taker (random 1..N).</text>
+    <text>The most outlaw squads that chase the artefact taker, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / HARVEST HAUNT ==================== -->
   <string id="ui_mcm_ap_consequences_harvest_haunt_title">
     <text>Harvest\nHaunt</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_haunt_tag">
-    <text>Desc: Aberrant mutants haunt the pickup site\nCause: Harvest\nRules: scent range; aberrant species; personality(perception, territory)</text>
+    <text>Desc: Aberrant mutants haunt the pickup site.\nCause: Harvest\nRules: scent range; aberrant species; personality(perception, territory)</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_haunt_consequence_harvest_haunt_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_haunt_consequence_harvest_haunt_enabled_desc">
-    <text>Aberrant mutants converge on artefact pickup sites.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_haunt_consequence_harvest_haunt_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_haunt_consequence_harvest_haunt_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_haunt_consequence_harvest_haunt_max_squads">
-    <text>Max squads per event</text>
+    <text>Max squads</text>
   </string>
   <string id="ui_mcm_ap_consequences_harvest_haunt_consequence_harvest_haunt_max_squads_desc">
-    <text>Maximum aberrant squads that converge on the pickup site (random 1..N).</text>
+    <text>The most aberrant squads drawn to the pickup site, picked at random each time from 1 up to this.</text>
   </string>
   <!-- ==================== CONSEQUENCES / HUNGER CAMPFIRE ==================== -->
   <string id="ui_mcm_ap_consequences_hunger_campfire_title">
     <text>Hunger Campfire</text>
   </string>
   <string id="ui_mcm_ap_consequences_hunger_campfire_tag">
-    <text>Desc: Squad heads to a campfire to eat\nCause: Hunger Campfire Available</text>
+    <text>Desc: The squad goes to the campfire to eat.\nCause: Hunger Campfire Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_hunger_campfire_consequence_hunger_campfire_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_hunger_campfire_consequence_hunger_campfire_enabled_desc">
-    <text>Hungry stalkers seek campfires to eat.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_hunger_campfire_consequence_hunger_campfire_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_hunger_campfire_consequence_hunger_campfire_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / SLEEP CAMPFIRE ==================== -->
   <string id="ui_mcm_ap_consequences_sleep_campfire_title">
     <text>Sleep Campfire</text>
   </string>
   <string id="ui_mcm_ap_consequences_sleep_campfire_tag">
-    <text>Desc: Squad heads to a campfire to sleep\nCause: Sleep Campfire Available</text>
+    <text>Desc: The squad goes to the campfire to sleep.\nCause: Sleep Campfire Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_sleep_campfire_consequence_sleep_campfire_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_sleep_campfire_consequence_sleep_campfire_enabled_desc">
-    <text>Tired stalkers seek campfires to sleep at night.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_sleep_campfire_consequence_sleep_campfire_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_sleep_campfire_consequence_sleep_campfire_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / REST CAMPFIRE ==================== -->
   <string id="ui_mcm_ap_consequences_rest_campfire_title">
     <text>Rest Campfire</text>
   </string>
   <string id="ui_mcm_ap_consequences_rest_campfire_tag">
-    <text>Desc: Squad heads to a campfire to rest\nCause: Rest Campfire Available</text>
+    <text>Desc: The squad goes to the campfire to rest.\nCause: Rest Campfire Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_rest_campfire_consequence_rest_campfire_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_rest_campfire_consequence_rest_campfire_enabled_desc">
-    <text>Fatigued stalkers seek campfires to rest.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_rest_campfire_consequence_rest_campfire_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_rest_campfire_consequence_rest_campfire_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / HEAL SHELTER ==================== -->
   <string id="ui_mcm_ap_consequences_heal_shelter_title">
     <text>Heal Shelter</text>
   </string>
   <string id="ui_mcm_ap_consequences_heal_shelter_tag">
-    <text>Desc: Squad heads to a shelter to heal\nCause: Heal Shelter Available</text>
+    <text>Desc: The squad goes to the shelter to heal.\nCause: Heal Shelter Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_heal_shelter_consequence_heal_shelter_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_heal_shelter_consequence_heal_shelter_enabled_desc">
-    <text>Stalkers head into a nearby building to heal up.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_heal_shelter_consequence_heal_shelter_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_heal_shelter_consequence_heal_shelter_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / SHELTER ==================== -->
   <string id="ui_mcm_ap_consequences_shelter_indoor_title">
     <text>Shelter</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_indoor_tag">
-    <text>Desc: Squad heads indoors for the night\nCause: Shelter Indoor Available</text>
+    <text>Desc: The squad goes indoors for the night.\nCause: Shelter Indoor Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_indoor_consequence_shelter_indoor_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_indoor_consequence_shelter_indoor_enabled_desc">
-    <text>At night, stalkers head into a nearby building.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_indoor_consequence_shelter_indoor_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_indoor_consequence_shelter_indoor_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / SHELTER OUTDOOR ==================== -->
   <string id="ui_mcm_ap_consequences_shelter_outdoor_title">
     <text>Shelter Outdoor</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_outdoor_tag">
-    <text>Desc: Squad heads to a campfire for the night\nCause: Shelter Outdoor Available</text>
+    <text>Desc: The squad goes to the campfire for the night.\nCause: Shelter Outdoor Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_outdoor_consequence_shelter_outdoor_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_outdoor_consequence_shelter_outdoor_enabled_desc">
-    <text>At night, stalkers settle at a nearby campfire.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_outdoor_consequence_shelter_outdoor_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_shelter_outdoor_consequence_shelter_outdoor_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / MONEY HARVEST ==================== -->
   <string id="ui_mcm_ap_consequences_money_harvest_title">
     <text>Money Harvest</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_harvest_tag">
-    <text>Desc: Squad heads to an anomaly field to harvest artefacts\nCause: Money Harvest Available</text>
+    <text>Desc: The squad goes to the anomaly field to harvest artefacts.\nCause: Money Harvest Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_harvest_consequence_money_harvest_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_harvest_consequence_money_harvest_enabled_desc">
-    <text>Stalkers seek anomaly zones when they need money.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_harvest_consequence_money_harvest_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_harvest_consequence_money_harvest_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / MONEY HUNT ==================== -->
   <string id="ui_mcm_ap_consequences_money_hunt_title">
     <text>Money Hunt</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_hunt_tag">
-    <text>Desc: Squad heads to a lair to hunt for trophies\nCause: Money Hunt Available</text>
+    <text>Desc: The squad goes to the lair to hunt for trophies.\nCause: Money Hunt Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_hunt_consequence_money_hunt_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_hunt_consequence_money_hunt_enabled_desc">
-    <text>Stalkers hunt mutants when they need money.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_hunt_consequence_money_hunt_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_money_hunt_consequence_money_hunt_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / SUPPLY TRADER ==================== -->
   <string id="ui_mcm_ap_consequences_supply_trader_title">
     <text>Supply Trader</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_tag">
-    <text>Desc: Squad heads to a trader, sells surplus, and restocks per a rank-tiered policy. Rookies carry basic ammo, medkits, bandages. Veterans add premium ammo and grenades.\nCause: Supply Trader Available</text>
+    <text>Desc: The squad sells its surplus at the trader and restocks by rank, veterans with premium ammo and grenades.\nCause: Supply Trader Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_consequence_supply_trader_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_consequence_supply_trader_enabled_desc">
-    <text>Stalkers visit traders when they need supplies.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_consequence_supply_trader_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_consequence_supply_trader_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_consequence_supply_trader_arrive_action_enabled">
-    <text>Arrive action</text>
+    <text>Trade on arrival</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_consequence_supply_trader_arrive_action_enabled_desc">
-    <text>Sell phase drops anything whose category count exceeds the policy max. Equipped items, quest items, and money are never touched. Buy phase fills any category whose count falls below the min, ammo per equipped slot and tier, consumables cheapest-first. Veterans add premium ammo and grenades. The trade profit cap (economy &gt; trade) limits net cash gain per event.</text>
+    <text>On arrival each stalker sells what he holds past his caps and buys back what falls short, ammo for the guns he carries first. Equipped gear, quest items and money are never sold, and veterans also buy premium ammo and grenades. If you turn this off, squads still travel to the trader but trade nothing.</text>
   </string>
   <!-- ==================== CONSEQUENCES / SUPPLY TRADER OFF-MAP ==================== -->
   <string id="ui_mcm_ap_consequences_supply_trader_offmap_title">
     <text>Supply Trader Off-map</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_offmap_tag">
-    <text>Desc: Squad heads to a base on another map to restock\nCause: Supply Trader Off-map Available</text>
+    <text>Desc: The squad travels to the base on another map to restock.\nCause: Supply Trader Off-map Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_offmap_consequence_supply_trader_offmap_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_offmap_consequence_supply_trader_offmap_enabled_desc">
-    <text>Stalkers cross to a base on another map to restock.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_offmap_consequence_supply_trader_offmap_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_offmap_consequence_supply_trader_offmap_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_offmap_consequence_supply_trader_offmap_arrive_action_enabled">
-    <text>Arrive action</text>
+    <text>Trade on arrival</text>
   </string>
   <string id="ui_mcm_ap_consequences_supply_trader_offmap_consequence_supply_trader_offmap_arrive_action_enabled_desc">
-    <text>Sell phase drops anything whose category count exceeds the policy max. Equipped items, quest items, and money are never touched. Buy phase fills any category whose count falls below the min, ammo per equipped slot and tier, consumables cheapest-first. Veterans add premium ammo and grenades. The trade profit cap (economy &gt; trade) limits net cash gain per event.</text>
+    <text>On arrival each stalker sells what he holds past his caps and buys back what falls short, ammo for the guns he carries first. Equipped gear, quest items and money are never sold, and veterans also buy premium ammo and grenades. If you turn this off, squads still travel to the trader but trade nothing.</text>
   </string>
   <!-- ==================== CONSEQUENCES / BARTER ==================== -->
   <string id="ui_mcm_ap_consequences_barter_title">
     <text>Barter</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_tag">
-    <text>Desc: Squad heads to an occupied camp and swaps items with a stalker of its faction there, no money. Each hands over surplus the other lacks and a spare weapon, outfit, or helmet that beats what the other has equipped.\nCause: Barter Available</text>
+    <text>Desc: At the camp, the squad swaps surplus and better spare gear with a stalker of its faction, no money.\nCause: Barter Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_consequence_barter_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_consequence_barter_enabled_desc">
-    <text>Stalkers meet a same-faction squad to swap supplies when they need to restock.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_consequence_barter_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_consequence_barter_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_consequence_barter_arrive_action_enabled">
-    <text>Arrive action</text>
+    <text>Barter on arrival</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_consequence_barter_arrive_action_enabled_desc">
-    <text>On arrival each stalker hands the other any category surplus (above its policy max) the other is short on (below its min), and a spare weapon, outfit, or helmet whose cost beats what the other has equipped. No money changes hands. Equipped and quest items are never touched. The item cap (economy &gt; barter) limits how many items move per meeting.</text>
+    <text>On arrival each stalker gives what he holds past his caps to a stalker of his faction who is short of it, plus any spare weapon, outfit or helmet worth more than what the other wears. No money changes hands, and if you turn this off, squads still travel there but swap nothing.</text>
   </string>
   <!-- ==================== CONSEQUENCES / BARTER OFF-MAP ==================== -->
   <string id="ui_mcm_ap_consequences_barter_offmap_title">
     <text>Barter Off-map</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_offmap_tag">
-    <text>Desc: Squad heads to an occupied camp on another map to swap items with a stalker of its faction there, no money\nCause: Barter Off-map Available</text>
+    <text>Desc: The squad travels to the camp on another map to barter with a stalker of its faction.\nCause: Barter Off-map Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_offmap_consequence_barter_offmap_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_offmap_consequence_barter_offmap_enabled_desc">
-    <text>Stalkers cross to an occupied camp on another map to swap supplies with a stalker of their faction.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_offmap_consequence_barter_offmap_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_offmap_consequence_barter_offmap_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_offmap_consequence_barter_offmap_arrive_action_enabled">
-    <text>Arrive action</text>
+    <text>Barter on arrival</text>
   </string>
   <string id="ui_mcm_ap_consequences_barter_offmap_consequence_barter_offmap_arrive_action_enabled_desc">
-    <text>On arrival each stalker hands the other any category surplus (above its policy max) the other is short on (below its min), and a spare weapon, outfit, or helmet whose cost beats what the other has equipped. No money changes hands. Equipped and quest items are never touched. The item cap (economy &gt; barter) limits how many items move per meeting.</text>
+    <text>On arrival each stalker gives what he holds past his caps to a stalker of his faction who is short of it, plus any spare weapon, outfit or helmet worth more than what the other wears. No money changes hands, and if you turn this off, squads still travel there but swap nothing.</text>
   </string>
   <!-- ==================== CONSEQUENCES / JOB OUTPOST ==================== -->
   <string id="ui_mcm_ap_consequences_job_outpost_title">
     <text>Job Outpost</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_outpost_tag">
-    <text>Desc: Squad heads to an outpost to guard\nCause: Job Outpost Available</text>
+    <text>Desc: The squad goes to the post to guard it.\nCause: Job Outpost Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_outpost_consequence_job_outpost_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_outpost_consequence_job_outpost_enabled_desc">
-    <text>Stalkers guard outposts and checkpoints when duty calls.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_outpost_consequence_job_outpost_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_outpost_consequence_job_outpost_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / JOB EXPLORE ==================== -->
   <string id="ui_mcm_ap_consequences_job_explore_title">
     <text>Job Explore</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_tag">
-    <text>Desc: Squad heads to unclaimed territory to scout\nCause: Job Explore Available</text>
+    <text>Desc: The squad goes to scout the unclaimed smart terrain.\nCause: Job Explore Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_consequence_job_explore_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_consequence_job_explore_enabled_desc">
-    <text>Stalkers explore unknown areas when duty calls.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_consequence_job_explore_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_consequence_job_explore_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / JOB EXPLORE OFF-MAP ==================== -->
   <string id="ui_mcm_ap_consequences_job_explore_offmap_title">
     <text>Job Explore Off-map</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_offmap_tag">
-    <text>Desc: Squad heads to unclaimed territory on another map\nCause: Job Explore Off-map Available</text>
+    <text>Desc: The squad travels to scout the unclaimed smart terrain on another map.\nCause: Job Explore Off-map Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_offmap_consequence_job_explore_offmap_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_offmap_consequence_job_explore_offmap_enabled_desc">
-    <text>Stalkers cross to unclaimed territory on another map.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_offmap_consequence_job_explore_offmap_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_explore_offmap_consequence_job_explore_offmap_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / JOB RESEARCH ==================== -->
   <string id="ui_mcm_ap_consequences_job_research_title">
     <text>Job Research</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_research_tag">
-    <text>Desc: Squad heads to an anomaly field to research\nCause: Job Research Available</text>
+    <text>Desc: The squad goes to the anomaly field to research it.\nCause: Job Research Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_research_consequence_job_research_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_research_consequence_job_research_enabled_desc">
-    <text>Stalkers research anomaly zones when duty calls.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_research_consequence_job_research_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_job_research_consequence_job_research_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / JOB RESEARCH OFF-MAP ==================== -->
   <!-- ==================== CONSEQUENCES / SOCIAL CAMPFIRE ==================== -->
@@ -1583,229 +1584,229 @@
     <text>Social Campfire</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_campfire_tag">
-    <text>Desc: Squad heads to a campfire to socialize\nCause: Social Campfire Available</text>
+    <text>Desc: The squad goes to the campfire for company.\nCause: Social Campfire Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_campfire_consequence_social_campfire_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_campfire_consequence_social_campfire_enabled_desc">
-    <text>Lonely stalkers seek campfire company.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_campfire_consequence_social_campfire_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_campfire_consequence_social_campfire_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / SOCIAL BASE ==================== -->
   <string id="ui_mcm_ap_consequences_social_base_title">
     <text>Social Base</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_base_tag">
-    <text>Desc: Squad heads to a base to socialize\nCause: Social Base Available</text>
+    <text>Desc: The squad goes to its base for downtime.\nCause: Social Base Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_base_consequence_social_base_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_base_consequence_social_base_enabled_desc">
-    <text>Lonely stalkers return to base for company.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_base_consequence_social_base_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_base_consequence_social_base_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCES / SOCIAL OFF-MAP ==================== -->
   <string id="ui_mcm_ap_consequences_social_offmap_title">
     <text>Social Off-map</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_offmap_tag">
-    <text>Desc: Squad heads to a campfire on another map for downtime; off-map travelers\nCause: Social Off-map Available</text>
+    <text>Desc: The squad travels to the campfire on another map for company.\nCause: Social Off-map Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_offmap_consequence_social_offmap_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_offmap_consequence_social_offmap_enabled_desc">
-    <text>Stalkers cross to a campfire on another map for downtime. Fires for off-map travelers (army, monolith, zombied excluded).</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_offmap_consequence_social_offmap_rush">
-    <text>Rush mode</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_social_offmap_consequence_social_offmap_rush_desc">
-    <text>Scripted squads move at maximum speed. Disable for slower, more realistic movement.</text>
+    <text>The squad runs there with weapons ready. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== MUTATORS / AREA CONQUEST ==================== -->
   <string id="ui_mcm_ap_mutators_conquest_title">
     <text>Area Conquest</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_desc">
-    <text>A faction squad takes over a wild camp and holds it: the camp now spawns only the conqueror's squads and can grow into a small outpost with a trader or another service NPC plus resident guards. Killed residents are replaced by the world's normal respawn pacing while the camp is held. Small factions on a level conquer more, the dominant one less, and each faction holds a limited number of camps per level. The hold ends by decay; bases and story camps are never taken. Squad tier follows the level's danger. Disable to keep the squad movement (the area_conquer consequence) without touching engine spawn tables.</text>
+    <text>A stalker squad that conquers an empty area holds it for its faction, and the area respawns only that faction's squads, matched to the map's danger. A held area can grow a trader or another service NPC and resident guards, and returns to its old spawns when the hold decays. Bases and story camps are never taken.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_mutate_smart">
     <text>Inject spawns</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_mutate_smart_desc">
-    <text>Conquered areas spawn the conqueror's squads exclusively, replacing original spawns. Disable to keep squad movement without spawn changes.</text>
+    <text>A conquered area respawns only the conqueror's squads, and its old spawns stop. If you turn this off, squads still conquer, but the spawns stay as they were.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_spawn_num">
     <text>Spawn squads per area</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_spawn_num_desc">
-    <text>Number of the conqueror's squads a conquered area respawns. The conqueror takes sole ownership; the area's original spawns are suppressed.</text>
+    <text>How many of the conqueror's squads a held area keeps respawning.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_decay_hours">
     <text>Area decay (hours)</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_decay_hours_desc">
-    <text>A conquered area returns to its original spawns after this many game hours. Set to 0 to disable decay.</text>
+    <text>A conquered area returns to its old spawns after this many game hours. If you set 0, the hold never decays.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_grow_services">
     <text>Grow services</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_grow_services_desc">
-    <text>A conquered area grows service NPCs: a trader that buys and sells, or a barman, mechanic, or medic that trades, repairs, or heals. They keep their faction, join the faction market, carry a role map icon, and are replaced when killed while the area is held. Off keeps conquest combat-only.</text>
+    <text>A held area grows service NPCs of the conquering faction, a trader who buys and sells, or a barman, mechanic or medic who trades, repairs or heals. Only an area with a campfire or a shelter grows them, and they join the faction market and carry their map icon. Killed ones are replaced while the area is held. If you turn this off, a conquered area grows no services, and its guards stay.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_services_per_smart">
     <text>Services per area</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_services_per_smart_desc">
-    <text>The most service NPCs one conquered area can grow. Each area rolls its own count up to this, with different roles.</text>
+    <text>The most service NPCs a held area grows. Each area rolls a count up to this, and every NPC takes a different role.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_guards_per_smart">
     <text>Guard squads per area</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_guards_per_smart_desc">
-    <text>The most resident guard squads one conquered area keeps. Guards stay at the area and defend it; 0 grows services only.</text>
+    <text>The most resident guard squads a held area keeps. If you set 0, it grows services only.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_services_max_per_level">
     <text>Max services per level</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_services_max_per_level_desc">
-    <text>Total service NPCs allowed on one level, all factions combined. An area conquered while the level is full grows guards only.</text>
+    <text>The most service NPCs on a map, all factions together. An area conquered on a full map grows guards only.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_trader_supplies_penalty">
     <text>Supplies tiers below hub</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_trader_supplies_penalty_desc">
-    <text>How many supplies tiers the area's trader stocks below the faction hub trader's for your current standing. His assortment tracks your goodwill and wealth like the hub trader, then drops this many tiers, so an area trader always trails the hub and scales with your progression. 0 makes them equal.</text>
+    <text>How many supply tiers an area trader stocks below his faction's hub trader. His stock follows your standing like the hub's, then drops this far. If you set 0, the two match.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_trader_supplies_tier">
     <text>Max supplies tier</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_trader_supplies_tier_desc">
-    <text>Absolute ceiling on the area trader's supplies tier, applied after the tiers-below-hub drop. Traders outside conquered areas are not affected.</text>
+    <text>The highest supply tier an area trader can stock, after the drop below the hub. Other traders keep their stock.</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_respawn_minutes">
     <text>Respawn interval (minutes)</text>
   </string>
   <string id="ui_mcm_ap_mutators_conquest_mutator_area_conquest_respawn_minutes_desc">
-    <text>Longest wait in game minutes between resident respawns at a conquered area. Lower fills the area faster, and it never slows a faster world respawn.</text>
+    <text>Longest wait in game minutes between resident respawns at a held area. A lower value fills the area faster, but never slows a faster world respawn.</text>
   </string>
   <!-- ==================== MUTATORS / AREA SWARM ==================== -->
   <string id="ui_mcm_ap_mutators_swarm_title">
     <text>Area Swarm</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_desc">
-    <text>The swarming species takes sole ownership of a swarmed area: it respawns only that species and suppresses the original spawns. Same takeover as conquest, with mutants instead of a faction: mutants swarm more where they are few on the level and less where they already dominate, with a per-level cap, and the hold ends by decay. Disable to keep the squad movement (the area_swarm consequence) without touching engine spawn tables.</text>
+    <text>A mutant pack that swarms an empty area holds it for its species, which alone respawns there. The area returns to its old spawns when the hold decays.</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_mutator_area_swarm_mutate_smart">
     <text>Inject spawns</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_mutator_area_swarm_mutate_smart_desc">
-    <text>Swarmed areas respawn the swarming species exclusively, replacing original spawns. Disable to keep squad movement without spawn changes.</text>
+    <text>A swarmed area respawns only the swarming species, and its old spawns stop. If you turn this off, packs still swarm, but the spawns stay as they were.</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_mutator_area_swarm_spawn_num">
     <text>Spawn squads per area</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_mutator_area_swarm_spawn_num_desc">
-    <text>Number of the swarming species' squads a swarmed area respawns. The species takes sole ownership; the area's original spawns are suppressed.</text>
+    <text>How many of the species' squads a swarmed area keeps respawning.</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_mutator_area_swarm_decay_hours">
     <text>Area decay (hours)</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_mutator_area_swarm_decay_hours_desc">
-    <text>A swarmed area returns to its original spawns after this many game hours. Set to 0 to disable decay.</text>
+    <text>A swarmed area returns to its old spawns after this many game hours. If you set 0, the hold never decays.</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_mutator_area_swarm_respawn_minutes">
     <text>Respawn interval (minutes)</text>
   </string>
   <string id="ui_mcm_ap_mutators_swarm_mutator_area_swarm_respawn_minutes_desc">
-    <text>Longest wait in game minutes between squad respawns at a swarmed area. Lower repopulates the swarm faster, and it never slows a faster world respawn.</text>
+    <text>Longest wait in game minutes between squad respawns at a swarmed area. A lower value fills the area faster, but never slows a faster world respawn.</text>
   </string>
   <!-- ==================== MUTATORS / AREA INFEST ==================== -->
   <string id="ui_mcm_ap_mutators_infest_title">
     <text>Area Infest</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_desc">
-    <text>The infesting species replaces an infested area's original LTX spawns exclusively. A cap limits how many areas can be infested on each level. Disable to keep the squad movement (the area_infest consequence) without touching engine spawn tables.</text>
+    <text>A mutant pack led by an alpha infests a lair or a building, and its species replaces every other spawn there until the hold decays. Each map has a cap on infested areas.</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_mutate_smart">
     <text>Inject spawns</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_mutate_smart_desc">
-    <text>Infested areas spawn the infesting species exclusively, replacing original spawns. Disable to keep squad movement without spawn changes.</text>
+    <text>An infested area spawns only the infesting species, and its old spawns stop. If you turn this off, packs still infest, but the spawns stay as they were.</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_max_per_level">
     <text>Max infested areas per level</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_max_per_level_desc">
-    <text>[1-5]\nMaximum number of infested areas per level.</text>
+    <text>[1-5]\nThe most infested areas on a map.</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_spawn_num">
     <text>Spawn squads per area</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_spawn_num_desc">
-    <text>[1-5]\nNumber of squads the infested spawn entry can produce.</text>
+    <text>[1-5]\nHow many of the species' squads an infested area keeps respawning.</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_decay_hours">
     <text>Area decay (hours)</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_decay_hours_desc">
-    <text>[0-168]\nGame hours before infestation expires. 0 = permanent (no decay).</text>
+    <text>[0-168]\nAn infested area returns to its old spawns after this many game hours. If you set 0, the area stays infested.</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_respawn_minutes">
     <text>Respawn interval (minutes)</text>
   </string>
   <string id="ui_mcm_ap_mutators_infest_mutator_area_infest_respawn_minutes_desc">
-    <text>[1-720]\nLongest wait in game minutes between squad respawns at an infested area. Lower repopulates faster, and it never slows a faster world respawn.</text>
+    <text>[1-720]\nLongest wait in game minutes between squad respawns at an infested area. A lower value fills the area faster, but never slows a faster world respawn.</text>
   </string>
   <!-- ==================== CREATURES TAB ==================== -->
   <string id="ui_mcm_ap_creatures_alpha_title">
     <text>Alpha</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_desc">
-    <text>A mutant promoted by its kills. Each alpha level raises damage dealt and lowers damage taken, up to the caps below and scaling linearly from level 1, grants panic immunity, and adds the species hide plus trophy parts to the corpse. Set a slider to 0 to disable that effect.</text>
+    <text>An alpha is a mutant promoted by its kills. Each level makes it hit harder and take less damage, up to the caps below, and an alpha never panics and drops its species' hide and trophy parts.</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_hit_power_dealt_enabled">
-    <text>Damage bonus vs NPCs and mutants</text>
+    <text>Bonus vs NPCs</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_hit_power_dealt_enabled_desc">
-    <text>Alphas deal extra damage to NPC and mutant victims, scaling with alpha level up to the cap below. Hits on the player have their own toggle underneath.</text>
+    <text>Alphas deal extra damage to stalkers and mutants, growing with their level up to the cap below. Hits on you have their own switch underneath.</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_hit_power_dealt_max_pct">
-    <text>Damage bonus cap (%)</text>
+    <text>Bonus cap (%)</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_hit_power_dealt_max_pct_desc">
-    <text>Extra damage a top-level alpha deals, in percent of the normal hit. Lower alpha levels scale down linearly. Even at the slider maximum a hit is a fraction stronger, never a multiplied one.</text>
+    <text>The extra damage a top-level alpha deals, in percent of a normal hit. Lower levels get a smaller share, and even the maximum adds to a hit, never multiplies it.</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_hit_power_taken_enabled">
     <text>Damage resistance</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_hit_power_taken_enabled_desc">
-    <text>Alphas take reduced damage from every hit, scaling with alpha level.</text>
+    <text>Alphas take less damage from every hit, growing with their level.</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_hit_power_taken_max_pct">
-    <text>Damage resistance cap (%)</text>
+    <text>Resistance cap (%)</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_hit_power_taken_max_pct_desc">
-    <text>Damage reduction a top-level alpha gets, in percent. Lower levels scale down linearly.</text>
+    <text>The share of each hit a top-level alpha shrugs off, in percent. Lower levels get a smaller share.</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_vs_player">
-    <text>Damage bonus vs player</text>
+    <text>Bonus vs player</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_vs_player_desc">
-    <text>The alpha damage bonus also applies to hits on the player, under the same cap slider. Turn off to keep player incoming damage fully vanilla while NPCs and mutants still feel the alphas.</text>
+    <text>The alpha damage bonus also applies to hits on you, under the same cap. If you turn this off, only stalkers and mutants feel it.</text>
   </string>
   <string id="ui_mcm_ap_creatures_alpha_mutator_alpha_panic_immunity_enabled">
     <text>Panic immunity</text>
@@ -1830,71 +1831,71 @@
     <text>Off-map</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_desc">
-    <text>Off-map dispatches follow the links between the installed maps, so added maps take part. On modded exes without this feature they follow the A-Life map links. Every squad starts with the base reach set below, and raising it lets squads travel further before the story milestones. Each progression milestone (X-16 deactivation, Brain Scorcher deactivation) and a veteran-rank commander add one map further. Balance cap limits the dispatches from each map within a rolling 48 game-hour window.</text>
+    <text>Squads can travel to other maps to trade, visit and scout. Each squad reaches a set number of maps beyond its home, and shutting down X-16 or the Brain Scorcher, or a veteran commander, adds one more. On modded exes without the map-graph feature, trips follow the A-Life map links.</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_cause_max_offmap">
     <text>Off-map cap</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_cause_max_offmap_desc">
-    <text>[1-10]\nMaximum off-map dispatches per source level within a 48 game-hour window. Faction-agnostic and destination-agnostic; one shared counter across all off-map causes.</text>
+    <text>[1-10]\nAt most this many off-map trips leave a map in 48 game hours, all kinds and factions together.</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_base_hops">
     <text>Base off-map reach</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_base_hops_desc">
-    <text>[0-3]\nBase adjacency hops available to every squad before story or rank bonuses. 0 keeps squads on their home map until a milestone unlocks reach. 1 lets fresh stalkers scout one neighbouring map immediately.</text>
+    <text>[0-3]\nHow many maps beyond its home any squad may travel before the story or its rank adds more. At 0 squads stay home until a milestone opens the way.</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_extra_map_x16">
     <text>Extra maps after Yantar X-16 deactivation</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_extra_map_x16_desc">
-    <text>[0-3]\nAdditional adjacency hops once yan_labx16_switcher_primary_off has been set (Yantar X-16 psy-emitter deactivated). 0 disables this gate.</text>
+    <text>[0-3]\nMore maps of reach once the X-16 lab at Yantar is shut down. 0 turns this bonus off.</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_extra_map_radar">
     <text>Extra maps after Radar Brain Scorcher deactivation</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_extra_map_radar_desc">
-    <text>[0-3]\nAdditional adjacency hops once bar_deactivate_radar_done has been set (Radar Brain Scorcher deactivated). 0 disables this gate.</text>
+    <text>[0-3]\nMore maps of reach once the Brain Scorcher at the Radar is shut down. 0 turns this bonus off.</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_extra_map_rank">
     <text>Extra maps for veteran-rank squad commander</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_extra_map_rank_desc">
-    <text>[0-3]\nAdditional adjacency hops when the squad commander is veteran rank or higher in the loaded rank table. 0 disables this gate.</text>
+    <text>[0-3]\nMore maps of reach when the squad's commander is a veteran or higher in the modpack's rank table. 0 turns this bonus off.</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_despawn_hours">
     <text>Despawn safety hours</text>
   </string>
   <string id="ui_mcm_ap_world_offmap_offmap_despawn_hours_desc">
-    <text>[24-720 game-hours]\nMaximum off-map age before the squad is released as a safety. Only fires while the squad is offline and not protected (story / task / companion / warfare).</text>
+    <text>[24-720 game-hours]\nA squad still away after this long is released while it is offline, unless it is a story, task, companion or Warfare squad.</text>
   </string>
   <!-- ==================== DEVELOPMENT TAB ==================== -->
   <string id="ui_mcm_ap_development_title">
     <text>Development and Tools</text>
   </string>
   <string id="ui_mcm_ap_development_btn_reset_all">
-    <text>Reset ALL to Defaults</text>
+    <text>Reset all</text>
   </string>
   <string id="ui_mcm_ap_development_btn_reset_all_desc">
-    <text>Revert every AlifePlus setting to its factory default. Takes effect immediately; close and re-open MCM to see the updated sliders. Useful after experimenting or when upgrading to a new version with rebalanced defaults.</text>
+    <text>Sets every AlifePlus option back to its default at once. Reopen the MCM to see the sliders move, and use it after an update that changes the defaults.</text>
   </string>
   <string id="ui_mcm_ap_development_btn_reset_stateless">
-    <text>Reset ALL to Stateless Defaults</text>
+    <text>Reset stateless</text>
   </string>
   <string id="ui_mcm_ap_development_btn_reset_stateless_desc">
-    <text>Reset every setting to its factory default, then disable any functionality that mutates inventory, trade, or world spawn like trading, item consumption, stash filling and looting, smart ownership.</text>
+    <text>Sets every option to its default, then turns off everything that changes items, spawns or loot: trade and barter, stash looting and filling, area spawns and outposts, loot claims and policy, the faction market and the alpha effects. Squads still move, and you use it where another mod owns those systems.</text>
   </string>
   <string id="ui_mcm_ap_development_reset_warning">
     <text>Warning: save or discard pending MCM changes first; otherwise they override the reset on the next Apply.</text>
   </string>
   <string id="ui_mcm_ap_development_desc">
-    <text>Debug and development. DEBUG enables tracing, performance timing, and verbose logs. Debug markers show squad destinations on the PDA map.</text>
+    <text>Tools for testing and bug reports: logs, map markers, a world trace and an on-screen counter. Debug logging costs performance. Keep it off in normal play.</text>
   </string>
   <string id="ui_mcm_ap_development_log_level">
     <text>Log level</text>
   </string>
   <string id="ui_mcm_ap_development_log_level_desc">
-    <text>Controls log verbosity and debug features. DEBUG enables OTel-style tracing, performance timing, and verbose logs. Has performance cost.</text>
+    <text>How much the mod writes to its log. Debug adds tracing and timing for bug reports, at a performance cost.</text>
   </string>
   <string id="ap_development_log_level_lst_error">
     <text>Error</text>
@@ -1909,22 +1910,22 @@
     <text>Debug</text>
   </string>
   <string id="ui_mcm_ap_development_log_flush">
-    <text>Flush log every line</text>
+    <text>Flush every line</text>
   </string>
   <string id="ui_mcm_ap_development_log_flush_desc">
-    <text>Write each log line to disk immediately instead of buffering. Turn on when diagnosing a crash so the final lines survive a hard freeze that never reaches the periodic flush. Slower; leave off for normal play.</text>
+    <text>Writes each log line to disk at once. Turn it on while you chase a crash, and the last lines survive a freeze, but keep it off in normal play, since it is slower.</text>
   </string>
   <string id="ui_mcm_ap_development_map_markers">
     <text>Debug markers</text>
   </string>
   <string id="ui_mcm_ap_development_map_markers_desc">
-    <text>Show squad destination markers on the PDA map. Approximate positions for tracing A-Life movement, not exact. Reload save to apply.</text>
+    <text>Shows where squads are heading on the PDA map, at rough positions, for tracing A-Life. Reload a save to apply it.</text>
   </string>
   <string id="ui_mcm_ap_development_world_trace_enabled">
     <text>World trace</text>
   </string>
   <string id="ui_mcm_ap_development_world_trace_enabled_desc">
-    <text>Write periodic simulation state dumps (smarts, squads, the controlled-squad roster, killer registry, trader inventories) to a separate alifeplus_world.log, apart from the decision trace. For diagnosing A-Life state, not decisions. Nothing runs while the toggle is off.</text>
+    <text>Writes regular snapshots of the simulation to alifeplus_world.log: smart terrains, squads, the squads AlifePlus directs, the kill ledger and trader stock. It shows the state of A-Life, and nothing runs while it is off.</text>
   </string>
   <string id="st_ap_teleport_to_squad">
     <text>Teleport to squad</text>
@@ -1945,7 +1946,7 @@
     <text>Statistics overlay</text>
   </string>
   <string id="ui_mcm_ap_development_statistics_position_desc">
-    <text>Show pipeline statistics on screen and write to log every 10 seconds. Select position or Off. Zero overhead when disabled.</text>
+    <text>Shows pipeline counts on screen and writes them to the log every 10 seconds. Pick a corner to show it, or Off to hide it.</text>
   </string>
   <string id="ap_development_statistics_position_lst_off">
     <text>Off</text>
@@ -1974,264 +1975,264 @@
   </string>
   <!-- Per-cause tags (7 sub-causes) -->
   <string id="ui_mcm_ap_causes_instincts_scatter_tag">
-    <text>Cause: Scatter Available\nDesc: Mutant flees a higher-tier threat.\nRules: scent range; any period; prey mutants; personality(INV_aggression, survival); threat nearby; safe smart; not at base; tactics; Hull</text>
+    <text>Cause: Scatter Available\nDesc: A prey mutant with a higher-tier predator nearby finds a smart terrain free of it.\nRules: scent range; any time; prey mutants; personality(low aggression, survival); threat nearby; predator-free smart; not at base; tactically sound; instinct overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_feed_tag">
-    <text>Cause: Feed Available\nDesc: Mutant goes to a field to feed.\nRules: scent range; day (night for nocturnal species); any mutant; personality(survival, perception); territory; not at base; tactics; Hull</text>
+    <text>Cause: Feed Available\nDesc: A hungry mutant finds a field to feed in.\nRules: scent range; day (night for nocturnal species); any mutant; personality(survival, perception); territory; not at base; tactically sound; instinct overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_slumber_field_tag">
-    <text>Cause: Slumber Field Available\nDesc: Mutant sleeps in the open.\nRules: scent range; night (day for nocturnal species); cowardly mutants; personality(survival); territory; not at base; tactics; Hull</text>
+    <text>Cause: Slumber Field Available\nDesc: A cowardly mutant finds open ground to sleep on.\nRules: scent range; night (day for nocturnal species); cowardly mutants; personality(survival); territory; not at base; tactically sound; instinct overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_slumber_lair_tag">
-    <text>Cause: Slumber Lair Available\nDesc: Mutant retreats to its lair.\nRules: scent range; night (day for nocturnal species); feral or predator; personality(survival); lair; not at base; tactics; Hull</text>
+    <text>Cause: Slumber Lair Available\nDesc: A mutant finds a lair to sleep in.\nRules: scent range; night (day for nocturnal species); feral or predator; personality(survival); lair; not at base; tactically sound; instinct overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_slumber_surge_tag">
-    <text>Cause: Slumber Surge Available\nDesc: Mutant beds down inside a building.\nRules: scent range; night (day for nocturnal species); aberrant or predator; personality(survival); surge shelter; not at base; tactics; Hull</text>
+    <text>Cause: Slumber Surge Available\nDesc: A mutant finds a building to sleep in.\nRules: scent range; night (day for nocturnal species); aberrant or predator; personality(survival); surge shelter; not at base; tactically sound; instinct overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_roam_tag">
-    <text>Cause: Roam Available\nDesc: Mutant wanders to new ground.\nRules: scent range; day (night for nocturnal species); non-aberrant mutants; personality(perception, territory); territory or lair; not at base; tactics; Hull</text>
+    <text>Cause: Roam Available\nDesc: A mutant finds new ground to roam.\nRules: scent range; day (night for nocturnal species); non-aberrant mutants; personality(perception, territory); territory or lair; not at base; tactically sound; instinct overdue</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_pack_tag">
-    <text>Cause: Pack Available\nDesc: Mutant joins its kin nearby.\nRules: scent range; day (night for nocturnal species); feral or predator; personality(relation); kin present; not at base; tactics; Hull</text>
+    <text>Cause: Pack Available\nDesc: A mutant finds its kin nearby.\nRules: scent range; day (night for nocturnal species); feral or predator; personality(relation); kin present; not at base; tactically sound; instinct overdue</text>
   </string>
   <!-- Per-cause enable labels (uniform "Enabled"; single-answer drives use the drive name as cause name) -->
   <string id="ui_mcm_ap_causes_instincts_cause_scatter_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_scatter_enabled_desc">
-    <text>Allow scatter cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_feed_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_feed_enabled_desc">
-    <text>Allow feed cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_roam_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_roam_enabled_desc">
-    <text>Allow roam cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_pack_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_pack_enabled_desc">
-    <text>Allow pack cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <!-- Drive thresholds (5; drive-level sliders sit above their cause sections) -->
   <string id="ui_mcm_ap_causes_instincts_cause_scatter_threshold">
     <text>Scatter threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_scatter_threshold_desc">
-    <text>[game-hours]\nHull recovery time for the scatter drive.</text>
+    <text>[game-hours]\nHow long after it last fled a predator a mutant's scatter instinct is overdue. A lower value sends mutants more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_feed_threshold">
     <text>Feed threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_feed_threshold_desc">
-    <text>[game-hours]\nHull recovery time for the feed drive.</text>
+    <text>[game-hours]\nHow long after it last fed a mutant's feed instinct is overdue. A lower value sends mutants more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_slumber_threshold">
     <text>Slumber threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_slumber_threshold_desc">
-    <text>[game-hours]\nHull recovery time for the slumber drive (shared by all 3 answers; any answer firing resets).</text>
+    <text>[game-hours]\nHow long after it last slept, in the open, a lair or a building a mutant's slumber instinct is overdue. A lower value sends mutants more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_roam_threshold">
     <text>Roam threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_roam_threshold_desc">
-    <text>[game-hours]\nHull recovery time for the roam drive.</text>
+    <text>[game-hours]\nHow long after it last roamed a mutant's roam instinct is overdue. A lower value sends mutants more often.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_pack_threshold">
     <text>Pack threshold</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_pack_threshold_desc">
-    <text>[game-hours]\nHull recovery time for the pack drive.</text>
+    <text>[game-hours]\nHow long after it last joined its kin a mutant's pack instinct is overdue. A lower value sends mutants more often.</text>
   </string>
   <!-- Slumber per-answer enables -->
   <string id="ui_mcm_ap_causes_instincts_cause_slumber_field_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_slumber_field_enabled_desc">
-    <text>Allow slumber_field cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_slumber_lair_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_slumber_lair_enabled_desc">
-    <text>Allow slumber_lair cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_slumber_surge_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_causes_instincts_cause_slumber_surge_enabled_desc">
-    <text>Allow slumber_surge cause to publish.</text>
+    <text>While this is on, the cause can fire and its consequences answer it. If you turn it off, the cause never fires.</text>
   </string>
   <!-- Consequence: Scatter -->
   <string id="ui_mcm_ap_consequences_scatter_title">
     <text>Scatter</text>
   </string>
   <string id="ui_mcm_ap_consequences_scatter_tag">
-    <text>Desc: Pack scatters from a higher-tier predator\nCause: Scatter Available</text>
+    <text>Desc: The pack scatters to the smart terrain free of the predator.\nCause: Scatter Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_scatter_consequence_scatter_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_scatter_consequence_scatter_enabled_desc">
-    <text>Route lower-tier mutants away from nearby higher-tier predators to a safe smart terrain.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_scatter_consequence_scatter_rush">
     <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_scatter_consequence_scatter_rush_desc">
-    <text>Mutants sprint when scattering from predators.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <!-- Consequence: Feed -->
   <string id="ui_mcm_ap_consequences_feed_title">
     <text>Feed</text>
   </string>
   <string id="ui_mcm_ap_consequences_feed_tag">
-    <text>Desc: Pack heads to a hunting ground to feed\nCause: Feed Available</text>
+    <text>Desc: The pack goes to the field to feed.\nCause: Feed Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_feed_consequence_feed_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_feed_consequence_feed_enabled_desc">
-    <text>Route mutants to open territory for feeding.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_feed_consequence_feed_rush">
     <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_feed_consequence_feed_rush_desc">
-    <text>Mutants sprint to feeding grounds.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <!-- Consequence: Slumber Field (cowardly mutants in open territory) -->
   <string id="ui_mcm_ap_consequences_slumber_field_title">
     <text>Slumber\nField</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_field_tag">
-    <text>Desc: Cowardly pack curls up in territory to sleep\nCause: Slumber Field Available</text>
+    <text>Desc: The cowardly pack curls up on open ground to sleep.\nCause: Slumber Field Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_field_consequence_slumber_field_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_field_consequence_slumber_field_enabled_desc">
-    <text>Route cowardly mutants to open territory smarts.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_field_consequence_slumber_field_rush">
     <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_field_consequence_slumber_field_rush_desc">
-    <text>Mutants sprint to bedding location.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <!-- Consequence: Slumber Lair (feral + predator returning to lair) -->
   <string id="ui_mcm_ap_consequences_slumber_lair_title">
     <text>Slumber\nLair</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_lair_tag">
-    <text>Desc: Feral or predator pack dens up in a lair to sleep\nCause: Slumber Lair Available</text>
+    <text>Desc: The pack dens up in the lair to sleep.\nCause: Slumber Lair Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_lair_consequence_slumber_lair_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_lair_consequence_slumber_lair_enabled_desc">
-    <text>Route feral mutants and predators to lair smarts.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_lair_consequence_slumber_lair_rush">
     <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_lair_consequence_slumber_lair_rush_desc">
-    <text>Mutants sprint to lair.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <!-- Consequence: Slumber Surge (aberrant + predator overflow into surge shelter) -->
   <string id="ui_mcm_ap_consequences_slumber_surge_title">
     <text>Slumber\nSurge</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_surge_tag">
-    <text>Desc: Predator or aberrant pack beds down inside a building\nCause: Slumber Surge Available</text>
+    <text>Desc: The pack beds down inside the building.\nCause: Slumber Surge Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_surge_consequence_slumber_surge_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_surge_consequence_slumber_surge_enabled_desc">
-    <text>Route aberrant mutants and predators into buildings to sleep.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_surge_consequence_slumber_surge_rush">
     <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_slumber_surge_consequence_slumber_surge_rush_desc">
-    <text>Mutants sprint to shelter.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <!-- Consequence: Roam -->
   <string id="ui_mcm_ap_consequences_roam_title">
     <text>Roam</text>
   </string>
   <string id="ui_mcm_ap_consequences_roam_tag">
-    <text>Desc: Pack roams unclaimed territory\nCause: Roam Available</text>
+    <text>Desc: The pack roams to the new ground.\nCause: Roam Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_roam_consequence_roam_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_roam_consequence_roam_enabled_desc">
-    <text>Route mutants to nearby territory or lair for exploration.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_roam_consequence_roam_rush">
     <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_roam_consequence_roam_rush_desc">
-    <text>Mutants sprint during exploration.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <!-- Consequence: Pack -->
   <string id="ui_mcm_ap_consequences_pack_title">
     <text>Pack</text>
   </string>
   <string id="ui_mcm_ap_consequences_pack_tag">
-    <text>Desc: Pack converges with kin\nCause: Pack Available</text>
+    <text>Desc: The pack joins its kin.\nCause: Pack Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_pack_consequence_pack_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_pack_consequence_pack_enabled_desc">
-    <text>Route mutants toward same-faction squads.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_pack_consequence_pack_rush">
     <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_pack_consequence_pack_rush_desc">
-    <text>Mutants sprint toward packmates.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <!-- ==================== CONSEQUENCE: AREA INFEST ==================== -->
   <string id="ui_mcm_ap_consequences_area_infest_title">
     <text>Area Infest</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_infest_tag">
-    <text>Desc: Mutant pack arrives and replaces the spawn pool with its species\nCause: Area Infest Available</text>
+    <text>Desc: The pack infests the place, and only its species spawns there.\nCause: Area Infest Available</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_infest_consequence_area_infest_enabled">
     <text>Enabled</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_infest_consequence_area_infest_enabled_desc">
-    <text>Enable the area infest consequence. Mutants will claim smart terrains as nests.</text>
+    <text>If you turn this off, squads stop doing this, and any other consequence of the same cause still answers it.</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_infest_consequence_area_infest_rush">
-    <text>Rush movement</text>
+    <text>Rush</text>
   </string>
   <string id="ui_mcm_ap_consequences_area_infest_consequence_area_infest_rush_desc">
-    <text>When enabled, squads move at rush speed to claim their nest.</text>
+    <text>The pack sprints there. If you turn this off, it walks.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_title">
     <text>Loot claim</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_desc">
-    <text>A kill belongs to whoever made it. The claim holds while the owner stays near the body with a clear line to it, and lapses when they walk away or lose sight of it. Its duration only caps how long a claim can last. The same rule runs three ways. NPC looters leave your kills, you cannot open an NPC squad's kill, and rival squads leave each other's. Every direction has the same range and duration sliders, up to 300 m. No side is privileged.</text>
+    <text>A kill belongs to whoever made it, and the same rule runs three ways. NPCs leave your kills, you cannot open an NPC squad's kill, and rival squads leave each other's. A claim holds while its owner stays in range, with a clear line to the body for any claim that involves you, and the duration only caps how long it can last. No side is privileged.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_reserve_own_enabled">
-    <text>Reserve your kills from NPCs</text>
+    <text>Reserve your kills</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_reserve_own_enabled_desc">
-    <text>An NPC leaves a body you killed alone while you are within range and nothing solid blocks the line between you and it. Duck behind a wall or walk off and a passing stalker may take it.</text>
+    <text>An NPC leaves a body you killed alone while you are in range with a clear line to it. If you duck behind a wall or walk off, a passing stalker may take it.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_reserve_own_radius">
     <text>Reserve range (m)</text>
@@ -2243,52 +2244,52 @@
     <text>Reserve duration (h)</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_reserve_own_ttl_desc">
-    <text>Game hours before the claim lapses.</text>
+    <text>How many game hours your claim can last before the body is open to anyone.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_include_companions">
-    <text>Reserve your kills from companions</text>
+    <text>Include companions</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_include_companions_desc">
-    <text>Your companions are held off a body you killed, like any other NPC. Turn off to let a companion field-dress or loot your kills.</text>
+    <text>Your companions keep off a body you killed, like any other NPC. If you turn this off, a companion may field-dress or loot your kills.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_enabled">
-    <text>Block looting an NPC's kill</text>
+    <text>Block NPC kills</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_enabled_desc">
-    <text>A body an NPC squad killed will not open while the killer or a living squadmate is within range with a clear line to it. A wall between them and the body lets you loot it; whoever holds the line sends a PDA tip.</text>
+    <text>A body an NPC squad killed will not open for you while the killer or a living squadmate is in range with a clear line to it. If a wall stands between them and the body, you can loot it, and the one holding the claim warns you on the PDA.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_radius">
     <text>Block range (m)</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_radius_desc">
-    <text>How close the killer's squad must be to hold the kill. NPCs loot only bodies they have seen. Past their sight range a block holds loot no one comes for.</text>
+    <text>How close the killer's squad must be to hold its kill. NPCs loot only bodies they have seen, and if you set a range past their sight, the claim guards loot nobody comes for.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_ttl">
     <text>Block duration (h)</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_ttl_desc">
-    <text>Game hours before the claim lapses.</text>
+    <text>How many game hours an NPC squad's claim can last.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_vs_npc_enabled">
-    <text>Block NPCs from each other's kills</text>
+    <text>Block rival kills</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_vs_npc_enabled_desc">
-    <text>A stalker walks past a kill another squad made while that squad stays within range of the body. Distance only - the killers collect their own.</text>
+    <text>A stalker walks past a kill another squad made while that squad stays in range of the body. Distance alone decides it, and the killers collect their loot themselves.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_vs_npc_radius">
-    <text>NPC vs NPC range (m)</text>
+    <text>Rival range (m)</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_vs_npc_radius_desc">
-    <text>How close the owning squad must be to hold the kill. NPCs loot only bodies they have seen. Past their sight range a block holds loot no one comes for.</text>
+    <text>How close the owning squad must be to hold its kill. NPCs loot only bodies they have seen, and if you set a range past their sight, the claim guards loot nobody comes for.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_vs_npc_ttl">
-    <text>NPC vs NPC duration (h)</text>
+    <text>Rival duration (h)</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_block_npc_vs_npc_ttl_desc">
-    <text>Game hours before the claim lapses.</text>
+    <text>How many game hours a rival squad's claim can last.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_yield_chance">
-    <text>Overheard loot lines chance (%)</text>
+    <text>Overheard lines (%)</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_loot_yield_chance_desc">
     <text>How often a stalker who passes up a claimed kill says so within your earshot, at most once every 20 minutes. At 0 the lines never play. The warning when you reach for an NPC's kill is unaffected.</text>
@@ -2297,28 +2298,28 @@
     <text>Loot policy</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_policy_desc">
-    <text>A policy decides what an NPC keeps off a body. It holds ammo that fits the NPC's own weapons and the most valuable items in each class up to a cap, and destroys whatever is left. A stalker walks away with a working loadout instead of a corpse-sized hoard. The bodies you reach later are leaner. Long saves stay clear of the loot buildup that slows and eventually breaks them. These caps live in an editable policy file built on the same shape as trade and stashes, so one consistent set of rules runs the whole economy.</text>
+    <text>A looting NPC keeps ammo for the guns he carries plus the priciest items of each kind up to a cap. The rest of the pickup is destroyed. He walks off with a working loadout, the bodies you reach later still hold gear, and long saves stay clear of loot buildup. The caps live in an editable policy file shared with trade and stashes.</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_policy_loot_select_enabled">
     <text>Apply loot policy</text>
   </string>
   <string id="ui_mcm_ap_economy_loot_policy_loot_select_enabled_desc">
-    <text>NPCs keep ammo for their own weapons and the most valuable items in each class, then destroy the surplus that would otherwise pile up on them. Off restores vanilla NPC looting.</text>
+    <text>A looting NPC keeps ammo for the guns he carries plus the priciest items of each kind. The surplus is destroyed. If you turn this off, NPCs keep everything they loot.</text>
   </string>
   <string id="ui_mcm_ap_economy_trade_title">
     <text>Trade</text>
   </string>
   <string id="ui_mcm_ap_economy_trade_desc">
-    <text>When a stalker reaches a trader he sells his surplus, then restocks ammo and gear by rank: rookies on basics, veterans on premium rounds and grenades. The buy and sell bands live in an editable policy file built on the same shape as looting and stashes, so one consistent set of rules runs the whole economy. The caps below limit the rubles an NPC nets and the items he buys in a single visit, all ranks. Trading itself switches on under Supply, in causes.</text>
+    <text>A stalker at a trader sells what he has too much of, then restocks ammo and gear by rank. Rookies buy basics, but veterans buy premium rounds, grenades or attachments. The caps below limit the profit and the purchases per visit. You switch trading itself on under Causes, Needs, Supply.</text>
   </string>
   <string id="ui_mcm_ap_economy_trade_trade_profit_max">
-    <text>Max profit per trade (rubles)</text>
+    <text>Profit cap (rubles)</text>
   </string>
   <string id="ui_mcm_ap_economy_trade_trade_profit_max_desc">
-    <text>Net rubles an NPC may gain from a single trade visit, all ranks. 0 = no profit.</text>
+    <text>The most rubles a stalker may net from a trade visit, at every rank. If you set 0, he makes nothing.</text>
   </string>
   <string id="ui_mcm_ap_economy_trade_trade_max_items">
-    <text>Max items bought per trade</text>
+    <text>Items per trade</text>
   </string>
   <string id="ui_mcm_ap_economy_trade_trade_max_items_desc">
     <text>Items a stalker buys in one trade visit, in the trade policy's order, ammo first. An ammo box counts as one item, and at 0 he buys nothing.</text>
@@ -2327,61 +2328,61 @@
     <text>Barter</text>
   </string>
   <string id="ui_mcm_ap_economy_barter_desc">
-    <text>When a stalker reaches a same-faction squad he swaps items with a stalker there, no money. Each hands over any category surplus (above its policy max) the other is short on (below its min), and a spare weapon, outfit, or helmet whose cost beats what the other has equipped. The give and take bands live in an editable policy file built on the same shape as trade. The cap below limits how many items move per meeting. Barter itself switches on under Supply, in causes.</text>
+    <text>A stalker who reaches a squad of his faction swaps items with one of them, no money. Each gives what the other lacks from his surplus, plus any spare weapon, outfit or helmet better than what the other wears. You switch barter itself on under Causes, Needs, Barter.</text>
   </string>
   <string id="ui_mcm_ap_economy_barter_barter_max_items">
-    <text>Max items per barter</text>
+    <text>Items per barter</text>
   </string>
   <string id="ui_mcm_ap_economy_barter_barter_max_items_desc">
-    <text>Items moved per barter meeting, both directions combined. 0 = barter off.</text>
+    <text>The most items a barter moves, both directions together. If you set 0, nobody barters.</text>
   </string>
   <string id="ui_mcm_ap_economy_market_title">
     <text>Faction market</text>
   </string>
   <string id="ui_mcm_ap_economy_market_desc">
-    <text>In vanilla a trader's stock is his own config, respawned each restock and unrelated to what his faction's stalkers trade; this is the bridge that lets their trading shape it. A faction's hub traders briefly stock an echo of what that faction's stalkers have recently sold: items appear at restock, gated by your rank, priced at a premium, and gone after a short window. The sell-out works in reverse: part of what a trader recently sold to those stalkers disappears from his fresh stock at the same restock. Which items may appear or sell out, their caps, and the rank gate live in an editable policy file. The price multiplier, item condition, and trader sell-out are sliders below.</text>
+    <text>A faction's hub traders briefly stock what that faction's stalkers recently sold, gated by your rank and priced at a premium. The staples those stalkers keep buying run short at the same restock. A trader's shelf follows what the faction does at the counter, and the items, caps and rank gates live in an editable policy file.</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_enabled">
     <text>Enable faction market</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_enabled_desc">
-    <text>Stock hub traders with a rank-gated echo of what their faction recently sold, at a premium. Off restores vanilla trader stock.</text>
+    <text>Hub traders stock a rank-gated, premium-priced share of what their faction recently sold, and run short of what it keeps buying. If you turn this off, trader stock stays as the game sets it.</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_items_per_trader">
     <text>Items per trader</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_items_per_trader_desc">
-    <text>Number of market items a trader stocks per restock. 0 = none. Per-category caps and rank gates live in an editable policy file.</text>
+    <text>How many market items you find at a trader after a restock. If you set 0, the market is empty.</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_window_hours">
-    <text>Market window (game-hours)</text>
+    <text>Shelf time (hours)</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_window_hours_desc">
-    <text>Game-hours an injected item stays on the shelf before it is removed. The next trader restock also clears it.</text>
+    <text>How many game hours a market item stays on the shelf for you. The trader's next restock also clears it.</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_premium">
     <text>Price multiplier</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_premium_desc">
-    <text>Price multiplier on market stock: the item's full base price (100% condition) times this. Relation and economy discounts still apply; the condition discount is dropped.</text>
+    <text>You pay the item's full base price times this. Your relation and economy discounts still apply, but worn condition gives you no discount.</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_item_condition">
     <text>Item condition</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_item_condition_desc">
-    <text>Condition that market goods spawn at. 1.00 = full; lower values are more worn.</text>
+    <text>Market goods come in this condition, where 1.00 is new and lower is more worn.</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_trader_sell_floor">
     <text>Min sell-out</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_trader_sell_floor_desc">
-    <text>The smallest share of fresh stock the sell-out removes at a restock. Each type rolls its own share between this and the max, so no type is left fully untouched. If set above the max it collapses to the max.</text>
+    <text>The smallest share of fresh stock the sell-out removes at a restock. Each kind of item rolls a share between this and the max, and if you set the min above the max, the max counts.</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_trader_sell_percent">
     <text>Max sell-out</text>
   </string>
   <string id="ui_mcm_ap_economy_market_market_trader_sell_percent_desc">
-    <text>The largest share of fresh stock the sell-out may remove at a restock. Each type rolls its own share between the min and this, so shelves thin by a different amount every restock. Limited to the staples in the policy file. At 100 a type can be stripped bare.</text>
+    <text>The largest share of fresh stock the sell-out removes at a restock, only from the staples the faction buys. If you set 100, a kind of item can sell out entirely.</text>
   </string>
   <string id="st_ap_reset_all_done">
     <text>AlifePlus: all settings restored to defaults.</text>

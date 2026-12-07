@@ -6,8 +6,8 @@
 --- FIX 1 -- SIMBOARD roster desync on scripted squad moves.
 --- sim_squad_scripted:specific_update (script:289) and :generic_update (script:356) re-home a squad
 --- through the roster-blind self:assign_smart, which sets squad.smart_id and re-registers NPC jobs
---- but never updates SIMBOARD.smarts[id].squads / population. Capacity reads (xsmart.has_capacity,
---- is_smart_empty) then drift. Each wrapper captures smart_id before the original runs and calls
+--- but never updates SIMBOARD.smarts[id].squads / population. Roster reads (vanilla's population
+--- gate in smart_terrain.script target_precondition, xsmart.is_smart_empty) then drift. Each wrapper captures smart_id before the original runs and calls
 --- xsmart.update_squad_roster after, which syncs the roster idempotently -- a no-op on a base
 --- that already fixed it (e.g. GAMMA's overlay), the correction on a roster-blind base (vanilla).
 --- @src anomaly/sim_squad_scripted.script(276-289 specific_update, 333-356 generic_update)

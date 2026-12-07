@@ -24,77 +24,19 @@ After every update, open Development in MCM and reset every setting to its defau
 
 You are not special.
 
-AlifePlus implements GSC's original A-Life, the design in their own documents.
-Only a fraction ever shipped. The rest sits in the engine source as stubs and commented-out code, with the architect's own notes to finish it.
+AlifePlus completes GSC's A-Life from their documents and engine stubs, the whole Zone, offline.
+Every stalker and mutant acts for a reason you can trace, and the Zone never waits for you.
 
-Every system in this mod is a behaviour GSC designed, or one the engine left unfinished in code. The manifesto documents the source behind each.
+[size=4][b]Summary[/b][/size]
 
-Anomaly filled the gap with a random mover, the same weighted pick for every squad, so no squad decides for itself.
-AlifePlus builds the full design as a reactive architecture on the current engine, events to causes to consequences, each consequence the cause of the next.
-
-Squads investigate massacres, hunt artefact carriers, claim empty territory, and act on hunger, sleep, and social needs.
-Everything that happens to the player happens to NPCs and mutants alike, and every action traces back to a cause, a world state, and a mechanic.
-
-AlifePlus draws on Roadside Picnic and the original STALKER vision, where the Zone runs on its own rules and the actor is another entity inside it.
-Each faction acts on its identity. Duty holds ground, Bandits ambush and loot, Loners chase artefacts, Monolith never retreats.
-Alignment determines what a faction can do at all, and personality how likely it is to act.
-
-Every action has a systemic cause, and the simulation runs whether you are there or not. Structural invariants make this possible:
-- Event-driven contract: nothing runs unless the engine says something happened.
-- Physical simulation: consequences use entities already in the simulation, never spawned, teleported, or fabricated.
-- Item transfer only: items move between carriers (NPCs, stashes, traders). AlifePlus never invents new section names. Every materialized item is a section the engine knows from vanilla configs.
-- Money flows match vanilla: earned selling to traders, spent buying from them. Nothing else moves it.
-- Closed economy: what squads loot, trade, and barter reshapes the market you shop at.
-
-[size=4][b]What you'll notice[/b][/size]
-
-[b]Reactive responses[/b]
-- Squads reroute after nearby combat deaths.
-- Scavengers and investigators converge on massacre sites.
-- Allies retaliate after a squad wipe.
-- Predators close in on wounded targets.
-- Same-faction allies rush to help the wounded.
-- Outlaws hunt whoever picked up an artefact.
-
-[b]Active opportunities[/b]
-- Squads route only to smart terrains with real animation jobs (campfires, shelters, traders, patrols). Idle parking is filtered out.
-- AlifePlus fills the smart terrains Anomaly ships with NPCs, so every animpoint, patrol path, and smartcover the game ever wrote finally gets used.
-- NPCs walk to stashes to loot, ambush, or fill them with supplies.
-
-[b]Territory and population[/b]
-- Stalkers and mutants claim empty areas.
-- A conquered area belongs to the winner alone: only their squads respawn there, matched to the region's danger.
-- A held area grows into a mini base: service NPCs (trader, barman, mechanic, or medic) plus resident guards, kept manned by the game's own respawn while the hold lasts.
-- Conquests decay if nobody holds them.
-- Mutants infest lairs and buildings as nests.
-- Radiant dispatches weigh tactical sense. A squad that would leave its base undefended by its faction, or pile onto a destination another scripted squad targets, scores low and usually stays.
-
-[b]Alpha mutants[/b]
-- A mutant that survives fights is promoted through alpha levels by its kill count.
-- Each level raises the damage it deals and lowers the damage it takes, up to +15% and -15% at max level, both configurable and set separately against you and against NPCs.
-- An alpha never panics on hit, and its corpse carries the species hide plus extra trophy parts.
-- A dust-shimmer particle marks its body, so you read the pack leader on sight. Killing one draws same-species hunters.
-
-[b]Trade and needs[/b]
-- Stalkers sell surplus and restock at traders by rank, rookies on basics and provisions, veterans on premium ammo, grenades, repair supplies, and the scope, silencer or launcher that fits their gun.
-- Stalkers barter with their own faction at a friendly area, swapping surplus for what they lack, no money: ammo, meds, grenades, attachments, and a spare weapon or armor better than the other carries.
-  Ammo and attachments go only to a stalker whose gun takes them.
-- Squads loot stashes and hide supplies in them, leaving quest items alone, then head to campfires and bases to eat, rest, heal, and shelter.
-
-[b]Loot claim (protection)[/b]
-- A kill belongs to whoever made it. NPCs leave your kills, and a squad's kill stays closed to you while an owner is in range with a clear line to the body.
-  A wall or distance between them lifts it. Reach for a claimed kill and they warn you off. Now and then you overhear one leave a kill to its owner. Ranges are set per case in MCM.
-
-[b]Loot policy (what a looter keeps)[/b]
-- A looting NPC keeps only what fits its gear and a fair share of supplies, so the bodies you reach later are not stripped bare. The toggles sit under the Economy menu.
-
-[b]Dynamic jobs[/b]
-- Calm stalkers near you smoke, drink, sweep a detector at an anomaly, drill, or spar, picked by their situation, anywhere, not only at a smart terrain slot.
-
-[b]Day/night cycle[/b]
-- Stalkers work and trade by day, then rest and sleep at campfires by night.
-- Nocturnal predators hunt after dark and hole up in lairs at dawn, while diurnal mutants run the opposite clock.
-- Prey scatters when a predator passes through and drifts back once it dies.
+- Stalkers and mutants react to deaths, wounds and theft with revenge, rescue, scavenging, a hunt.
+- They scan the world in real time and decide alone, unscripted, to loot, ambush or claim ground.
+- Hunger, sleep, money and company drive every stalker, while mutants feed, roam and flee.
+- Factions and packs carve up the Zone, and held ground fills with the winner and grows a base.
+- They cross map borders to trade, visit and scout, and run for shelter in an emission.
+- Loot, trade, barter and stashes run one emergent economy of real items, down to your trader.
+- Near you they sweep detectors at anomalies, watch for mutants, give orders, drill, spar or drink.
+- Your PDA carries live radio gossip, witnesses reporting what they saw, some of it hearsay.
 
 [size=4][b]Example scenario (systemic interaction)[/b][/size]
 
@@ -432,7 +374,6 @@ All three are wrapped, so they layer cleanly on any base game or modpack and go 
   AlifePlus rejects a missing section, or a smart with an invalid spawn position, and skips the spawn safely.
 
 These patches are global and affect every squad, not only AlifePlus's.
-If another mod already patches the same engine scripts, disable this mod's chase and anomaly-fix patches before installing.
 [line]
 [b]How It's Built[/b]
 
@@ -456,7 +397,7 @@ Depends only on xlibs. Install and uninstall mid-save work. Tested: Anomaly 1.5.
 - Cypret's SafeSpawn - it force-toggles NPC online-switching and sweeps alife on every level change, fighting the AlifePlus squad and online-state handling.
   A save while it hides stalkers leaves them 200m under the map.
 - Unofficial bridge or synergy patches for AlifePlus - they cause instability and save corruption.
-- siski, ZHOPA, and any renamed clone - unauthorized copies of AlifePlus and xlibs code, so the same systems load twice and corrupt state (DMCA'd off ModDB and GitHub).
+- siski, ZHOPA, and any renamed clone - unauthorized copies of AlifePlus and xlibs code, so the same systems load twice and corrupt state.
 - Any older or modpack-bundled copy of AlifePlus, such as GAMMA's integrated Alife Plus - the same mod loaded twice, so run only the current release of AlifePlus.
 [b]Avoid:[/b]
 - NPC Loot Claim, NPC Loot Claim Remade - they intercept the looting of a claimed corpse themselves, so both mods fight over who owns the loot of the same kill.

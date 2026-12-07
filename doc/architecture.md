@@ -429,7 +429,7 @@ AP-routed transitions update `SIMBOARD:assign_squad_to_smart` at two hooks: disp
 
 `ap_core_anomaly_fixes` installs bugfix monkeypatches on vanilla Anomaly A-Life at `on_game_start`, each wrapping (never replacing) the original so it composes with any modpack overlay regardless of load order (see script-loading.md "Composing Wrappers"). A `_patched` flag makes install idempotent.
 
-Roster desync. Vanilla `sim_squad_scripted:specific_update` (script:289) and `:generic_update` (script:356) re-home a scripted squad through `self:assign_smart`, which sets `squad.smart_id` and re-registers NPC jobs but never updates `SIMBOARD.smarts[id].squads` / population. Any squad the engine re-targets this way -- AP's or vanilla's own -- leaves the roster undercounting, so `xsmart.has_capacity` / `is_smart_empty` read wrong. The fix wraps both methods: capture `smart_id` before the original, then call `xsmart.reconcile_squad_roster` after. The reconcile is table-state gated and therefore idempotent -- it corrects a roster-blind base (vanilla, Zona, EFP) and is a silent no-op on a base that already syncs (GAMMA's overlay). Only the SIMBOARD roster table is touched; job binding is left to the original.
+Roster desync. Vanilla `sim_squad_scripted:specific_update` (script:289) and `:generic_update` (script:356) re-home a scripted squad through `self:assign_smart`, which sets `squad.smart_id` and re-registers NPC jobs but never updates `SIMBOARD.smarts[id].squads` / population. Any squad the engine re-targets this way -- AP's or vanilla's own -- leaves the roster undercounting, so vanilla's population gate (`smart_terrain.script` `target_precondition`) and `xsmart.is_smart_empty` read wrong. The fix wraps both methods: capture `smart_id` before the original, then call `xsmart.update_squad_roster` after. The update is table-state gated and therefore idempotent -- it corrects a roster-blind base (vanilla, Zona, EFP) and is a silent no-op on a base that already syncs (GAMMA's overlay). Only the SIMBOARD roster table is touched; job binding is left to the original.
 
 The chase override (`ap_core_chase`) also monkeypatches `sim_squad_scripted`, but to implement a feature (squad-target homing), not to fix a bug -- it patches different methods (`get_current_task` / `get_script_target`), so the two coexist without ordering concerns.
 
@@ -898,7 +898,7 @@ Takeover exclusion. A taken smart is never retaken: every area cause filter skip
 
 #### Outpost mini base (conquest only)
 
-A held conquer smart grows into a mini base: service NPCs (trader / barman / mechanic / medic, distinct roles) plus a resident guard detail. Gated by cfg.mutator_area_conquest_grow_services on top of the conquest toggle; swarm and infest do not grow services (mutants do not build). Everything an outpost is reduces to respawn rows + a pin + a trade registration -- there is no runtime job, no generated logic, and no model dressing in it. The only respawn-timing write is the accelerate-only floor (see Rows).
+A held conquer smart grows into a mini base: service NPCs (trader / barman / mechanic / medic, distinct roles) plus a resident guard detail. The services are gated by cfg.mutator_area_conquest_grow_services on top of the conquest toggle, and the guard detail is not: `_build_plan` rolls guards from cfg.mutator_area_conquest_guards_per_smart alone and `_apply_service_entries` writes the guard row whatever the services hold; swarm and infest do not grow services (mutants do not build). Everything an outpost is reduces to respawn rows + a pin + a trade registration -- there is no runtime job, no generated logic, and no model dressing in it. The only respawn-timing write is the accelerate-only floor (see Rows).
 
 File or runtime. Files name KINDS, the runtime names the PLACE:
 
@@ -1163,9 +1163,11 @@ Every consequence searches within a range that matches the squad's awareness. Tw
 |------|----------|----------|-----|
 | EyeRange | RANGE_EYE | 200m | all (line of sight) |
 | RadioRange | RANGE_RADIO | 500m | stalkers (PDA / radio) |
-| ScentRange | RANGE_SCENT | 500m | mutants (scent tracking) |
+| ScentRange | RANGE_SCENT | 300m | mutants (scent tracking) |
 
-EyeRange covers the p90 nearest-neighbor distance on 13 of 14 measured levels. A squad at any smart can see 1-3 neighboring smarts and several stashes within 200m. RadioRange and ScentRange cover the full operational radius. Same distance today (500m), independently tunable.
+EyeRange covers the p90 nearest-neighbor distance on 13 of 14 measured levels. A squad at any smart can see 1-3 neighboring smarts and several stashes within 200m.
+RadioRange covers the operational radius, because a PDA call reaches further than any sense: GSC's death signal goes "to all known traders" (doc/gsc/gsc-design-documents.md), and vanilla dynamic news picks a speaker within 250-300m.
+ScentRange is shorter, about three to four median smart spacings (82m, level-geometry.md). X-Ray has no smell sense, only the dog's smelling animations, so the distance is AlifePlus's own, set between a dog's 50m and a bloodsucker's 150m eye_range and the radio.
 
 Each cause type maps to a range based on how the squad learns about the opportunity:
 
@@ -1176,7 +1178,7 @@ Each cause type maps to a range based on how the squad learns about the opportun
 | Needs (hunger, sleep, shelter) | RadioRange | - | Squad knows campfire / trader locations from PDA |
 | Instincts (scatter, feed, slumber, roam, pack) | - | ScentRange | Mutants track by scent across the area |
 
-Three tiers create a natural separation: opportunities are local and opportunistic (200m), stalker coordination reaches further via radio (500m), mutant hunting extends through scent (500m). You act on what you see, respond to what you hear, hunt what you smell.
+Three tiers create a natural separation: opportunities are local and opportunistic (200m), stalker coordination reaches further via radio (500m), mutant hunting follows scent (300m). You act on what you see, respond to what you hear, hunt what you smell.
 
 ### Day / night cycle
 
