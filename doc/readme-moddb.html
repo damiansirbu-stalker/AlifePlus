@@ -24,41 +24,47 @@ After every update, open Development in MCM and reset every setting to its defau
 <br />
 You are not special.<br />
 <br />
-AlifePlus completes GSC's A-Life from their documents and engine stubs, the whole Zone, offline.<br />
-Every stalker and mutant acts for a reason you can trace, and the Zone never waits for you.<br />
+AlifePlus implements GSC's original A-Life, the design in their own documents.<br />
+Only a fraction ever shipped. The rest sits in the engine source as stubs and commented-out code, with the architect's own notes to finish it.<br />
 <br />
-<h3>Summary</h3>
+Anomaly filled the gap with a random mover, the same weighted pick for every squad, so no squad decides for itself.<br />
+AlifePlus builds the full design as a reactive architecture on the current engine, events to causes to consequences, each consequence the cause of the next.<br />
 <br />
-- Stalkers and mutants react to deaths, wounds and theft with revenge, rescue, scavenging, a hunt.<br />
-- They scan the world in real time and decide alone, unscripted, to loot, ambush or claim ground.<br />
-- Hunger, sleep, money and company drive every stalker, while mutants feed, roam and flee.<br />
-- Factions and packs carve up the Zone, and held ground fills with the winner and grows a base.<br />
-- They cross map borders to trade, visit and scout, and run for shelter in an emission.<br />
-- Loot, trade, barter and stashes run one emergent economy of real items, down to your trader.<br />
-- Near you they sweep detectors at anomalies, watch for mutants, give orders, drill, spar or drink.<br />
-- Your PDA carries live radio gossip, witnesses reporting what they saw, some of it hearsay.<br />
+Squads investigate massacres, hunt artefact carriers, claim empty territory, and act on hunger, sleep, and social needs.<br />
+Everything that happens to the player happens to NPCs and mutants alike, and every action traces back to a cause, a world state, and a mechanic.<br />
+<br />
+AlifePlus draws on Roadside Picnic and the original STALKER vision, where the Zone runs on its own rules and the actor is another entity inside it.<br />
+Each faction acts on its identity. Duty holds ground, Bandits ambush and loot, Loners chase artefacts, Monolith never retreats.<br />
+Alignment determines what a faction can do at all, and personality how likely it is to act.<br />
+<br />
+Every action has a systemic cause, and the simulation runs whether you are there or not. Structural invariants make this possible:<br />
+- Event-driven contract: nothing runs unless the engine says something happened.<br />
+- Physical simulation guarantee: consequences use entities already in the simulation, never spawned, teleported, or fabricated.<br />
+- Item transfer only: items move between carriers (NPCs, stashes, traders). AlifePlus never invents new section names. Every materialized item is a section the engine knows from vanilla configs.<br />
+- Money flows match vanilla: earned selling to traders, spent buying from them. Nothing else moves it.<br />
+- Closed economy: what squads loot, trade, and barter reshapes the market you shop at.<br />
 <br />
 <h3>Example scenario (systemic interaction)</h3>
 <br />
-- A stalker on Cordon at dusk spots a stash by the road ("stash" cause). His faction's greed is high enough to take it ("loot" consequence).<br />
-- A bandit squad saw it first. They ambush him at the cache ("ambush" consequence).<br />
+- A stalker on Cordon at dusk spots a stash by the road. His faction's greed is high enough to take it ("Stash Loot").<br />
+- A bandit crew saw it first. They ambush him at the cache ("Stash Ambush").<br />
 - The player, heading to the same stash, watches the fight and wipes the bandits as the stalker bleeds out.<br />
-- The bodies pull cowardly mutants in from the brush ("massacre" cause, "scavenge" consequence).<br />
-- The dead stalker's faction sends a squad to find out what happened ("investigate" consequence).<br />
-- A nearby bandit crew catches the wipe call and turns toward the player ("squadkill" cause, "revenge" consequence).<br />
-- Loners on a patrol route cross the area and shoot the scavenging mutants ("job" consequence).<br />
-- The patrol is tired now ("needs" cause). They head for a campfire to smoke and tell the story ("social" consequence).<br />
+- The bodies pull cowardly mutants in from the brush ("Massacre" cause, "Scavenge" consequence).<br />
+- The dead stalker's faction sends a group to find out what happened ("Investigate" consequence).<br />
+- A nearby bandit crew catches the wipe call and turns toward the player ("Squadkill" cause, "Revenge" consequence).<br />
+- Loners scouting the area cross the site and shoot the scavenging mutants ("Job Explore").<br />
+- They are due for company now ("Needs" cause). They head for a campfire to smoke and tell the story ("Social Campfire").<br />
 - None of it was scripted.<br />
 - The player walked into something already in motion.<br />
 <br />
 <h3>Example scenario (economy loop)</h3>
 <br />
-- A loner squad works an anomaly field and fights off the mutants the noise draws in ("needs" cause, "money" consequence).<br />
+- A loner crew works an anomaly field and fights off the mutants the noise draws in ("Needs" cause, "Money Harvest").<br />
   They strip the dead. The loot policy lets each keep only ammo for his own gun and a fair share of supplies, so a body you reach later still holds its gear.<br />
-- They walk out with artefacts, parts, and a spare PMM, hungry from the fight, and stop at the nearest campfire to rest by the fire ("hunger" consequence).<br />
-- Then on to Sidorovich at Cordon ("supply" consequence). The trade policy has him buy their surplus while they restock AK74 ammo and medkits by rank.<br />
+- They walk out with artefacts, parts, and a spare PMM, hungry from the fight, and stop at the nearest campfire to eat by the fire ("Hunger Campfire").<br />
+- Then on to Sidorovich at Cordon ("Supply Trader"). The trade policy has him buy their surplus while they restock AK74 ammo and medkits by rank.<br />
   They sell before buying, so the artefact money pays for the bullets.<br />
-- Every loner crew on Cordon lives by the same trade policy, all selling to Sidorovich and all buying rifle rounds and medkits from him.<br />
+- Every loner crew that trades with Sidorovich while you are around lives by the same policy, selling him their finds and buying rifle rounds and medkits.<br />
 - Walk into Sidorovich yourself and the market policy makes it show.<br />
   The artefacts and devices those crews sold him sit on his shelf at a premium, gated to your rank, while the ammo and medkits they keep buying have run thin.<br />
 - Nothing here is scripted and nothing plays by special rules. The Loners answer to the same loot, trade, and market limits you do, so what they do to their trader is what you find there.<br />
@@ -67,264 +73,102 @@ Every stalker and mutant acts for a reason you can trace, and the Zone never wai
 <br />
 A-Life mods often scan the world every frame and take over squads by overwriting engine variables. They swallow crashes silently and accumulate stale state across saves.<br />
 The result is poor performance, entity leaks, ghosting, save corruption, and mod conflicts that get worse the longer you play.<br />
-AlifePlus avoids these by construction. The framework runs on engine callbacks.<br />
-Squads stay engine-owned. Every call is timed and traced. Every bookkeeping entry carries a TTL.<br />
+AlifePlus is a reactive architecture by design, acting only when an engine callback reports an event, and it leaves every squad in the hands of the engine.<br />
+It traces every flow it runs and hides no error, with each record it carries across your saves held under a cap or cleared when it expires or its owner dies.<br />
 <br />
 <h3>Decision system: nothing is purely random.</h3>
 <br />
-Every consequence runs through four gates before it commits.<br />
-Range narrows the candidates and alignment decides whether the action is allowed at all. Personality decides how likely it is, and world state confirms it still makes sense right now.<br />
-Only when all four agree does the squad move.<br />
+Each response is weighed before anyone moves, in turn against his range of sight, radio or scent, his faction's rules, the chance his nature gives, the world's state and tactical sense.<br />
+Factions follow GSC's principled, self-serving, unprincipled and outlaw axis, which keeps soldiers from fleeing and ecologists from conquering, and GSC's trait profiles set each chance.<br />
+A move that empties his camp of his faction, or crowds a place others head for, is less likely.<br />
 <br />
-<span style="font-weight:bold;">Range.</span> AlifePlus looks within the squad's awareness.<br />
-A squad acts on what it can see, like a stash or empty ground.<br />
-Stalkers respond to what they hear over the PDA, like a massacre or a base attack. Mutants hunt what they smell, like corpses and wounded prey.<br />
-The distances come from GSC's design documents, checked against real smart terrain spacing across the Anomaly maps.<br />
+<h3>Systems</h3>
 <br />
-<span style="font-weight:bold;">Alignment.</span> Faction identity decides what is even possible, and the bars are structural, fixed by faction.<br />
-Military squads cannot flee and ecologists cannot conquer. Renegades cannot investigate, and outlaws never help the wounded.<br />
-Stalker factions follow GSC's principled, self-serving, unprincipled and outlaw axis.<br />
-Mutants carry two axes of their own.<br />
-A behavioral tier runs cowardly (flesh, zombie, rats), feral (dogs, boars, snork, gigant), predator (bloodsucker, chimera, lurker) and aberrant (controller, burer, poltergeist).<br />
-This tier doubles as the food chain, and a day and night axis sends bloodsuckers, psysuckers, lurkers, chimeras, zombies and fractures hunting in the dark.<br />
+<h3>Framework</h3>
 <br />
-<span style="font-weight:bold;">Personality.</span> Every faction and species carries a trait profile drawn from GSC's AI design documents.<br />
-The stalker traits are aggression, greed, survival, perception, territory, relation and discipline, with a shorter set for mutants.<br />
-Each consequence reads its relevant traits and turns them into a probability. A fixed floor and ceiling clamp it.<br />
-Even a reluctant faction acts sometimes, and an eager one sometimes holds back.<br />
-Some traits read inverted, so fleeing keys on low aggression and the timid faction is the one that runs.<br />
+Framework paces the Zone, sharing every minute's turns between your map and the rest, and it leaves alone any stalker or mutant that another mod already drives.<br />
 <br />
-<span style="font-weight:bold;">World state.</span> The last gate asks the live world, reading smart terrain capacity, ownership, who already controls the squad, time of day, online or offline.<br />
-Stale or contradictory state rejects the action. A squad another mod scripted is left alone, and a full smart terrain turns new arrivals away.<br />
-<div style="border-top:1px solid #555555;width:40%;margin:20px auto;">&#8203;</div>
-<h3>Features</h3>
+<h3>World</h3>
 <br />
-Causes and consequences aggregate into hundreds of combinations.<br />
+<h3>Off-map</h3>
+<br />
+Off-map sends stalkers across map borders to trade, visit and scout, the sociable and curious most, to settle where they arrive, while the Army, Monolith and Zombified stay home.<br />
+Their reach grows once X-16 shuts down, again when the Brain Scorcher falls and for a veteran leader, on routes that follow your installed maps, map packs included.<br />
+<br />
+<h3>Emissions</h3>
+<br />
+In an emission or a psi storm, stalkers AlifePlus moves near you take shelter with no new orders until it ends, and outpost residents walk to cover and back.<br />
+<br />
+<h3>Territory</h3>
+<br />
+Conquest: stalker factions take empty camps, never a base or a trader's camp, the weakest on a map expanding most, and only the winner respawns there, matched to its danger.<br />
+A held camp grows into an outpost with a trader, barman, mechanic or medic and its guards, and only when the hold decays does the camp return to its old spawns.<br />
+Swarm: pack and lair mutants take empty ground the same way and spawn only their kind there, swarming most where they are few, and lone bosses and vermin never swarm.<br />
+Infest: a pack led by an alpha turns its den into a nest, which holds more mutants than a swarm and replaces the spawns the area had until the nest decays.<br />
+<br />
+<h3>Creatures</h3>
+<br />
+Alpha: a mutant that keeps on killing rises in level, hitting harder, shrugging off more damage and carrying more trophy parts with each one, and it never flees when hurt.<br />
+<br />
+<h3>Economy</h3>
+<br />
+Loot claim: a kill belongs to whoever made it, and a passing stalker no longer strips the body you dropped. The rule runs the same in every direction, with no privilege for you.<br />
+A kill holds while anyone on its side sees the body and hostiles hold none, a PDA tip warns you off, and now and then you overhear a stalker leave a kill to its owner.<br />
+<br />
+Loot policy: a looting stalker keeps ammo for his guns, the best of each kind and an attachment per gun, and discards the rest, where vanilla let him hoard it all.<br />
+Worn gear, quest items and your gifts are never touched, and long saves stay clear of loot buildup.<br />
+<br />
+Trade: in vanilla NPC trade is almost dead, because only stalkers posted at a few trader camps ever sell, only items on a fixed list, and they buy only ammo for their best gun.<br />
+Now a stalker walks to a trader when he needs to resupply, sells what he has too much of, and with that money buys ammo for the guns he carries, medkits and food.<br />
+A veteran also buys grenades, armour-piercing rounds and a scope or silencer that fits his gun, and the rounds and medkits a modpack adds trade like any other.<br />
+<br />
+Barter: a stalker short of supplies seeks out one of his faction, and each hands the other what he lacks from his surplus, with no money changing hands.<br />
+Ammo goes only to a gun that fires it, a better spare gun, outfit or helmet changes hands, and a group restocks wherever it can, even across the map border.<br />
+<br />
+Market: a trader's shelf is no longer a fixed list of goods, and what a faction's stalkers sell turns up at its hub traders for a while, at a premium price.<br />
+The ammo, medkits and food they keep buying run short there, each trader stocks different goods, and the higher your rank, the pricier the goods he offers you.<br />
+<br />
+<h3>News</h3>
+<br />
+News: what stalkers really did on your map reaches your PDA from a living stalker, as hearsay, a witness, a survivor or a report naming the leader, and each line says who, what and where.<br />
+Monolith, Army, Sin and ISG talk only to their members, and near you, you overhear stalkers restocking, passing a gun or stripping a body, and a trader's rich find or empty shelf.<br />
+<br />
+<h3>Causes and consequences</h3>
+<br />
+Each response can start another. A massacre draws investigators, and a wiped patrol draws revenge.<br />
+Stalkers go only where a real job waits for them, and every campfire, animpoint, patrol path and smartcover the game ships finally sees real use in play.<br />
 <br />
 <span style="font-weight:bold;">Reactions</span><br />
-<br />
-  Every world event triggers a response.<br />
-<br />
-  <span style="font-weight:bold;">Massacre</span><br />
-    - Scavenge: Cowardly mutants scavenge corpses at the massacre site.<br />
-    - Investigate: The victims' faction sends nearby squads to investigate.<br />
-    - Loot: Outlaws (Bandit, Renegade, Greh) strip the corpses for weapons and gear.<br />
-<br />
-  <span style="font-weight:bold;">SquadKill</span><br />
-    - Revenge: Same-faction squads pursue the killer as it moves.<br />
-<br />
-  <span style="font-weight:bold;">BaseKill</span><br />
-    - Support: Nearby friendly squads rush to reinforce the base under attack.<br />
-    - Flee: Squads at the base evacuate to the nearest friendly position.<br />
-<br />
-  <span style="font-weight:bold;">Alpha</span><br />
-    - Promote: Mutants accumulate kills and level up. An alpha hits harder, resists more, never panics, and drops trophies, and promotion is the gate for AlphaKill hunters.<br />
-<br />
-  <span style="font-weight:bold;">AlphaKill</span><br />
-    - Targeted: Same-species mutants on the same level hunt the killer.<br />
-<br />
-  <span style="font-weight:bold;">Wounded</span><br />
-    - Hunt: Predator and aberrant mutants sense weakness and close in.<br />
-    - Help: Nearby same-faction squads rush to help the wounded.<br />
-<br />
-  <span style="font-weight:bold;">Harvest</span><br />
-    - Rob: Nearby outlaws pursue whoever picked up the artefact.<br />
-    - Haunt: Aberrant mutants converge on the artefact pickup site.<br />
+Alpha: a mutant that keeps killing is promoted, as Creatures describes.<br />
+Alphakill: mutants of the alpha's kind near the kill chase its killer wherever he goes.<br />
+Massacre: cowardly mutants scavenge the bodies, the victims' faction sends stalkers to look into it, and outlaws strip the corpses for weapons and gear.<br />
+Squadkill: stalkers of the dead men's faction chase the killer for revenge wherever he goes.<br />
+Basekill: friends rush to a base under attack, and its residents flee to another of their bases.<br />
+Wounded: predators close in on the weak, and stalkers of his faction rush to help.<br />
+Harvest: hostile outlaws chase whoever took an artefact, and aberrant mutants gather where it lay.<br />
 <br />
 <span style="font-weight:bold;">Opportunities</span><br />
-<br />
-  A squad sees what is nearby and acts on it.<br />
-  A per-squad drive cooldown prevents repeated firing.<br />
-<br />
-  <span style="font-weight:bold;">Stash</span><br />
-    - Loot: A stalker squad spots the stash, walks there, and loots it.<br />
-    - Ambush: An outlaw squad spots the stash and camps it as bait.<br />
-    - Fill: A stalker squad spots the stash and hides supplies inside.<br />
-<br />
-  <span style="font-weight:bold;">Territory</span><br />
-    - Area Conquer: Stalker factions take over empty wild camps (Ecologists excluded, mutants use Area Swarm, bases and story camps are never taken).<br />
-      The conqueror owns the area alone. It respawns only the winner's squads, matched to the region's danger, and the claim decays over time (MCM configurable).<br />
-      Who conquers follows the level's population. Factions with little presence there conquer more, the dominant one less.<br />
-      Each faction holds a bounded number of areas per level, so newcomers and underdogs expand first.<br />
-    - Area Swarm: Pack and lair mutants take over empty areas the same way, the area spawning only their species while held. Solo bosses and vermin never do.<br />
-      Mutants count as one side, swarming more where they are few on a level and less where they already dominate. Decay, cap, and spawn count tune independently in MCM.<br />
-    - Area Infest: The same pack and lair species turn dens into nests, and only squads carrying an alpha can do it.<br />
-      A nest holds more squads than a swarm, replaces the original spawns entirely until it decays, and a per-level cap limits the spread.<br />
-    - Outposts: A conquered area grows into a mini base. On takeover it rolls a plan of service NPCs (up to the MCM count, different roles) and resident guard squads.<br />
-      The game's own respawn mans the base and replaces its dead, off screen, at the world's normal pacing, for as long as the area is held.<br />
-      A service is a trader, barman, mechanic, or medic of the owning faction. He lives at the area like a resident and carries the standard PDA role icon and a sidearm.<br />
-      He spawns rank-and-file and joins the faction market.<br />
-      Each sells only its own trade, one block per role in the outpost stock config, and holds a limited money reserve that refills at restock, so selling him loot for cash dries up until then.<br />
-      The trader stocks a configurable number of supply tiers below his faction's hub, so field shops never rival the hubs.<br />
-    - Decay: When a claim decays the area returns to its original spawns. Resident guards stay behind as ordinary squads.<br />
-      A service is undone with the outpost, removed quietly if nobody is around, or demoted to an ordinary stalker in place if you are watching.<br />
-    - A taken area stays taken until its claim decays. Nobody conquers, swarms, or nests over a live takeover, and wiping the holders does not flip it.<br />
-<br />
-<span style="font-weight:bold;">Needs</span><br />
-<br />
-  Stalkers have human needs.<br />
-  Drives inspired by Maslow-Hull are scored by how long since each was last fulfilled.<br />
-  The stalker acts on whichever need has gone longest unmet.<br />
-  - Hunger: The stalker walks to a campfire to eat by the fire.<br />
-  - Sleep: The stalker walks to a campfire during dormant hours to sleep.<br />
-  - Rest: The stalker walks to a campfire to rest.<br />
-  - Heal: The stalker walks to a shelter when injured.<br />
-  - Shelter: The stalker walks to a safe location when exposed too long.<br />
-  - Money: The stalker searches anomaly fields for artefacts or hunts mutant lairs.<br />
-  - Supply: The stalker walks to a trader, medic, or mechanic (anyone the game wires as a trader) to sell surplus and restock per a rank-tiered policy.<br />
-    Veterans add premium ammo, grenades, and larger consumable bands. Rookies carry basic ammo and standard medkits.<br />
-  - Barter: The stalker walks to a same-faction squad and swaps items with a stalker there, no money.<br />
-    Each hands over the surplus the other is short on (ammo for equipped weapons, medical supplies, grenades) and a spare weapon, outfit, or helmet worth more than the one the other carries.<br />
-    An off-map version travels to a friendly squad on another map. It shares the Supply need, so a stalker restocks whichever is reachable.<br />
-  - Job: The stalker guards outposts and checkpoints, explores the Zone, or researches anomalies.<br />
-  - Social: The stalker walks to a campfire or base for company.<br />
-<br />
-  Three of these needs reach across the map border.<br />
-  Sociable factions like Ecologists, Clear Sky, Freedom and Loners visit another smart terrain for company.<br />
-  Greedy ones cross over to restock when no trader is reachable at home, and the curious Ecologists and Clear Sky scout neighboring maps.<br />
-  Army, Monolith and Zombified squads never leave their own.<br />
-  Their reach grows as you clear the Zone, one map further once X-16 shuts down, another after the Brain Scorcher falls, one more for veteran commanders, all tunable under World > Off-map.<br />
-  On modded exes from 2026.10.11 the routes follow the installed maps, Meadow and map packs included.<br />
-  A squad that travels settles where it lands and does not come home, and anything stuck out there is cleaned up after a week.<br />
-<br />
-  Reaching the smart terrain is what satisfies the need. Nothing in the squad's inventory is consumed, and combat use of medkits and stims in a firefight is the engine's own, untouched.<br />
-<br />
-<span style="font-weight:bold;">Economy</span><br />
-<br />
-The Zone runs one connected economy, and the faction market connects the last part of it.<br />
-Four systems share a single set of category rules, so a stalker's looting, keeping, selling, and stashing all answer to the same limits.<br />
-Part of what a faction sells reaches you through its own traders.<br />
-<br />
-  <span style="font-weight:bold;">Loot claim.</span> A kill belongs to whoever made it, held while the owner stays near the body.<br />
-  The same rule runs three ways, identical for every side: your kills against NPC looters, an NPC squad's kills against you, and rival squads against each other.<br />
-<br />
-  <span style="font-weight:bold;">Loot policy.</span> An NPC keeps ammo that fits its own weapons and the highest-value items in each class, then destroys the rest.<br />
-  Stalkers carry a working loadout and the bodies you reach are leaner. Long saves stay clear of the loot buildup that drags them down.<br />
-<br />
-  <span style="font-weight:bold;">Trade.</span> At a trader a stalker sells his surplus and restocks ammo and supplies by rank, under a profit cap. The same category limits decide what he offloads and what he buys.<br />
-  A veteran buys the cheapest scope, silencer or launcher that fits his pistol or rifle, and keeps one for each gun.<br />
-  <span style="font-weight:bold;">Market.</span> A faction's hub traders briefly stock a bounded sample of what that faction's stalkers recently sold, gated to your rank and priced at a premium.<br />
-  The surplus a faction sells reaches you through its own traders, and the ammo and medical supplies it keeps buying run short at them.<br />
-<br />
-<span style="font-weight:bold;">Loot Claim</span><br />
-<br />
-  A kill is reserved for whoever made it, against every other looter, while the owner is near and the claim is fresh.<br />
-  An NPC kill belongs to the killer's whole squad, so dropping one stalker does not free the body while his squadmates stand over it.<br />
-<br />
-  The same rule runs in all three directions.<br />
-  NPC looters skip a body you killed while you are near it, and once you walk away it becomes fair game.<br />
-  A body a stalker squad killed will not open for you while a living member is in range, only a PDA tip naming the owner.<br />
-  When the squad is dead or gone, or the claim runs out its hour, it opens like any other.<br />
-  A passing stalker will not strip a kill another squad made while that squad is near, so the loot a squad earns stays with it until they leave or fall.<br />
-<br />
-  Companions, zombified killers, and story corpses never hold a claim against you.<br />
-  Each direction has its own toggle, range, and duration, 150 m and 1 game hour by default, up to 300 m, under Economy > Loot claim. Turn all three off for plain vanilla looting.<br />
-<br />
-<span style="font-weight:bold;">Loot Policy</span><br />
-<br />
-  An NPC that loots a body keeps only what is useful to it and destroys the rest, so the bodies you reach later are leaner.<br />
-  Only the fresh pickup is bounded, the looter's standing gear is left alone.<br />
-<br />
-  He keeps ammo that fits his own pistol or rifle and a capped share of each supply class, a few medkits and bandages, some food and drink, one spare weapon, one outfit and so on.<br />
-  Ammo for weapons he does not carry is dropped, and when a class runs over its cap the cheap surplus goes while the highest-value items stay.<br />
-<br />
-  Quest items, story gear, gifts you gave a companion, and equipped weapons and armour are never touched.<br />
-  Companions, traders, and named characters are never trimmed at all. The caps live in an editable policy file, the toggle under Economy > Loot policy.<br />
-<br />
-<span style="font-weight:bold;">Trade</span><br />
-<br />
-  AlifePlus runs a category-based buy and sell cycle at every vanilla trader smart terrain, from Sidorovich at Cordon to the Monolith trader in Pripyat.<br />
-  It is built on Alundaio's buy/sell core, maintained by Tronex for years, and modernized so modpack items participate automatically.<br />
-  A Boomsticks round classifies through its existing engine fields, with no item file edits.<br />
-<br />
-  The policy is a pair of rank blocks, rookie and veteran, each listing categories with a min and max band, and the entry order sets what gets bought first.<br />
-  Ammo follows the NPC's real equipped weapons, split into basic and premium grades, so a veteran with an SVD buys 7.62x54R while a rookie with a PM gets plain 9x18.<br />
-  The cheapest usable round comes first, and the jammed or damaged rounds a weapon can also chamber are skipped.<br />
-<br />
-  On arrival the stalker first sells everything above his caps at half price, never touching equipped gear, quest items or player gifts.<br />
-  Then he buys back up to his minimums with the cash he made.<br />
-  Rookies stock basics, veterans add premium rounds and grenades, and their shots hit you with the real armor piercing of those rounds.<br />
-  Veterans also buy the scope, silencer or launcher that fits their own gun.<br />
-  A profit cap, 5000 RU by default, limits what an NPC can net per visit, and anything above it returns to the trader.<br />
-  He buys at most 5 items per visit by default, ammo first. An empty stalker restocks over several trips.<br />
-<br />
-  This closes the in-Zone economy loop. NPCs harvest anomaly fields and hunt mutants. They loot and fill stashes.<br />
-  The surplus turns into cash at the next trader visit, and the cash funds the ammo the next firefight burns through.<br />
-  It is the same loop the player walks, running for everyone.<br />
-<br />
-<span style="font-weight:bold;">Market</span><br />
-<br />
-  In vanilla a trader's stock is fixed, set by his own config and refilled to that same list every restock. Nothing his faction's stalkers do at his counter ever changes what you can buy.<br />
-  The faction market connects the two for the first time. What a faction's stalkers sell and buy at their own traders now shapes what you find on his shelf, both directions, within bounds.<br />
-<br />
-  When a hub trader restocks, the items his faction's stalkers recently sold turn up in stock, rank-gated and premium-priced, gone after a short window.<br />
-  Every staple those stalkers keep buying runs short in his fresh stock, from ammo and medical to grenades, food, drink, and repair parts.<br />
-<br />
-  Nothing is transferred. The stock is wiped and respawned each restock, so what appears is a fresh copy, capped at what the faction really trades.<br />
-  The market reads two bounded lists per faction, recent sales and recent buys, and moves no goods of its own.<br />
-<br />
-  The sell-out thins the drained staples, each type rolling its own share each restock, so the shelf comes up short by a different amount every time.<br />
-  A low floor leaves the last few of a type on the shelf, a high ceiling can strip it bare, and a faction that barely trades keeps full stock.<br />
-  Rookies see common goods, veterans the artefacts and devices a faction is bleeding.<br />
-  Each item shows once, at one trader, at several times value, five by default, and different traders carry different stock.<br />
-  A nearby stalker may call it out on the PDA when a trader takes in something rich or runs dry.<br />
-  Premium, condition, the min and max sell-out, and the item lists sit under Economy then Faction market. Off restores vanilla stock.<br />
+Area: empty ground draws stalkers to conquer it and mutant packs to swarm it, and a pack led by an alpha turns its den into a nest, as Territory describes.<br />
+Stash: a stalker who spots a stash loots it or fills it with his surplus, always leaving quest items alone, and outlaws camp it to ambush the next looter.<br />
 <br />
 <span style="font-weight:bold;">Instincts</span><br />
+Prey scatters when it smells a stronger predator, in the order cowardly, feral, predator, aberrant, and it drifts back to its ground once that predator is dead.<br />
+Bloodsuckers and other night hunters feed, roam and join their kin after dark and hole up by day, other mutants the reverse, each sleeping in a field, lair or building by kind.<br />
 <br />
-  Mutants have instincts.<br />
-  Drives are scored by deprivation, the same way as stalker needs.<br />
-  Scatter is binary and triggered by predator proximity.<br />
-  The mutant acts on its strongest unmet instinct.<br />
-  - Scatter: Prey and lower-tier mutants scatter when they see a higher-tier predator within eye range.<br />
-    The food chain runs cowardly -> feral -> predator -> aberrant, with each tier fleeing all higher tiers.<br />
-    Squads relocate to the nearest smart terrain with no higher-tier threats.<br />
-  - Feed: Mutants move to open territory during active hours, where predators and prey meet on shared hunting grounds.<br />
-  - Slumber: Mutants return to rest locations during dormant hours: cowardly in fields, feral and predator in lairs, predator and aberrant in buildings.<br />
-  - Roam: Mutants wander to a different territory or lair during active hours.<br />
-  - Pack: Pack animals move toward smart terrains where same-faction squads are present.<br />
+<span style="font-weight:bold;">Needs</span><br />
+A stalker acts on the need gone longest unmet. Hunger, sleep and rest take him to a campfire, healing to a shelter, and nightfall indoors or to a fire.<br />
+By day, money sends him to an anomaly field for artefacts or a lair for trophies, supplies to a trader or a friend to barter with, and work to guard a post, scout or study an anomaly.<br />
+Company takes him to a campfire or a base, and supplies, work or company can lead to another map.<br />
 <br />
-<span style="font-weight:bold;">Flavor</span><br />
+<h3>Flavor</h3>
 <br />
-<span style="font-weight:bold;">Dynamic Jobs</span><br />
-<br />
-  A calm stalker near you takes a short job where he stands, then goes back to his routine.<br />
-  Vanilla hands out jobs only through smart terrain slots, a fixed pose at a fixed spot. A Duty soldier does push-ups only where a level designer scripted it.<br />
-  Dynamic jobs free the same states from the slot. Any stalker qualifies, in camp, on patrol, or walking a route, and his situation picks the job.<br />
-  The universal jobs are a smoke, a drink, the PDA, binoculars, folded arms, and a guard stance.<br />
-  Within 30 m of an artefact anomaly he sweeps a detector or searches the ground. With a mutant within 60 m he turns wary.<br />
-  A squad leader gives orders and a squad laughs and spars. Army, Duty, Mercenaries, and Monolith drill. Bandits and renegades sway drunk.<br />
-  A walker stops for the job and walks on after. The system skips a stalker who is running, crouching, wounded, talking, or alert.<br />
-  An enemy or danger ends the job at once. Every job is a state from GSC's own state library, played through the state manager the vanilla schemes use.<br />
-  One bounded scan of the stalkers near you runs at most once every 20 seconds, measured under 0.03 ms per second.<br />
-<br />
-<span style="font-weight:bold;">News: PDA radio gossip from the simulation</span><br />
-<br />
-  Squad activity turns into radio chatter on your PDA.<br />
-  Every dispatched consequence, like a squad sent to investigate a massacre or claim ground, is written to a session log with the commander, faction, species, and location frozen at that moment.<br />
-  On a randomized interval a composer picks one recent entry and broadcasts it through Anomaly's news channel. No story is ever told twice.<br />
-<br />
-  Every consequence ships with a pool of voices, hearsay, eyewitness, survivor, tracker, and a named report crediting the commander, so the same event reads differently each time it is told.<br />
-<br />
-  Only events from your current level pass, old ones are dropped, and a scope setting picks whose stories you hear, your faction, allies, or the whole Zone.<br />
-  The speaker's faction is the radio channel, so Monolith, Army, Greh, and ISG chatter stays member-only.<br />
-  The vanilla rules still hold, so emissions and psi-storms silence the radio and the PDA message cap applies.<br />
-<br />
-  You also overhear nearby stalkers between runs, first person on the local feed: one resupplying or offloading a haul at a trader, passing a gun to a squadmate, stripping a body.<br />
-  These lines are immediate and local, apart from the delayed radio gossip above.<br />
-<br />
-  Sample radio lines:<br />
-    Story going round a Free stalkers crew bedded down at Rookie Village a few hours ago after a long march.<br />
-    Watched the last Bandit guns walk out of Trailer Camp before Military came in through the wire.<br />
-<br />
-<span style="font-weight:bold;">Day/Night Cycle sets the world clock.</span><br />
-<br />
-  The day and night cycle gates which causes fire. Stalker needs and mutant instincts only run during the species' active phase. Sleep and shelter run only in dormant hours.<br />
-  Nocturnal species are bloodsuckers, lurkers, chimeras, zombies, and fractures. Everything else is diurnal.<br />
+Dynamic jobs: a calm stalker near you, in camp, on patrol or mid-walk, takes a short job where he stands. Many of the jobs are animations the game carries and vanilla never plays.<br />
+He smokes, drinks, checks his PDA or scans with binoculars, and near an anomaly he sweeps a detector or probes the ground, while a mutant nearby makes him wary.<br />
+A leader gives orders as his men laugh and spar, Duty, Army, Mercenary and Monolith soldiers salute, squat and do push-ups, and bandits sway drunk until danger ends it.<br />
 <div style="border-top:1px solid #555555;width:40%;margin:20px auto;">&#8203;</div>
 <h3>For developers and advanced users</h3>
 <br />
-<span style="font-weight:bold;">Architecture</span><br />
+<h3>Architecture</h3>
 <br />
 AlifePlus reworks the signal layer itself.<br />
 Where Anomaly and the X-Ray engine offered no signal, AlifePlus added it.<br />
@@ -361,7 +205,7 @@ While squads are on the road, every smart terrain keeps an accurate count of who
 If a smart terrain turns out to have no work for the whole squad, at arrival or later, the squad returns to ordinary A-Life.<br />
 When picking a smart terrain on another map, AlifePlus relies only on what the engine truly knows about distant places, which is who owns them and what kind of place they are.<br />
 <br />
-<span style="font-weight:bold;">Vanilla fixes</span><br />
+<h3>Vanilla fixes</h3>
 <br />
 AlifePlus corrects three long-standing vanilla Anomaly A-Life bugs.<br />
 All three are wrapped, so they layer cleanly on any base game or modpack and go inert where a modpack already fixes the same thing.<br />
@@ -416,6 +260,7 @@ Depends only on xlibs. Install and uninstall mid-save work. Tested: Anomaly 1.5.
 - More Aggressive NPC Looting (on by default in EFP) - NPCs keep looting while you stand nearby, and more corpses count as lootable. The loot claim and the inventory bounds apply on top.<br />
 - Warfare A-Life Overhaul (Vintar0 via the ownership flag, erepb via the integration API), current Better A-Life Overhaul - AlifePlus recognizes their squads and never routes them.<br />
 - GAMMA Ballistics Overhaul, Actor Damage Balancer - both scale the hit power instead of replacing it, so AP's alpha damage modifier survives into final damage.<br />
+- New Levels - AlifePlus knows its Promzona, Grimwood, Town Yuzhniy and Bunker A1 maps, their campfires, traders and danger.<br />
 Everything else coexists, as long as it extends X-Ray and Anomaly and never overrides them.<br />
 <br />
 <h3>Requirements</h3>
@@ -436,19 +281,19 @@ Gameplay actions (trade, stash looting, supply trader visits) each have their ow
 Log level runs silent, warning, or full tracing, with pathing, performance timing, and PDA map markers.<br />
 <br />
 The Development page holds the reset controls.<br />
-Reset ALL to Defaults restores every setting to factory state and takes effect on the first click.<br />
-Reset ALL to Stateless Defaults restores factory state, then disables trade, item consumption, stash fill, stash loot, smart ownership, and alpha creature modifications.<br />
+Reset all restores every setting to factory state and takes effect on the first click.<br />
+Reset stateless restores factory state, then disables trade, item consumption, stash fill, stash loot, smart ownership, and alpha creature modifications.<br />
 AlifePlus dispatch and travel still run. Use the stateless preset on installs where another mod owns those systems.<br />
 <br />
 <span style="font-weight:bold;">Suggested values, set by hand, with every cause budget set to the same value</span><br />
-  Calm Zone: A-Life Rate 4, cause budgets 5, Consequence budget 1, Global consequence rate limit 2<br />
-  Defaults: A-Life Rate 5, cause budgets 20, Consequence budget 2, Global consequence rate limit 5<br />
-  Chaotic: A-Life Rate 20, cause budgets 30, Consequence budget 5, Global consequence rate limit 15<br />
+  Calm Zone: A-Life Rate 4, cause budgets 5, Consequence budget 1, Global budget 2<br />
+  Defaults: A-Life Rate 5, cause budgets 20, Consequence budget 2, Global budget 5<br />
+  Chaotic: A-Life Rate 20, cause budgets 30, Consequence budget 5, Global budget 15<br />
 <br />
 <h3>FAQ</h3>
 <br />
 <span style="font-weight:bold;">Does it work with other A-Life mods?</span><br />
-  AlifePlus has no known incompatibilities with warfare or AI addons.<br />
+  Warfare and combat AI mods coexist with it, and Compatibility lists the known conflicts.<br />
   It will conflict behavior-wise with mods that script squads heavily.<br />
   Integrators: see integration.md for the ap_api reference and examples.<br />
 <br />
@@ -467,6 +312,7 @@ The mod includes English and Russian translations.<br />
 - Stalker_Boss: Russian translation<br />
 - gwalls: English copyediting<br />
 - Muratovnik: fixes and bug reports<br />
+- Alundaio and Tronex: the NPC trade core that AlifePlus trade builds on<br />
 <br />
 <h3>Usage and License</h3>
   Modpacks: allowed and encouraged. Keep the readme and license files.<br />
