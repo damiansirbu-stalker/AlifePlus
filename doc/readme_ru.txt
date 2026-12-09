@@ -1,4 +1,4 @@
-- Версия: 1.8.10-snapshot (xlibs 1.10.2, demonized latest)
+- Версия: 1.8.10-snapshot (xlibs 1.10.1, demonized latest)
 - Changelog: https://github.com/damiansirbu-stalker/AlifePlus/blob/main/doc/changelog
 - Health: https://damiansirbu-stalker.github.io/AlifePlus/health/
 - JitProfiler: https://damiansirbu-stalker.github.io/AlifePlus/jitprofiler/
@@ -297,7 +297,7 @@ AlifePlus исправляет три давних бага A-Life ваниль�
 - More Aggressive NPC Looting (включён по умолчанию в EFP) - NPC продолжают обыскивать, пока вы стоите рядом, и больше трупов считаются доступными для обыска. Право на добычу и ограничения инвентаря применяются поверх.
 - Warfare A-Life Overhaul (Vintar0 через флаг владения, erepb через API интеграции), текущий Better A-Life Overhaul - AlifePlus распознаёт их отряды и никогда их не маршрутизирует.
 - GAMMA Ballistics Overhaul, Actor Damage Balancer - оба масштабируют силу попадания, а не заменяют её, поэтому модификатор урона альфы от AP доживает до итогового урона.
-- New Levels - AlifePlus знает его карты Промзона, Гримвуд, Город Южный и Бункер A1, их костры, торговцев и опасность.
+- New Levels - AlifePlus знает его карты Промзона, Гримвуд, Город Южный и Бункер A1, их костры, торговцев и опасность (нужен xlibs 1.10.2).
 Всё остальное сосуществует, если расширяет X-Ray и Anomaly и не перекрывает их.
 
 ---

@@ -1,4 +1,4 @@
-Version: 1.8.10-snapshot (xlibs 1.10.2, demonized latest)
+Version: 1.8.10-snapshot (xlibs 1.10.1, demonized latest)
 - Changelog: https://github.com/damiansirbu-stalker/AlifePlus/blob/main/doc/changelog
 - Health: https://damiansirbu-stalker.github.io/AlifePlus/health/
 - JitProfiler: https://damiansirbu-stalker.github.io/AlifePlus/jitprofiler/
@@ -297,7 +297,7 @@ Coexists:
 - More Aggressive NPC Looting (on by default in EFP) - NPCs keep looting while you stand nearby, and more corpses count as lootable. The loot claim and the inventory bounds apply on top.
 - Warfare A-Life Overhaul (Vintar0 via the ownership flag, erepb via the integration API), current Better A-Life Overhaul - AlifePlus recognizes their squads and never routes them.
 - GAMMA Ballistics Overhaul, Actor Damage Balancer - both scale the hit power instead of replacing it, so AP's alpha damage modifier survives into final damage.
-- New Levels - AlifePlus knows its Promzona, Grimwood, Town Yuzhniy and Bunker A1 maps, their campfires, traders and danger.
+- New Levels - AlifePlus knows its Promzona, Grimwood, Town Yuzhniy and Bunker A1 maps, their campfires, traders and danger (needs xlibs 1.10.2).
 Everything else coexists, as long as it extends X-Ray and Anomaly and never overrides them.
 
 ---
