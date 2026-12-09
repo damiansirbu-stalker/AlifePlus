@@ -40,6 +40,14 @@ local function _run_check(check_manifest)
     return msg, { outcome = outcome, code = code, reason = reason, ms = timer:get_ms() }
 end
 
+-- The player's Check for updates at launch option, read from the section MCM saves to, on when never saved; off for a mod with no MCM page in its manifest.
+-- Read directly: ui_mcm.get would gather every mod's MCM from inside this early gate.
+-- @cost 1 line_exist + 1 r_string
+local function _is_check_on()
+    if not manifest.mcm then return false end
+    return axr_main.config:r_value("mcm", manifest.mcm .. "/update_check", 1, true) == true
+end
+
 -- One tick after the first frame, once every mod has applied its log level: the version line and the load's update checks.
 local function _write_trace()
     local log, trace = _get_log(), _trace
@@ -49,19 +57,12 @@ local function _write_trace()
     if trace.update then log.info("%s", trace.update) end
     _trace_check(log, "update check", manifest.name, trace.check)
     _trace_check(log, "update check", "xlibs", trace.xlibs_check)
-    log.debug("update news: %s newer, posted %s, %s ms", tostring(trace.news_count), tostring(trace.news_posted), tostring(trace.news_ms))
     return true
 end
 
--- First frame: xlibs posts the day's update message, and the load's lines go out on the next tick.
--- Every copy arms this; the day mark keeps the message to one.
+-- First frame: the load's lines go out on the next tick.
 local function _on_first_update()
     UnregisterScriptCallback("actor_on_first_update", _on_first_update)
-    local timer = xprofiler.new()
-    timer:start()
-    local count, posted = xlibs.show_update_news()
-    timer:stop()
-    if _trace then _trace.news_count, _trace.news_posted, _trace.news_ms = count, posted, timer:get_ms() end
     CreateTimeEvent(manifest.name, "init_trace", 0, _write_trace)
 end
 
@@ -138,7 +139,7 @@ function show_update_check(gui)
     _trace_check(log, "update button", manifest.name, { outcome = outcome, code = code, reason = reason, ms = timer:get_ms() })
 end
 
--- The asserts, then the update checks, each timed now during the load; their lines wait in _trace until the mod's log level is set.
+-- The asserts, then the update checks if the player keeps them on, each timed now during the load; their lines wait in _trace until the mod's log level is set.
 function on_game_start()
     assert(xlog,
         "\n\n! [" .. manifest.name .. "] xlibs is not installed.\n"..
@@ -185,9 +186,14 @@ function on_game_start()
     local platform_line = (get_platform_status())
     printf("~ [%s] %s", manifest.name, platform_line)
     local trace = { platform = platform_line }
-    trace.update, trace.check = _run_check(manifest)
-    local _
-    _, trace.xlibs_check = _run_check(xlibs.get_manifest())
+    if _is_check_on() then
+        trace.update, trace.check = _run_check(manifest)
+        local _
+        _, trace.xlibs_check = _run_check(xlibs.get_manifest())
+    else
+        trace.check = { outcome = "off" }
+        trace.xlibs_check = trace.check
+    end
     _trace = trace
     RegisterScriptCallback("actor_on_first_update", _on_first_update)
 end

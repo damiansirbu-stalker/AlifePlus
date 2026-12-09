@@ -310,7 +310,7 @@ Requirements:
 
 Update check:
 On the first save load of each game launch, the mod asks GitHub during the loading screen whether a newer release is out. It needs xlibs 1.10.1 or newer.
-A newer version shows at the foot of its MCM page, and in a PDA message once a day. Check for update in the Development tab asks right away, whenever you want.
+A newer version shows at the foot of its MCM page. Check for updates at launch in the Development tab turns the check off, and Check for update asks right away, whenever you want.
 GitHub sees your IP address and the names of the mods it checks. Each request carries only the mod's name and the word xlibs, with no save data, settings or player name.
 
 ---
