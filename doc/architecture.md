@@ -411,7 +411,10 @@ What NEITHER path writes is per-NPC job binding. AP does not write `npc_info`, `
 | `smart.faction` | direct field read | at-base detection (basekill / massacre / squadkill / wounded: `xsmart.is_base(smart) and smart.faction == squad.player_id`); engine sticky setter (smart_terrain.script:1209-1236) |
 | `SIMBOARD.smarts[id].squads` | `xsmart.iter_stationed_squads` / `has_faction_squad` / `has_enemy_squad` / `is_smart_empty` | physical-presence + hostility checks via is_stationed filter (current_action=1). Cap 5 safety belt. Cross-level safe. Drops sim-intent in-transit squads |
 
-Cause-side filters live in `ap_ext_causes_*.script`; each cause picks the predicate set that matches the activity (surge shelter, lair, base/unclaimed, has-anomaly, etc.).
+Cause-side filters live in `ap_ext_causes_*.script`. Each cause picks the predicate set that matches the activity (surge shelter, lair, hub, base, unclaimed, has-anomaly, etc.).
+A field smart (`ap_ext_util.is_field_smart`), the target of conquest, swarm, infest and every mutant drive, is any smart but a hub (`xsmart.is_hub`).
+The off-map trader trip goes to a hub, and barter off-map, job outpost and the stash trip skip hubs.
+The vanilla `base` tag stays where it means a defended home: the basekill, massacre, squadkill and wounded guards, SOCIAL_BASE, the basekill flee and the chase pause.
 
 ### Binding race
 
@@ -609,7 +612,7 @@ AlifePlus stacks safety layers on top of the engine capability:
 |-------|-----------|------|
 | Source-level rate | TTL counter (game-sec, persisted), cap `cfg.cause_max_offmap`, window `OFFMAP_WINDOW_SEC` (48 game-hours) | `ap_core_limiter` offmap counter (see Rate limiting) |
 | Adjacency narrowing | candidates narrowed to BFS-reachable neighbor levels, source level excluded; the links follow the game graph on exes from 2026.10.11 and vanilla `level_links` before; hop count from `_resolve_offmap_hops` (X-16 + Brain Scorcher + veteran rank) | `ap_ext_causes_needs.script`, `xlevel.get_neighbor_levels` |
-| Cross-level filter | prop-only / SIMBOARD / static-set predicates (`xsmart.is_base`, `xsmart.has_campfire`, `_is_unclaimed`, occupied-non-base); `has_animated_jobs` / dynamic `npc_info` omitted because `stalker_jobs` / `npc_info` are empty for off-actor-level smarts (`smart_terrain.script:462`) | offmap CAUSES entries in `ap_ext_causes_needs.script` |
+| Cross-level filter | prop-only / SIMBOARD / static-set predicates (`xsmart.is_hub`, `xsmart.has_campfire`, `_is_unclaimed`, occupied non-hub); `has_animated_jobs` / dynamic `npc_info` omitted because `stalker_jobs` / `npc_info` are empty for off-actor-level smarts (`smart_terrain.script:462`) | offmap CAUSES entries in `ap_ext_causes_needs.script` |
 | Destination selection | `xsmart.find_first_smart` over the narrowed neighbor set (distance-free; foreign-level candidates share no comparable position frame) | `ap_core_util.find_first_smart` |
 | SIMBOARD bookkeeping | `SIMBOARD:assign_squad_to_smart` called at dispatch (source clear via nil target) and commit (destination add), so cross-level capacity / garrison / faction-quota queries read truth | `ap_core_broker` `register_squad` + `_commit_arrival` |
 | Settle terminal | after the gulag hold, `_unregister_squad` drops the AP entry and leaves the squad at the destination under vanilla AI | `ap_core_broker` `_update_gulag` |
@@ -632,7 +635,7 @@ Save / load. The merged collection persists to `m_data.ap_core_broker.ap_scripte
 
 Broker-internal `is_offmap_dispatched(squad_id)` returns true when the squad's entry has `offmap = true`; the cause-side guard in `ap_ext_causes_needs.script` reads this to block off-map causes from re-publishing while the session is active.
 
-Off-map and peer cause rows (`ap_ext_causes_needs.script` CAUSES). The needs generator carries an off-map variant beside several on-map causes (supply_trader / supply_trader_offmap, barter / barter_offmap, job_explore / job_explore_offmap, social_campfire / social_offmap). Each off-map row widens alignment to `alignment_offmap` and pairs `INV_AGGRESSION` with the drive's own trait, so peaceful factions (Ecologists, Clear Sky, Loners, Freedom) travel to a neighbor map while aggressive factions stay home. Off-map filters are prop-based (`is_base`, `has_campfire`, `_is_unclaimed`) so they resolve cross-level and offline; `has_animated_jobs` is dropped off-map because `stalker_jobs` is nil for off-actor-level smarts (`smart_terrain.script:462`). Targets are kept distinct so the off-map rows never collide: trader goes to a base, barter to an occupied non-base field camp, social to a campfire. The action never runs off-map (the commander is offline); arrival at the destination stands the drive's DTO down exactly as the on-map cause would.
+Off-map and peer cause rows (`ap_ext_causes_needs.script` CAUSES). The needs generator carries an off-map variant beside several on-map causes (supply_trader / supply_trader_offmap, barter / barter_offmap, job_explore / job_explore_offmap, social_campfire / social_offmap). Each off-map row widens alignment to `alignment_offmap` and pairs `INV_AGGRESSION` with the drive's own trait, so peaceful factions (Ecologists, Clear Sky, Loners, Freedom) travel to a neighbor map while aggressive factions stay home. Off-map filters are static (`is_hub`, `has_campfire`, `_is_unclaimed`) so they resolve cross-level and offline; `has_animated_jobs` is dropped off-map because `stalker_jobs` is nil for off-actor-level smarts (`smart_terrain.script:462`). Targets are kept distinct so the off-map rows never collide: trader goes to a hub, barter to an occupied camp that is no hub, social to a campfire. The action never runs off-map (the commander is offline); arrival at the destination stands the drive's DTO down exactly as the on-map cause would.
 
 ### Protection (ap_core_broker.is_protected)
 

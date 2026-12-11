@@ -174,12 +174,12 @@ function is_tactically_eligible(squad, smart)
     return math_random() <= score
 end
 
---- Field smart: not a base and not hosting a hub trader, an ordinary contested smart the takeovers may claim.
---- Conquer / swarm / infest / territory targets; see xsmart.is_base / xsmart.has_stalker_jobs for the engine semantics.
+--- Field smart: any smart but a hub (xsmart.is_hub), the ground the takeovers and the mutant drives may claim.
+--- Conquer / swarm / infest targets and every mutant drive target.
 --- @param smart smart_terrain
 --- @return boolean
 function is_field_smart(smart)
-    return not xsmart.is_base(smart) and not xsmart.has_stalker_jobs(smart, xsmart.JOB_TYPE_TRADER)
+    return not xsmart.is_hub(smart)
 end
 
 --- Last-smart floor: true when a community stationed here holds no other smart on that level (taking this one erases its presence).

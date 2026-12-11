@@ -1,4 +1,4 @@
-Version: 1.8.11-snapshot (xlibs 1.10.1, demonized latest)
+Version: 1.8.11-snapshot (xlibs 1.10.2, demonized latest)
 - Changelog: https://github.com/damiansirbu-stalker/AlifePlus/blob/main/doc/changelog
 - Health: https://damiansirbu-stalker.github.io/AlifePlus/health/
 - JitProfiler: https://damiansirbu-stalker.github.io/AlifePlus/jitprofiler/
@@ -134,7 +134,7 @@ In an emission or a psi storm, stalkers AlifePlus moves near you take shelter wi
 
 Territory
 
-Conquest: stalker factions take empty camps, never a base or a trader's camp, the weakest on a map expanding most, and only the winner respawns there, matched to its danger.
+Conquest: stalker factions take empty camps, never a camp where a trader, medic or mechanic works, the weakest on a map expanding most, and only the winner respawns there, matched to its danger.
 A held camp grows into an outpost with a trader, barman, mechanic or medic and its guards, and only when the hold decays does the camp return to its old spawns.
 Swarm: pack and lair mutants take empty ground the same way and spawn only their kind there, swarming most where they are few, and lone bosses and vermin never swarm.
 Infest: a pack led by an alpha turns its den into a nest, which holds more mutants than a swarm and replaces the spawns the area had until the nest decays.

@@ -129,7 +129,7 @@ If you open X-16 or the Brain Scorcher, the deeper Zone opens to the squads as w
 
 #### Conquest
 
-A squad finds an empty smart terrain that is not a base, walks there, and takes it for its faction.
+A squad finds an empty smart terrain that is not a hub, walks there, and takes it for its faction.
 The conqueror's spawns replace the smart terrain's until the claim decays, and wiping the holders does not hand the ground over.
 A weak faction on the level conquers more and a dominant one less, each up to a set number of areas.
 A held area grows an outpost: a trader, barman, mechanic or medic of the winning faction, and a guard detail. Its stock sits below the hand-placed hubs, which stay worth the walk.
