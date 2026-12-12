@@ -745,7 +745,7 @@ _filter_variants drops variants whose required slot is empty before the random p
 
 ### Speaker selection (_pick_speaker)
 
-Iterates db.OnlineStalkers once per tick and filters by:
+Iterates the online stalkers once per tick (`xcreature.iterate_online_stalkers`, which never yields the actor) and filters by:
 
 1. alive, hydrated game_object, IsStalker, not story NPC, not in combat (:best_enemy()).
 2. Canon channel restriction: dynamic_news_manager.channel_status[community] must be true. For player's faction this gates Monolith / Army / Greh / ISG to members only.

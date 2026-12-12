@@ -230,14 +230,8 @@ end
 -- Pick a speaker: any online stalker passing the channel, scope, and combat filters (no proximity, no npc:see).
 -- db.OnlineStalkers is overwhelmingly the player's level, so "speaker on event level" follows from filtering events by level upstream.
 local function _select_speaker(actor_comm, scope, channel_status)
-    local online = db.OnlineStalkers
-    if not online then return nil end
-    local storage = db.storage
     local pool = {}
-    for i = 1, #online do
-        local id = online[i]
-        local st = storage[id]
-        local npc = st and st.object
+    for id, npc in xcreature.iterate_online_stalkers() do
         local comm = _is_speaker_npc_eligible(npc, id) and npc:character_community() or nil
         if comm and alignment_human[comm] and (not channel_status or channel_status[comm])
             and _is_in_scope(comm, actor_comm, scope) then

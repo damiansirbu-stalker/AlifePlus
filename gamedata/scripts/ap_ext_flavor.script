@@ -71,6 +71,7 @@ local _candidate_squads = {}
 local _squad_counts = {}
 local _scan_cursor = 0
 local _scan_apos = nil
+local _scan_actor_id = nil
 local _scan_radius_sqr = 0
 local _EMPTY = {}
 
@@ -197,7 +198,7 @@ end
 local function _collect_candidate(id, now, dbg)
     local st = db.storage[id]
     local npc = st and st.object
-    if not npc then return false end
+    if not npc or id == _scan_actor_id then return false end
     if _scan_apos:distance_to_sqr(npc:position()) > _scan_radius_sqr then return false end
     local reason, detail = get_skip_reason(npc, id, now)
     if reason then
@@ -226,7 +227,7 @@ local function _collect_candidates(actor, now, dbg)
     for key in pairs(_squad_counts) do _squad_counts[key] = nil end
     local online = db.OnlineStalkers or _EMPTY
     local total = #online
-    _scan_apos = actor:position()
+    _scan_apos, _scan_actor_id = actor:position(), actor:id()
     _scan_radius_sqr = cfg.dynamic_jobs_radius_m * cfg.dynamic_jobs_radius_m
     local idx = _scan_cursor
     local walked = 0
