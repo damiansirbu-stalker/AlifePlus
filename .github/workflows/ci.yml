@@ -136,10 +136,10 @@ jobs:
             cp AlifePlus/pages/jitprofiler.html out/jitprofiler/index.html
           fi
 
-      - name: Download counts (moddb, Nexus)
+      - name: README badges (download counts, tests)
         if: always()
         shell: bash
-        run: uv run --no-project --python 3.13 --with curl_cffi python pipeline/stalker-manager/ci/downloads.py --moddb alifeplus-v1-0-01 --nexus 103 --pages https://damiansirbu-stalker.github.io/AlifePlus/ --out out
+        run: uv run --no-project --python 3.13 --with curl_cffi python pipeline/stalker-manager/ci/downloads.py --repo "$GITHUB_REPOSITORY" --moddb alifeplus-v1-0-01 --nexus 103 --pages https://damiansirbu-stalker.github.io/AlifePlus/ --rc out/rc --out out
 
       # Publish-then-gate: the Pages artifact and the dashboard deploy run unconditionally, so a red run
       # still shows the report that names what failed. The Grade gate, last, reds the check.
