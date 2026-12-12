@@ -2,9 +2,9 @@
 
 # AlifePlus: Emergent A-Life for STALKER Anomaly
 
-[![GitHub downloads](https://damiansirbu-stalker.github.io/AlifePlus/badges/github.svg)](https://github.com/damiansirbu-stalker/AlifePlus/releases) [![ModDB downloads](https://damiansirbu-stalker.github.io/AlifePlus/badges/moddb.svg)](https://www.moddb.com/mods/stalker-anomaly/addons/alifeplus-v1-0-01) [![Nexus downloads](https://damiansirbu-stalker.github.io/AlifePlus/badges/nexus.svg)](https://www.nexusmods.com/stalkeranomaly/mods/103)
+[![GitHub downloads](https://img.shields.io/github/downloads/damiansirbu-stalker/AlifePlus/total?label=GitHub&logo=github&labelColor=24292f&color=24292f)](https://github.com/damiansirbu-stalker/AlifePlus/releases) [![ModDB downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fdamiansirbu-stalker.github.io%2FAlifePlus%2Fmoddb.json)](https://www.moddb.com/mods/stalker-anomaly/addons/alifeplus-v1-0-01) [![Nexus Mods downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fdamiansirbu-stalker.github.io%2FAlifePlus%2Fnexus.json)](https://www.nexusmods.com/stalkeranomaly/mods/103)
 
-[![Anomaly Discord](https://damiansirbu-stalker.github.io/AlifePlus/badges/discord.svg)](https://discord.gg/c4RuJNs) [![Tests](https://damiansirbu-stalker.github.io/AlifePlus/badges/tests.svg)](https://github.com/damiansirbu-stalker/AlifePlus/actions/workflows/ci.yml) [![Health report](https://damiansirbu-stalker.github.io/AlifePlus/badges/health.svg)](https://damiansirbu-stalker.github.io/AlifePlus/)
+[![Anomaly Discord](https://img.shields.io/badge/Anomaly_Discord-5865f2?logo=discord&logoColor=white)](https://discord.gg/c4RuJNs) [![Tests](https://img.shields.io/github/actions/workflow/status/damiansirbu-stalker/AlifePlus/ci.yml?label=tests)](https://github.com/damiansirbu-stalker/AlifePlus/actions/workflows/ci.yml) [![Health](https://img.shields.io/endpoint?url=https%3A%2F%2Fdamiansirbu-stalker.github.io%2FAlifePlus%2Fbadge.json&label=health)](https://damiansirbu-stalker.github.io/AlifePlus/)
 
 </div>
 
