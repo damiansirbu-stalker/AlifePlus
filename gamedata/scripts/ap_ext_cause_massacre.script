@@ -28,9 +28,10 @@ local function _on_squad_npc_death(squad, se_victim, se_killer)
     if not killer_squad then return { code = RESULT.FAILED_RULES, reason = REASON.NO_KILLER } end
     if not _alignment_human[killer_squad.player_id] then return { code = RESULT.FAILED_RULES, reason = REASON.WRONG_ALIGNMENT } end
 
-    local smart = xsquad.get_squad_smart(squad)
+    local smart = xsmart.find_current_smart(squad.id)
+        or ap_core_util.find_smart(se_victim.position, { level_id = xlevel.get_level_id(se_victim), max_distance = ap_core_const.RANGE_EYE })
     if not smart then return { code = RESULT.FAILED_RULES, reason = REASON.NO_SMART } end
-    if xsmart.is_base(smart) and smart.faction == squad.player_id then
+    if xsmart.is_base(smart) then
         return { code = RESULT.FAILED_RULES, reason = REASON.AT_BASE }
     end
 

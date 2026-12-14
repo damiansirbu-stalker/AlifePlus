@@ -1,6 +1,6 @@
---- ap_ext_consequences_wounded: WOUNDED responses; help (same-faction human squads, outlaws excluded, converge), hunt (predator + aberrant mutants converge).
+--- ap_ext_consequences_wounded: WOUNDED responses; help (same-faction non-outlaw squads walk to the wounded), hunt (predator + aberrant mutants converge).
 
-local xcreature, xtable = xcreature, xtable
+local xcreature, xtable, xsmart = xcreature, xtable, xsmart
 local ap_core_debug, ap_ext_common, ap_core_record, ap_core_consumer, ap_core_util, ap_ext_util = ap_core_debug, ap_ext_common, ap_core_record, ap_core_consumer, ap_core_util, ap_ext_util
 
 local RESULT = ap_core_const.RESULT
@@ -40,34 +40,31 @@ local function _run_help(event_data)
         return { code = RESULT.FAILED_RULES, reason = REASON.LOW_PERSONALITY }
     end
 
-    local target_smart = ap_core_util.find_smart(position, { level_id = level_id, max_distance = ap_core_const.RANGE_RADIO })
-    local moved, last_reason
-    local code, reason = RESULT.SUCCESS, nil
-    if not target_smart then
-        code, reason = RESULT.FAILED_SCAN, REASON.NO_SMART
+    local patient_id = event_data.squad_id
+    if not is_player and not patient_id then return { code = RESULT.FAILED_RULES, reason = REASON.NO_TARGET_SQUAD } end
+
+    local squads = ap_core_util.find_squads(position, {
+        factions = { [faction] = true },
+        min_distance = ap_core_const.RADIUS_CLOSE_MAX, max_distance = ap_core_const.RANGE_RADIO,
+        level_id = level_id, max_count = cfg.consequence_wounded_help_max_squads,
+        exclude_squad_id = patient_id,
+        allow_preempt = true,
+    })
+    if #squads == 0 then return { code = RESULT.FAILED_SCAN, reason = REASON.NO_SQUAD } end
+    local moved = {}
+    local chase_opts = { check_arrival = true, rush = cfg.consequence_wounded_help_rush }
+    if is_player then
+        ap_ext_common.register_actor_chasers(squads, moved, chase_opts)
     else
-        local squads = ap_core_util.find_squads(position, {
-            factions = { [faction] = true },
-            min_distance = ap_core_const.RADIUS_CLOSE_MAX, max_distance = ap_core_const.RANGE_RADIO,
-            level_id = level_id, max_count = cfg.consequence_wounded_help_max_squads,
-            exclude_at_smart_id = target_smart.id,
-            exclude_squad_id = event_data.squad_id,
-            allow_preempt = true,
-        })
-        moved, last_reason = ap_ext_common.register_squads(squads, target_smart, {
-            rush = cfg.consequence_wounded_help_rush,
-            pre_release_gulag = PRE_RELEASE_GULAG.WOUNDED_HELP,
-            interruptable = false,
-        })
-        if #squads == 0 then code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
-        elseif #moved == 0 then code, reason = RESULT.FAILED_ACTION, (last_reason or REASON.MOVE_FAILED) end
+        ap_ext_common.register_squad_chasers(squads, patient_id, moved, chase_opts)
     end
-    if code ~= RESULT.SUCCESS then return { code = code, reason = reason } end
+    if #moved == 0 then return { code = RESULT.FAILED_ACTION, reason = REASON.MOVE_FAILED } end
+    local smart = ap_core_util.find_smart(position, { level_id = level_id, max_distance = ap_core_const.RANGE_RADIO })
     for i = 1, #moved do
         ap_core_record.add_record(moved[i], CAUSE.WOUNDED, CONSEQUENCE.WOUNDED_HELP, {
             action_key = ACTION.WOUNDED_HELP,
             other_squad = event_data.patient_squad,
-            smart = target_smart, level_id = level_id,
+            smart = smart, level_id = level_id,
         })
     end
     return { code = RESULT.SUCCESS }
@@ -77,7 +74,8 @@ local function _run_hunt(event_data)
     local position, level_id = event_data.position, event_data.level_id
     if not position then return { code = RESULT.FAILED_RULES, reason = REASON.NO_POS } end
 
-    local target_smart = ap_core_util.find_smart(position, { level_id = level_id, max_distance = ap_core_const.RANGE_SCENT })
+    local target_smart = ap_core_util.find_smart(position, { level_id = level_id, max_distance = ap_core_const.RANGE_SCENT,
+        filter = function(smart) return not xsmart.is_base(smart) end })
     local moved, last_reason
     local code, reason = RESULT.SUCCESS, nil
     if not target_smart then

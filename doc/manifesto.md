@@ -214,7 +214,7 @@ On a kill the engine shifts the goodwill of the dead man's group and faction tow
 ##### SquadKill
 
 When the last member of a squad falls, squads of the same faction come after the killer.
-A chasing squad homes on its target's live position. It waits while the target shelters in a base or an emission passes, and gives up when the target dies, leaves the map or stops being an enemy.
+A chasing squad homes on its target's live position. It gives up when the target reaches a base, dies, leaves the map or stops being an enemy.
 GSC designed the full chain. A dying stalker named his attacker to a trader, and the trader put a bounty on the killer.
 
 > "The Trader issues bounties on Killer Stalkers. When a Stalker spots a Killer, they report the Killer's location to the Traders, who then broadcast this information to all other Stalkers."
@@ -261,7 +261,7 @@ The engine already splits several mutant factions into day and night variants.
 #### Needs
 
 When a squad reaches a smart terrain, it weighs its unmet needs and pursues the one that hurts most.
-A stalker answers hunger, sleep and rest at a campfire, and heals or shelters at a base.
+A stalker answers hunger, sleep and rest at a campfire, and heals or takes cover in an emission shelter.
 He chases money through anomaly fields, restocks at a trader or barters with a peer, takes a faction job, and seeks company.
 GSC wrote this loop out in full, the offline stalker fixing his state with a medkit, food, antirad or sleep, then going to a profitable trader by distance and price.
 The engine carries the eating and sleeping states, and nothing triggers them by need.

@@ -5,8 +5,7 @@ local pairs, string_format, os_clock, table_concat = pairs, string.format, os.cl
 local xobject, xlevel, xslice, xdata, xmath = xobject, xlevel, xslice, xdata, xmath
 local xinventory, xstash, xcreature, ap_core_debug = xinventory, xstash, xcreature, ap_core_debug
 local xsquad, xsmart_spawn, game_relations, math_random = xsquad, xsmart_spawn, game_relations, math.random
-local xsmart, ap_ext_util = xsmart, ap_ext_util
-local ini_sys = ini_sys
+local xsmart, ini_sys = xsmart, ini_sys
 
 -- One box of rounds, enough for a spawned member to actually fire in a test.
 local TEST_AMMO_ROUNDS = 30
@@ -302,13 +301,13 @@ local function _spawn_hostiles()
         squad.id, section, target.id, target.player_id, smart_name)
 end
 
--- Field smarts (not a hub; ap_ext_util.is_field_smart) AP takeovers may claim, built once from the SIMBOARD registry.
+-- Smarts AP takeovers may claim (any smart but a hub), built once from the SIMBOARD registry.
 local function _build_field_smarts()
     local out = {}
     local by_name = xsmart.get_named_smarts()
     if not by_name then return out end
     for _, smart in pairs(by_name) do
-        if ap_ext_util.is_field_smart(smart) then out[#out + 1] = smart end
+        if not xsmart.is_hub(smart) then out[#out + 1] = smart end
     end
     return out
 end

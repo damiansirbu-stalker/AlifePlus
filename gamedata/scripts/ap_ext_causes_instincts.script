@@ -27,7 +27,6 @@ local _alignment_mutant_predator = ap_ext_const.alignment_mutant_predator
 local _alignment_mutant_aberrant = ap_ext_const.alignment_mutant_aberrant
 local _food_chain_tier = ap_ext_const.FOOD_CHAIN_TIER
 local _scatter_from = ap_ext_const.SCATTER_FROM
-local _is_field_smart = ap_ext_util.is_field_smart
 -- The scatter instinct name, matched in the scan gate and the tier-cap lookup.
 local INSTINCT_SCATTER = "scatter"
 
@@ -66,25 +65,25 @@ end
 
 local function _create_territory_filter(player_id)
     return function(smart)
-        return xsmart.is_territory(smart) and _is_field_smart(smart) and xsmart.can_accept_faction(smart, player_id)
+        return xsmart.is_territory(smart) and not xsmart.is_hub(smart) and xsmart.can_accept_faction(smart, player_id)
     end
 end
 
 local function _create_lair_filter(player_id)
     return function(smart)
-        return xsmart.is_lair(smart) and _is_field_smart(smart) and xsmart.can_accept_faction(smart, player_id)
+        return xsmart.is_lair(smart) and not xsmart.is_hub(smart) and xsmart.can_accept_faction(smart, player_id)
     end
 end
 
 local function _create_surge_filter(player_id)
     return function(smart)
-        return xsmart.has_surge_shelter(smart) and _is_field_smart(smart) and xsmart.can_accept_faction(smart, player_id)
+        return xsmart.has_surge_shelter(smart) and not xsmart.is_hub(smart) and xsmart.can_accept_faction(smart, player_id)
     end
 end
 
 local function _create_roam_filter(player_id)
     return function(smart)
-        return (xsmart.is_territory(smart) or xsmart.is_lair(smart)) and _is_field_smart(smart) and xsmart.can_accept_faction(smart, player_id)
+        return (xsmart.is_territory(smart) or xsmart.is_lair(smart)) and not xsmart.is_hub(smart) and xsmart.can_accept_faction(smart, player_id)
     end
 end
 
@@ -101,7 +100,7 @@ end
 local function _build_pack_filter(community, exclude_smart_id)
     return function(smart)
         if not xsmart.can_accept_faction(smart, community) then return false end
-        if not _is_field_smart(smart) then return false end
+        if xsmart.is_hub(smart) then return false end
         if smart.id == exclude_smart_id then return false end
         return _has_pack_kin(smart.id, community)
     end
@@ -123,7 +122,7 @@ end
 local function _build_scatter_filter(threats, player_id)
     return function(smart)
         if not xsmart.can_accept_faction(smart, player_id) then return false end
-        if not _is_field_smart(smart) then return false end
+        if xsmart.is_hub(smart) then return false end
         local squads = xsmart.get_smart_squads(smart.id)
         if not squads then return true end
         for sq_id in pairs(squads) do

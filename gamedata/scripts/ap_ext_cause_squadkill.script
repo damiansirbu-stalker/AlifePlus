@@ -24,8 +24,7 @@ local function _on_squad_npc_death(squad, npc, killer)
     end
 
     if squad:npc_count() > 1 then return { code = RESULT.FAILED_RULES, reason = REASON.SQUAD_ALIVE } end
-    local smart = xsquad.get_squad_smart(squad)
-    if smart and xsmart.is_base(smart) and smart.faction == squad.player_id then
+    if xsmart.is_base(xsmart.find_current_smart(squad.id)) then
         return { code = RESULT.FAILED_RULES, reason = REASON.AT_BASE }
     end
 

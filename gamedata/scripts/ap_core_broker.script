@@ -30,10 +30,6 @@ local _PROTECTION_FIELDS = {
 -- Campfire seat radius: xr_campfire_point seat ring tops out at 8m; past it a campfire member is on the find_random_cover fallback, not a seat.
 local CAMPFIRE_SEAT_RADIUS = 8
 
--- Min hold once paused; damps in/out-of-base oscillation.
-local CHASE_MIN_PAUSE_SEC = 30
--- Give up (release) if the target stays sheltered this long.
-local CHASE_MAX_PAUSE_SEC = 600
 
 local _ap_scripted_squads = {}
 local _arrival_handlers = {}
@@ -335,53 +331,14 @@ local function _is_chase(data)
     return data.is_chase == true
 end
 
--- Stop driving the engine target so vanilla behaviour (surge shelter, autonomous sim) takes over.
--- Squad-target chases stop via the ap_core_chase hook (nil while data.paused); the actor target lives on squad.scripted_target and is released here.
-local function _stop_chase(squad, data, reason, now)
-    if data.paused then return end
-    data.paused = true
-    data.paused_at = now
-    data.pause_reason = reason
-    if not data.target_squad_id then
-        xsquad.release_squad(squad)
-    end
-    ap_core_debug.debug("[SQUAD] chase_pause: squad=%d reason=%s", squad.id, tostring(reason))
-end
-
-local function _start_chase(squad, data)
-    data.paused = nil
-    data.paused_at = nil
-    data.pause_reason = nil
-    if data.target_squad_id then
-        squad.__lock = nil
-        squad.current_action = 0
-    else
-        xsquad.set_target_actor(squad, true)
-    end
-    ap_core_debug.debug("[SQUAD] chase_resume: squad=%d", squad.id)
-end
-
 -- Unified chase leash: ask compute_chase, act on the verdict.
--- RELEASE drops the script, PAUSE holds (max-pause cap -> release), KEEP resumes after a min hold and reasserts the actor target.
-local function _update_chase(squad_id, squad, data, now)
+-- RELEASE drops the script, KEEP reasserts the actor target.
+local function _update_chase(squad_id, squad, data)
     local verdict, reason = ap_core_util.compute_chase(squad, data)
     if verdict == VERDICT.RELEASE then
         ap_core_debug.debug("[SQUAD] chase_release: squad=%d reason=%s", squad_id, tostring(reason))
         _unregister_squad(squad)
         return
-    end
-    if verdict == VERDICT.PAUSE then
-        if data.paused and (now - (data.paused_at or now)) > CHASE_MAX_PAUSE_SEC then
-            ap_core_debug.debug("[SQUAD] chase_release: squad=%d reason=pause_cap", squad_id)
-            _unregister_squad(squad)
-            return
-        end
-        _stop_chase(squad, data, reason, now)
-        return
-    end
-    if data.paused then
-        if (now - (data.paused_at or now)) < CHASE_MIN_PAUSE_SEC then return end
-        _start_chase(squad, data)
     end
     if not data.target_squad_id then
         xsquad.set_target(squad, "actor")
@@ -421,7 +378,7 @@ local function _update_scripted_squad(squad_id)
         end
     end
     if _is_chase(data) then
-        _update_chase(squad_id, squad, data, now)
+        _update_chase(squad_id, squad, data)
         return
     end
     if not data.scripted_target then return end
@@ -639,8 +596,8 @@ function build_preempt_opts(caller_opts)
     return out
 end
 
---- Check all squad protection guards via xsquad.is_protected (ownership, scripted, permanent, active_role, task_target).
---- Non-squad early-return: a recycled id may resolve to a different class, so treat as protected and let the load-state sweep evict the stale entry.
+--- Check all squad protection guards via xsquad.is_protected (ownership, scripted, permanent, active_role, task_target), plus a squad-target chase.
+--- A squad-target chase sets no scripted_target, so it is checked here; a recycled non-squad id reads protected until the load-state sweep evicts it.
 --- @safety SAFE - delegates to xsquad.is_protected, nil-guarded, class-guarded
 --- @cost O(1) cached | 0 luabind (cache hit) or 4-5 luabind medium (miss: alife_object, clsid, community)
 --- @param squad se_squad Squad server object
@@ -648,6 +605,8 @@ end
 function is_protected(squad)
     if not squad then return false, nil, nil, nil end
     if not xsquad.is_squad(squad) then return true, REASON.NOT_A_SQUAD, nil, nil end
+    local data = _ap_scripted_squads[squad.id]
+    if data and data.target_squad_id then return true, REASON.IS_CHASING, tostring(data.target_squad_id), nil end
     if not _protection_opts then
         _protection_opts = xtable.clone(_PROTECTION_FIELDS)
         _protection_opts.exclude_filter = get_owner
@@ -733,12 +692,12 @@ function register_squad(squad, smart, opts)
     return { code = RESULT.SUCCESS, id = squad.id, dst = name, dst_id = smart.id }
 end
 
---- Script a squad to pursue the player directly (no arrival detection).
+--- Script a squad to pursue the player directly; it ends on a compute_chase release, arrival included when opts.check_arrival is set.
 --- Refuses an online squad in a surge or on a non-KEEP compute_chase verdict, else sets scripted_target="actor" via xsquad.set_target_actor.
 --- @safety SAFE - nil-guarded; gates before releasing, so a refused start leaves any existing chase intact
 --- @cost O(1) | ~3 luabind medium on dispatch (surge, compute_chase: actor smart, optional relation)
 --- @param squad se_squad Squad server object
---- @param opts table|nil { check_relation, interruptable }
+--- @param opts table|nil { check_relation, check_arrival, interruptable, rush (default true) }
 --- @return table { code = RESULT.X, id, dst, dst_id }
 function register_actor_target(squad, opts)
     if not squad then return { code = RESULT.FAILED_ACTION, reason = REASON.NIL_ARGS } end
@@ -751,6 +710,7 @@ function register_actor_target(squad, opts)
         scripted_target = "actor",
         tracked_at = xtime.get_game_sec(),
         check_relation = opts and opts.check_relation or nil,
+        check_arrival = opts and opts.check_arrival or nil,
         interruptable = not (opts and opts.interruptable == false),
     }
     local verdict, reason = ap_core_util.compute_chase(squad, entry)
@@ -764,7 +724,7 @@ function register_actor_target(squad, opts)
             squad.id, tostring(_ap_scripted_squads[squad.id].scripted_target))
         xsquad.release_squad(squad)
     end
-    if not xsquad.set_target_actor(squad, true) then
+    if not xsquad.set_target_actor(squad, not (opts and opts.rush == false)) then
         return { code = RESULT.FAILED_ACTION, reason = REASON.MOVE_FAILED, id = squad.id }
     end
     _ap_scripted_squads[squad.id] = entry
@@ -772,14 +732,14 @@ function register_actor_target(squad, opts)
     return { code = RESULT.SUCCESS, id = squad.id, dst = "actor", dst_id = 0 }
 end
 
---- Script a squad to pursue another squad directly (continuous homing via ap_core_chase hooks, no arrival detection).
+--- Script a squad to pursue another squad directly (continuous homing via ap_core_chase hooks), arrival ending it only with opts.check_arrival.
 --- Sets current_action=0 so specific_update stays in its pursue branch; this dispatch only records the entry, the periodic scan runs the compute_chase leash.
 --- @safety SAFE - nil-guarded, releases existing script before re-scripting
 --- @cost O(1) | 2 luabind trivial (current_action, __lock field writes)
 --- @src anomaly/sim_squad_scripted.script(276-331 specific_update, 1362 am_i_reached), ap_core_chase.script
 --- @param squad se_squad Chaser squad
 --- @param target_id number Target squad id
---- @param opts table|nil { interruptable }
+--- @param opts table|nil { check_relation, check_arrival, interruptable, rush (unset keeps the squad's own) }
 --- @return table { code = RESULT.X, id, dst_id }
 function register_squad_target(squad, target_id, opts)
     if not squad or not target_id then return { code = RESULT.FAILED_ACTION, reason = REASON.NIL_ARGS } end
@@ -792,6 +752,7 @@ function register_squad_target(squad, target_id, opts)
         target_squad_id = target_id,
         tracked_at = xtime.get_game_sec(),
         check_relation = opts and opts.check_relation or nil,
+        check_arrival = opts and opts.check_arrival or nil,
         interruptable = not (opts and opts.interruptable == false),
     }
     local verdict, reason = ap_core_util.compute_chase(squad, entry)
@@ -805,6 +766,7 @@ function register_squad_target(squad, target_id, opts)
     end
     squad.__lock = nil
     squad.current_action = 0
+    if opts and opts.rush ~= nil then squad.rush_to_target = opts.rush end
     _ap_scripted_squads[squad.id] = entry
     ap_core_debug.debug("[SQUAD] register_squad_target: squad=%d -> target=%d", squad.id, target_id)
     return { code = RESULT.SUCCESS, id = squad.id, dst_id = target_id }

@@ -1,6 +1,6 @@
 --- ap_ext_consequences_harvest: Harvest consequences; rob (outlaws chase the artefact taker), haunt (aberrant mutants converge on the pickup site).
 
-local ipairs, xobject = ipairs, xobject
+local ipairs, xobject, xsmart = ipairs, xobject, xsmart
 local game_relations, get_actor_true_community = game_relations, get_actor_true_community
 local ap_core_debug, ap_ext_common, ap_core_record, ap_core_consumer, ap_core_util, ap_ext_util = ap_core_debug, ap_ext_common, ap_core_record, ap_core_consumer, ap_core_util, ap_ext_util
 
@@ -91,7 +91,8 @@ local function _run_haunt(event_data)
     local position, level_id = event_data.position, event_data.level_id
     if not position then return { code = RESULT.FAILED_RULES, reason = REASON.NO_POS } end
 
-    local target_smart = ap_core_util.find_smart(position, { level_id = level_id, max_distance = ap_core_const.RANGE_SCENT })
+    local target_smart = ap_core_util.find_smart(position, { level_id = level_id, max_distance = ap_core_const.RANGE_SCENT,
+        filter = function(smart) return not xsmart.is_base(smart) end })
     local moved, last_reason
     local code, reason = RESULT.SUCCESS, nil
     if not target_smart then

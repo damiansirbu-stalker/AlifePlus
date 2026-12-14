@@ -9,6 +9,8 @@ local VERDICT = ap_core_const.VERDICT
 local REASON = ap_core_const.REASON
 
 local SERVICE_ROLES = { "trader", "medic", "mechanic" }
+-- 5 m squared: vanilla's close-enough distance for a squad member on the move (xr_reach_task.script:352).
+local CHASE_ARRIVE_DIST_SQR = 25
 
 --- Dynamic-walk dispatch tables for the role resolvers (smart.npc_info roster, online-only).
 local _DYN_GET = {
@@ -103,16 +105,24 @@ local function _is_target_off_map(squad, entry)
     return target_level ~= nil and target_level ~= chaser_level
 end
 
--- PAUSE: target reached a base (safe haven). Actor -> actor's nearest smart; squad -> its smart.
-local function _is_target_in_base(entry)
-    local smart
-    if _is_actor_chase(entry) then
-        smart = xsmart.get_actor_smart()
-    else
-        local target = _get_chase_target_se(entry)
-        smart = target and target.smart_id and xobject.get_se(target.smart_id)
+-- RELEASE (opt-in, entry.check_arrival): the chaser reached its target, commanders within CHASE_ARRIVE_DIST online, the same game vertex otherwise.
+local function _is_target_reached(squad, entry)
+    if not entry.check_arrival then return false end
+    local is_actor = _is_actor_chase(entry)
+    local target = is_actor and xobject.get_se(xconst.ACTOR_ENTITY_ID) or _get_chase_target_se(entry)
+    if not target or not xsquad.is_squad(squad) then return false end
+    if not is_actor and not xsquad.is_squad(target) then return false end
+    if squad.online and (is_actor or target.online) then
+        local commander = xobject.get_go(squad:commander_id())
+        local target_go = xobject.get_go(is_actor and xconst.ACTOR_ENTITY_ID or target:commander_id())
+        return commander ~= nil and target_go ~= nil and commander:position():distance_to_sqr(target_go:position()) <= CHASE_ARRIVE_DIST_SQR
     end
-    return smart ~= nil and xsmart.is_base(smart)
+    return squad.m_game_vertex_id == target.m_game_vertex_id
+end
+
+-- RELEASE: the target stands in a base, the actor inside a smart's radius, a squad once arrived (xsmart.find_current_smart).
+local function _is_target_in_base(entry)
+    return xsmart.is_base(xsmart.find_current_smart(entry.target_squad_id or xconst.ACTOR_ENTITY_ID))
 end
 
 --- Subscribe to an event with logging.
@@ -320,18 +330,19 @@ function get_smart_peer_stalker(smart, exclude_squad_id, community)
     return nil
 end
 
---- Decide whether to keep a chase scripted: RELEASE checks first, then soft PAUSE checks.
+--- Decide whether to keep a chase scripted: any release condition ends it, otherwise it is kept.
 --- Pure, so safe from the scan and from dispatch (on a proposed entry stub).
---- @cost O(1) | 0 luabind
+--- @cost O(1) squad target, O(n smarts) actor target (xsmart.find_current_smart) | up to 6 luabind trivial-medium (alife_object, am_i_reached, game objects)
 --- @param squad se_squad The chaser
 --- @param entry table The _ap_scripted_squads entry (actor- or squad-target chase)
---- @return string verdict VERDICT.KEEP|PAUSE|RELEASE
---- @return string|nil reason REASON.X on PAUSE/RELEASE
+--- @return string verdict VERDICT.KEEP|RELEASE
+--- @return string|nil reason REASON.X on RELEASE
 function compute_chase(squad, entry)
     if _is_target_lost(entry) then return VERDICT.RELEASE, REASON.TARGET_LOST end
     if _is_no_longer_enemy(squad, entry) then return VERDICT.RELEASE, REASON.NO_LONGER_ENEMY end
     if _is_target_story_protected(entry) then return VERDICT.RELEASE, REASON.STORY_PROTECTED end
     if _is_target_off_map(squad, entry) then return VERDICT.RELEASE, REASON.LEFT_MAP end
-    if _is_target_in_base(entry) then return VERDICT.PAUSE, REASON.AT_BASE end
+    if _is_target_reached(squad, entry) then return VERDICT.RELEASE, REASON.ARRIVED end
+    if _is_target_in_base(entry) then return VERDICT.RELEASE, REASON.AT_BASE end
     return VERDICT.KEEP, nil
 end

@@ -266,8 +266,7 @@ end
 _build_plan = function(entry, smart_id)
     entry.services = {}
     local smart = xobject.get_se(smart_id)
-    local suitable = smart and (smart.max_population or 0) >= SERVICE_MIN_MAX_POP
-        and (xsmart.has_campfire(smart) or xsmart.has_surge_shelter(smart) or xsmart.is_base(smart))
+    local suitable = smart and (smart.max_population or 0) >= SERVICE_MIN_MAX_POP and xsmart.is_outpost(smart)
     local want = (suitable and cfg.mutator_area_conquest_grow_services)
         and math_random(1, cfg.mutator_area_conquest_services_per_smart) or 0
     local budget = cfg.mutator_area_conquest_services_max_per_level - _get_service_count(entry.level_id)
@@ -285,10 +284,9 @@ _build_plan = function(entry, smart_id)
     ap_core_debug.debug("[MUTATOR.SMART] plan: smart=%d faction=%s services=%s guards=%d",
         smart_id, entry.faction, (#roles > 0) and table.concat(roles, ",") or "-", entry.guards)
     if not smart then return end
-    ap_core_debug.debug("[MUTATOR.SMART] suitability: smart=%d name=%s max_pop=%d campfire=%s surge=%s base=%s suitable=%s want=%d",
+    ap_core_debug.debug("[MUTATOR.SMART] suitability: smart=%d name=%s max_pop=%d outpost=%s suitable=%s want=%d",
         smart_id, smart:name(), smart.max_population or 0,
-        tostring(xsmart.has_campfire(smart)), tostring(xsmart.has_surge_shelter(smart)), tostring(xsmart.is_base(smart)),
-        tostring(suitable and true or false), want)
+        tostring(xsmart.is_outpost(smart)), tostring(suitable and true or false), want)
 end
 
 -- Pin one outpost squad at its smart via scripted_target and ledger it.
