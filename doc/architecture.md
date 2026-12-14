@@ -1075,7 +1075,11 @@ Gate order within the RULES phase (where present): alignment -> species -> perso
 Four reactive consequences pursue a non-stationary target: squadkill_revenge, harvest_rob and alphakill_targeted hunt it, wounded_help walks to it. Two target kinds share one lifecycle:
 
 - Player target: `register_actor_chasers` -> `register_actor_target` sets `scripted_target = "actor"`, which the engine re-resolves to id 0 every update, so pursuit is continuous and vanilla never counts the actor reached (`se_actor:am_i_reached` is false).
-- Squad target: `register_squad_chasers` -> `register_squad_target` drives continuous coordinate homing. A squad id is not a natively-resolvable scripted target (vanilla `get_script_target` / `get_current_task` resolve only `"actor"` and smart names), so `ap_core_chase` installs two guarded `sim_squad_scripted` monkeypatches at on_game_start, both keyed on the broker `_ap_scripted_squads` registry (`entry.target_squad_id`):
+- Squad target: `register_squad_chasers` -> `register_squad_target` drives continuous coordinate homing.
+  It first detaches the squad from its smart, the step vanilla's squad-target `on_reach_target` takes.
+  Without it the members keep their smart jobs and the commander never sets out. The broker's `is_protected` covers the chaser, since it sets no `scripted_target`.
+  A squad id is not a natively-resolvable scripted target (vanilla `get_script_target` / `get_current_task` resolve only `"actor"` and smart names).
+  `ap_core_chase` therefore installs two guarded `sim_squad_scripted` monkeypatches at on_game_start, both keyed on the broker `_ap_scripted_squads` registry (`entry.target_squad_id`):
   - `get_current_task` builds a `CALifeSmartTerrainTask` from the target's live vertices each call. This is the only movement input the offline group brain consumes (`alife_online_offline_group_brain.cpp:80-84`), and it THROW2s on a nil task - the hook never returns nil (it returns a constructed task, or the captured original, which itself falls back to `get_alife_task`).
   - `get_script_target` returns the target id so the online reach-task squad fallback fires (`xr_reach_task.script:251-254`) and `specific_update` keeps re-pinning `assigned_target_id`. Replacing the whole method also sidesteps the clean-vanilla numeric-id `obj:clsid()` crash (`sim_squad_scripted.script:139`).
 
@@ -1088,6 +1092,9 @@ Both hooks delegate to the captured original for any squad without a chase entry
 - RELEASE: `_is_target_lost` (squad target gone or wiped; N/A for the actor), `_is_no_longer_enemy` (opt-in via `entry.check_relation` - faction chases set it, mutant species chases omit it because `is_factions_enemies` is false for undefined mutant pairs), `_is_target_story_protected` (target carries a story id), `_is_target_off_map` (chaser and target on different maps - stateless, so a chase never follows across a level change or leaks into the off-map session system).
 - RELEASE, opt-in via `entry.check_arrival` (wounded_help sets it): `_is_target_reached`, both online and the two commanders within 5 m (vanilla's close-enough distance for a squad member, `xr_reach_task.script:352`; the commander walks onto the target's position, `:263-270`), otherwise the same game vertex. A hunt never sets it, since an enemy target ends the chase by the fight.
 - RELEASE: `_is_target_in_base` (the target stands in a base, `xsmart.find_current_smart`). Every chaser releases uniformly; no faction exemption. A surge is not a leash verdict: the scan's surge release ends every chase (see Scripted-squad scan).
+- Sleep ends every chase on the actor. A sleep only moves the game clock (`level.change_game_time` in `ui_sleep_dialog.dream_callback`).
+  An offline squad's next update then walks the whole slept time along its path toward `assigned_target_id` (`CALifeMonsterDetailPathManager::update`), before its Lua target pick runs.
+  `_on_actor_sleep` (`actor_on_sleep`) ends each chase on the actor and clears the squad's `assigned_target_id`, and the squad stays put. Chases on squads stay, since both sides catch up alike.
 
 The scan (`ap_core_broker._update_chase`) acts on the verdict. RELEASE unscripts. KEEP reasserts the actor target. The dispatch (`register_squad_target`) runs the same `compute_chase` on the proposed entry stub and refuses any start that is not KEEP. Both chase kinds also share the one ledger TTL (`SCRIPTED_SQUAD_TTL`), checked above the chase/smart split in the scan.
 
