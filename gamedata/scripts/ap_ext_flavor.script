@@ -74,6 +74,8 @@ local _scan_apos = nil
 local _scan_actor_id = nil
 local _scan_radius_sqr = 0
 local _EMPTY = {}
+-- Broker protection opts minus exclude_scripted: target_smart pins every placed camp squad (sim_squad_scripted.script:55); a hold moves nobody.
+local _protection_opts = nil
 
 -- Clears the request and logs the release; shared by the evaluator (pre-selection) and the action (mid-play).
 local function _release_request(id, reason)
@@ -109,6 +111,8 @@ local function get_skip_reason(npc, id, now)
     if not NEUTRAL_STATES[state] then return "busy", state end
     if character_community(npc) == ZOMBIED_COMMUNITY then return "zombied" end
     if npc:section() == DECOY_SECTION then return "decoy" end
+    if xcreature.is_unscriptable(npc) then return "unscriptable" end
+    if ap_ext_smart_mutator.is_service_npc(npc) then return "service" end
     return nil
 end
 
@@ -187,9 +191,15 @@ end
 -- Returns nil when the squad passes the caps (a nil squad = squadless, always passes), else the reason to skip; pure, no mutation.
 local function get_squad_skip_reason(squad)
     if not squad then return nil end
-    if squad.scripted_target or xsquad.is_companion(squad) then return "owned" end
+    if squad.scripted_target then return "owned" end
     if squad:npc_count() > MAX_SQUAD_SIZE then return "big_squad" end
     if (_squad_counts[squad.id] or 0) >= MAX_PER_SQUAD then return "squad_full" end
+    if not _protection_opts then
+        _protection_opts = ap_core_broker.build_protection_opts()
+        _protection_opts.exclude_scripted = false
+    end
+    local protected, reason = xsquad.is_protected(squad, _protection_opts)
+    if protected then return reason end
     return nil
 end
 

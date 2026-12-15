@@ -990,16 +990,6 @@ local function _get_service_entry(npc)
     return (entry and entry.role ~= "guard") and entry or nil
 end
 
--- npc -> true when it is an outpost service by section identity, ledgered or not: the permanent key for the task/hub-dialog gates.
--- An unmade leftover stays gated for life; guards never match.
--- @cost O(1) | get_object_squad + 1 heavy (section_name), dialog/task open only
-local function _is_service_npc(npc)
-    if not npc then return false end
-    local squad = get_object_squad(npc)
-    local sec = squad and squad.section_name and squad:section_name()
-    return sec ~= nil and sec:sub(1, #SERVICE_KEY_PREFIX) == SERVICE_KEY_PREFIX
-end
-
 -- trade_manager keeps its CTime<->table converters file-local (trade_manager.script:9-23).
 -- The stamp written here must be that exact saved shape, so both are mirrored verbatim.
 local function _build_ctime_table(ct)
@@ -1142,7 +1132,7 @@ local _org_build_available_tasks
 -- An unmade leftover stays gated; runs the original then empties its result, keeping vanilla bookkeeping.
 -- @cost O(1) + 1 heavy (squad section_name) on task-list generation only
 local function _build_available_tasks(npc, is_sim)
-    if not _is_service_npc(npc) then return _org_build_available_tasks(npc, is_sim) end
+    if not is_service_npc(npc) then return _org_build_available_tasks(npc, is_sim) end
     _org_build_available_tasks(npc, is_sim)
     local npc_id = npc:id()
     local pool = axr_task_manager.available_tasks[npc_id]
@@ -1157,7 +1147,7 @@ local function _create_hub_gate(org)
     return function(first_speaker, second_speaker)
         local npc = first_speaker and second_speaker
             and dialogs.who_is_npc(first_speaker, second_speaker)
-        if npc and _is_service_npc(npc) then return false end
+        if npc and is_service_npc(npc) then return false end
         return org(first_speaker, second_speaker)
     end
 end
@@ -1204,6 +1194,18 @@ local function _resolve_logic_ini(original, npc, filename)
     ap_core_debug.warn("[MUTATOR.SMART] unresolved logic ini '%s' on npc=%s, loading empty logic",
         tostring(filename), npc:name())
     return ini_file("default_custom_data.ltx"), "default_custom_data.ltx"
+end
+
+--- True when the npc is an outpost service by section identity, ledgered or not: the permanent key for the task/hub-dialog gates and the dynamic jobs skip.
+--- An unmade leftover stays gated for life; guards never match.
+--- @cost O(1) | get_object_squad + 1 heavy (section_name)
+--- @param npc game_object
+--- @return boolean
+function is_service_npc(npc)
+    if not npc then return false end
+    local squad = get_object_squad(npc)
+    local sec = squad and squad.section_name and squad:section_name()
+    return sec ~= nil and sec:sub(1, #SERVICE_KEY_PREFIX) == SERVICE_KEY_PREFIX
 end
 
 --- True if a smart holds a live mutation entry other than (mut_name, identity): another type or identity.
