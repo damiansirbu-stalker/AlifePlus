@@ -3,6 +3,7 @@
 local RegisterScriptCallback, get_object_squad = RegisterScriptCallback, get_object_squad
 local IsStalker, IsWounded, character_community = IsStalker, IsWounded, character_community
 local math_random, os_clock, time_global, tostring, pairs = math.random, os.clock, time_global, tostring, pairs
+local type, next, rawget, string_format, alife_release_id = type, next, rawget, string.format, alife_release_id
 
 local cfg = ap_core_mcm.cfg
 local CALLBACK = ap_core_const.CALLBACK
@@ -16,9 +17,9 @@ actid = ACTID
 -- stype_stalker (modules.script:6), inlined because the modules namespace may be nil at file-scope load.
 local STYPE_STALKER = 0
 
--- Standing, self-contained state_lib recipes, each with at most one context condition; filtered against the live state_lib so an absent name is never ordered.
+-- Standing, self-contained state_lib recipes with at most one context condition each; use_pda sits (state_lib.script:1086-1095) and stays out.
 local STATE_CANDIDATES = {
-    { name = "smoking_stand" }, { name = "binocular" }, { name = "use_pda" }, { name = "fold_arms" }, { name = "drink_vodka_stand" },
+    { name = "smoking_stand" }, { name = "binocular" }, { name = "fold_arms" }, { name = "drink_vodka_stand" },
     { name = "ward" }, { name = "ward_short" }, { name = "guard_chasovoy" },
     { name = "wait_rac" }, { name = "wait_rac_noweap" }, { name = "wait_rac_stc" },
     { name = "caution", cond = "wary" }, { name = "search", cond = "field" },
@@ -48,6 +49,9 @@ local NEUTRAL_STATES = {
 }
 
 local ZOMBIED_COMMUNITY = "zombied"
+local CHOOSE_STATE = "choose"
+local WEAPON_NONE = "none"
+local WEAPON_STRAPPED = "strapped"
 local DECOY_SECTION = "actor_visual_stalker"
 
 -- Proximity scan period (real seconds); the scan only does real work when the play cooldown is open, so this is the retry cadence not a per-play rate.
@@ -61,7 +65,21 @@ local MAX_SQUAD_SIZE = 6
 local MAX_PER_SQUAD = 2
 local MAX_CANDIDATES = 8
 
+-- Job phases and their safety limits (ms): the longest measured into is 9.1 s (smeh), the longest out 4.0 s (use_pda).
+local PHASE_ENTER, PHASE_PLAY, PHASE_EXIT = 1, 2, 3
+local ENTER_TIMEOUT_MS = 12000
+local EXIT_TIMEOUT_MS = 5000
+-- The meet's largest default far distance (xr_meet.script:264,631): closer, the player starts the clean exit and no job is picked.
+local PLAYER_NEAR_SQR = 5 * 5
+-- A prop an a= step creates attaches 1 s later (state_mgr_animation.script:480-489); the d= pass after a cut runs past it.
+local PROP_SWEEP_SEC = 1.5
+local SWEEP_EV = "ap_ext_flavor_sweep"
+-- Stuck trace: a released stalker whose layer still holds the job animation after this long is logged; entries drop after the forget time.
+local STUCK_AFTER_MS = 10000
+local STUCK_FORGET_MS = 60000
+
 local _npc_cooldown = {}
+local _released = {}
 local _global_next = 0
 local _requests = {}
 local _last_state = nil
@@ -88,6 +106,111 @@ local function get_combat_release(npc)
     if npc:best_enemy() then return "enemy" end
     if xr_danger.has_danger(npc) then return "danger" end
     return nil
+end
+
+-- The stalker's state_mgr animation layer, or nil for a stalker with no state manager.
+local function _get_layer(id)
+    local st = db.storage[id]
+    local mgr = st and st.state_mgr
+    return mgr and mgr.animation
+end
+
+-- True while the layer plays or is about to play anim; during the into its current state is still nil (state_mgr_animation.script:245-279).
+local function _is_layer_on(layer, anim)
+    local states = layer.states
+    return states.current_state == anim or states.target_state == anim
+end
+
+-- True when a decision or world log is on; the stuck table fills only then.
+local function _is_tracing()
+    return ap_core_debug.is_enabled() or ap_core_world_trace.is_enabled()
+end
+
+-- The instant reset, vanilla's own (state_mgr.script:205-210); prev is ordered back only while the job is still the target, so another system's order stands.
+local function _reset_layer(npc, layer, job_state, prev)
+    npc:clear_animations()
+    if state_mgr.get_state(npc) == job_state then
+        state_mgr.set_state(npc, prev or "idle", nil, nil, nil, { fast_set = true })
+    end
+    layer:set_state(nil, true)
+    layer:set_control()
+    npc:movement_enabled(true)
+end
+
+-- The clean exit: prev first, or the animation check restarts the job's into after the out (state_mgr_animation.script:15), then the layer queues the out.
+local function _start_exit(npc, layer, prev)
+    state_mgr.set_state(npc, prev or "idle")
+    layer:set_state(nil)
+    npc:clear_animations()
+    layer.states.anim_marker = nil
+    layer:set_control()
+end
+
+-- The out's step list of an animation, or nil when it has none.
+local function _get_out_steps(anim)
+    local list = state_mgr_animation_list and state_mgr_animation_list.animations
+    local entry = list and list[anim]
+    return entry and entry.out and entry.out[0]
+end
+
+-- Runs one d= step: detaches and releases the prop if the stalker still holds it.
+local function _release_prop(npc, step)
+    local item = type(step) == "table" and step.d and npc:object(step.d)
+    if not item then return end
+    item:enable_attachable_item(false)
+    alife_release_id(item:id())
+end
+
+local function _release_out_props(npc, out)
+    for i = 1, #out do _release_prop(npc, out[i]) end
+end
+
+-- One more pass of the out's d= steps after a cut, for a prop whose delayed attach landed after the reset.
+local function _release_job_props(id, anim)
+    local npc = xobject.get_go(id)
+    if not (npc and npc:alive()) then return true end
+    local layer = _get_layer(id)
+    if layer and _is_layer_on(layer, anim) then return true end
+    local out = _get_out_steps(anim)
+    if type(out) == "table" then _release_out_props(npc, out) end
+    return true
+end
+
+-- Writes the stuck line to each log that is on.
+local function _log_stuck(id, entry, layer, age_ms)
+    entry.logged = true
+    local line = string_format("%s stuck id=%d state=%s layer=%s for=%dms", FLAVOR_LOG, id, entry.state,
+        tostring(layer.states.current_state), age_ms)
+    if ap_core_debug.is_enabled() then ap_core_debug.debug("%s", line) end
+    if ap_core_world_trace.is_enabled() then ap_core_world_trace.debug("%s", line) end
+end
+
+-- Checks one released stalker; returns true when his entry is done and drops.
+local function _check_stuck_entry(id, entry, now)
+    local age = now - entry.at
+    if age > STUCK_FORGET_MS or _requests[id] then return true end
+    if entry.logged or age <= STUCK_AFTER_MS then return false end
+    local layer = _get_layer(id)
+    if layer and _is_layer_on(layer, entry.anim) then _log_stuck(id, entry, layer, age) end
+    return false
+end
+
+local _stuck_drop = {}
+
+-- T3/T4: a stalker released by a job whose layer still holds the job animation is stuck; logged once, then forgotten.
+local function _check_stuck()
+    local now = time_global()
+    local count = 0
+    for id, entry in pairs(_released) do
+        if _check_stuck_entry(id, entry, now) then
+            count = count + 1
+            _stuck_drop[count] = id
+        end
+    end
+    for i = 1, count do
+        _released[_stuck_drop[i]] = nil
+        _stuck_drop[i] = nil
+    end
 end
 
 --- Returns nil when the NPC may play a flavor action, else the reason it is skipped (for tracing).
@@ -162,12 +285,25 @@ local COND = {
 }
 
 -- Rebuilds the context-eligible pool for this candidate; returns its size.
+-- True when the state needs the weapon hidden: weapon=none, or strapped with an unstrappable best weapon (state_mgr_weapon.script:99-108,152-154).
+local function _is_hiding_needed(row, npc)
+    if row.weapon == WEAPON_NONE then return true end
+    if row.weapon ~= WEAPON_STRAPPED then return false end
+    local best = npc:best_weapon()
+    return best ~= nil and IsWeapon(best) and not state_mgr_weapon.strappable_weapon(best)
+end
+
+local function _is_row_eligible(row, npc, squad)
+    if npc:active_item() and _is_hiding_needed(row, npc) then return false end
+    local cond = row.cond
+    return not cond or COND[cond](npc, squad)
+end
+
 local function _collect_eligible(npc, squad)
     for i = #_eligible, 1, -1 do _eligible[i] = nil end
     for i = 1, #STATES do
         local row = STATES[i]
-        local cond = row.cond
-        if not cond or COND[cond](npc, squad) then _eligible[#_eligible + 1] = row.name end
+        if _is_row_eligible(row, npc, squad) then _eligible[#_eligible + 1] = row.name end
     end
     return #_eligible
 end
@@ -209,7 +345,12 @@ local function _collect_candidate(id, now, dbg)
     local st = db.storage[id]
     local npc = st and st.object
     if not npc or id == _scan_actor_id then return false end
-    if _scan_apos:distance_to_sqr(npc:position()) > _scan_radius_sqr then return false end
+    local dist_sqr = _scan_apos:distance_to_sqr(npc:position())
+    if dist_sqr > _scan_radius_sqr then return false end
+    if dist_sqr < PLAYER_NEAR_SQR then
+        if dbg then _log_skip(id, "player_near") end
+        return false
+    end
     local reason, detail = get_skip_reason(npc, id, now)
     if reason then
         if dbg then _log_skip(id, reason, detail) end
@@ -253,12 +394,14 @@ end
 -- Periodic proximity scan (dd_director tick shape): when the play cooldown is open, pick one eligible stalker near the actor and flag it.
 local function _on_tick()
     ResetTimeEvent(TIMER_EV, TIMER_ACT, SCAN_PERIOD_SEC)
+    if next(_released) then _check_stuck() end
     if not cfg.dynamic_jobs_enabled then return false end
     if #STATES == 0 then return false end
     local actor = db.actor
     if not actor then return false end
     local now = os_clock()
     if now < _global_next then return false end
+    if xlevel.is_surge() then return false end
     _global_next = now + cfg.dynamic_jobs_global_cooldown_sec
     local dbg = ap_core_debug.is_enabled()
     local tmr = xprofiler.new_if(dbg):start()
@@ -283,8 +426,8 @@ local function _on_tick()
     _npc_cooldown[id] = now + cfg.dynamic_jobs_npc_cooldown_sec
     tmr:stop()
     if dbg then
-        ap_core_debug.debug("%s pick id=%d npc=%s state=%s pool=%d squad=%s cand=%d [%.2fms]", FLAVOR_LOG,
-            id, npc:name(), state, pool_count, tostring(squad and squad.id), count, tmr:get_ms())
+        ap_core_debug.debug("%s pick id=%d npc=%s state=%s prev=%s pool=%d squad=%s cand=%d [%.2fms]", FLAVOR_LOG,
+            id, npc:name(), state, tostring(state_mgr.get_state(npc)), pool_count, tostring(squad and squad.id), count, tmr:get_ms())
     end
     return false
 end
@@ -306,18 +449,147 @@ end
 
 -- The engine recycles freed ids, so a request left by a despawned NPC must not fire on the id's next owner.
 local function _on_npc_destroy(npc)
-    _requests[npc:id()] = nil
+    local id = npc:id()
+    _requests[id] = nil
+    _released[id] = nil
 end
 
--- state_lib is overlaid by modpacks, so only names present on this install are orderable; set_state errors on an unknown name.
+-- True when this install can play the state: its state_lib entry, and the animation entry it names (state_mgr_animation.script:250-253 logs a missing one).
+local function _is_state_playable(states, animations, name)
+    local def = states[name]
+    if not def then return false end
+    return def.animation == nil or animations[def.animation] ~= nil
+end
+
+-- state_lib is overlaid by modpacks, so only names this install can play are orderable.
+-- choose is dropped under xagna, whose approach gate reroutes it (zzz_xagna_overrides.script:8-9,185-189).
 local function _collect_states()
     local states = state_lib and state_lib.states
-    if not states then return end
+    local animations = state_mgr_animation_list and state_mgr_animation_list.animations
+    if not (states and animations) then return end
     for i = #STATES, 1, -1 do STATES[i] = nil end
+    local skip_choose = rawget(_G, "zzz_xagna_overrides") ~= nil
     for i = 1, #STATE_CANDIDATES do
         local row = STATE_CANDIDATES[i]
-        if states[row.name] then STATES[#STATES + 1] = row end
+        local is_kept = _is_state_playable(states, animations, row.name) and not (skip_choose and row.name == CHOOSE_STATE)
+        if is_kept then row.weapon = states[row.name].weapon end
+        if is_kept then STATES[#STATES + 1] = row end
     end
+end
+
+-- Orders the job state once and arms the enter phase.
+local function _start_job(job, npc, state)
+    local def = state_lib.states[state]
+    job.phase = PHASE_ENTER
+    job.state = state
+    job.anim = def and def.animation
+    job.prev = state_mgr.get_state(npc)
+    job.begin_ms = time_global()
+    job.until_ms = job.begin_ms + ENTER_TIMEOUT_MS
+    job.way, job.reason = nil, nil
+    state_mgr.set_state(npc, state, nil, nil, {}, { fast_set = true })
+    if ap_core_debug.is_enabled() then
+        ap_core_debug.debug("%s play id=%d state=%s anim=%s prev=%s", FLAVOR_LOG, npc:id(), state, tostring(job.anim), tostring(job.prev))
+    end
+end
+
+-- Returns the reason a playing job is cut, else nil.
+local function _get_play_release(npc)
+    local reason = get_combat_release(npc)
+    if reason then return reason end
+    if npc:is_talking() then return "talking" end
+    if xlevel.is_surge() then return "surge" end
+    return nil
+end
+
+local function _is_player_near(npc)
+    local actor = db.actor
+    return actor ~= nil and actor:position():distance_to_sqr(npc:position()) < PLAYER_NEAR_SQR
+end
+
+-- Ends the job with its way and reason; the planner then finalizes the action.
+local function _stop_job(job, npc, way, reason)
+    job.way, job.reason = way, reason
+    _release_request(npc:id(), reason)
+end
+
+local _operator_names = nil
+
+-- The state manager operator a stalled job waits on, by name (state_mgr_goap.operators).
+local function _get_operator_name(mgr)
+    if not _operator_names then
+        _operator_names = {}
+        local goap = rawget(_G, "state_mgr_goap")
+        for name, id in pairs(goap and goap.operators or _EMPTY) do _operator_names[id] = name end
+    end
+    local id = mgr.planner:current_action_id()
+    return _operator_names[id] or tostring(id)
+end
+
+-- Debug line for a safety exit: what the state manager and both layers held when the job gave up.
+local function _log_stall(job, npc, layer)
+    local mgr = db.storage[npc:id()].state_mgr
+    local anim, pose = layer.states, mgr.animstate and mgr.animstate.states or _EMPTY
+    ap_core_debug.debug("%s stall id=%d state=%s phase=%d target=%s op=%s layer=%s/%s/%s pose=%s/%s", FLAVOR_LOG, npc:id(), job.state, job.phase,
+        tostring(state_mgr.get_state(npc)), _get_operator_name(mgr), tostring(anim.current_state), tostring(anim.target_state), tostring(anim.anim_marker),
+        tostring(pose.current_state), tostring(pose.anim_marker))
+end
+
+local function _reset_job(job, npc, layer)
+    if layer and ap_core_debug.is_enabled() then _log_stall(job, npc, layer) end
+    if layer then _reset_layer(npc, layer, job.state, job.prev) end
+    _stop_job(job, npc, "safety", "timeout")
+end
+
+-- Enter: the hold starts once the layer plays the job animation, the into done (state_mgr_animation.script:398-399).
+local function _update_enter(job, npc, layer, now)
+    if not job.anim or (layer and layer.states.current_state == job.anim) then
+        job.phase = PHASE_PLAY
+        job.until_ms = now + cfg.dynamic_jobs_hold_sec * 1000
+        return
+    end
+    if now > job.until_ms then _reset_job(job, npc, layer) end
+end
+
+-- Play: a cut ends at once; the hold's end or the player close starts the clean exit.
+local function _update_play(job, npc, layer, now)
+    local cut = _get_play_release(npc)
+    if cut then return _stop_job(job, npc, "cut", cut) end
+    local reason = (_is_player_near(npc) and "player") or (now > job.until_ms and "held") or nil
+    if not reason then return end
+    if not (layer and job.anim) then return _stop_job(job, npc, "clean", reason) end
+    _start_exit(npc, layer, job.prev)
+    job.phase = PHASE_EXIT
+    job.reason = reason
+    job.until_ms = now + EXIT_TIMEOUT_MS
+end
+
+-- Exit: done once the out has emptied the layer of the job animation.
+local function _update_exit(job, npc, layer, now)
+    if not (layer and _is_layer_on(layer, job.anim)) then return _stop_job(job, npc, "clean", job.reason) end
+    if now > job.until_ms then _reset_job(job, npc, layer) end
+end
+
+-- T2, and the released entry T3 reads.
+local function _trace_exit(job, npc, layer_anim)
+    if not _is_tracing() then return end
+    local id = npc:id()
+    if job.anim then _released[id] = { anim = job.anim, state = job.state, at = time_global() } end
+    if not ap_core_debug.is_enabled() then return end
+    ap_core_debug.debug("%s exit id=%d state=%s way=%s reason=%s held=%dms layer=%s", FLAVOR_LOG, id, job.state, job.way or "cut",
+        job.reason or "switch", time_global() - job.begin_ms, tostring(layer_anim))
+end
+
+-- Finalize: the instant reset when the layer still holds the job, then a prop sweep for a delayed attach.
+local function _clear_job(job, npc)
+    local id = npc:id()
+    local layer = _get_layer(id)
+    local layer_anim = layer and layer.states.current_state
+    if layer and job.anim and npc:alive() and _is_layer_on(layer, job.anim) then
+        _reset_layer(npc, layer, job.state, job.prev)
+        CreateTimeEvent(SWEEP_EV, tostring(id), PROP_SWEEP_SEC, _release_job_props, id, job.anim)
+    end
+    _trace_exit(job, npc, layer_anim)
 end
 
 class "eva_ap_flavor" (property_evaluator)
@@ -342,35 +614,26 @@ function act_ap_flavor:__init(npc, name, storage) super(nil, name)
 end
 function act_ap_flavor:initialize()
     action_base.initialize(self)
-    local npc = self.object
-    self.begin_ms = time_global()
-    self.until_ms = self.begin_ms + cfg.dynamic_jobs_hold_sec * 1000
-    if ap_core_debug.is_enabled() then
-        ap_core_debug.debug("%s play id=%d state=%s", FLAVOR_LOG, npc:id(), _requests[npc:id()] or "?")
-    end
+    self.phase = nil
 end
 function act_ap_flavor:execute()
     action_base.execute(self)
     local npc = self.object
     local state = _requests[npc:id()]
     if not state then return end
-    if not self.until_ms then self.until_ms = time_global() + cfg.dynamic_jobs_hold_sec * 1000 end
-    local release = time_global() > self.until_ms and "held" or get_combat_release(npc)
-    if not release then
-        state_mgr.set_state(npc, state, nil, nil, {}, { fast_set = true })
-        return
-    end
-    _release_request(npc:id(), release)
-    self.until_ms = nil
+    if not self.phase then return _start_job(self, npc, state) end
+    local layer = _get_layer(npc:id())
+    local now = time_global()
+    if self.phase == PHASE_ENTER then return _update_enter(self, npc, layer, now) end
+    if self.phase == PHASE_PLAY then return _update_play(self, npc, layer, now) end
+    _update_exit(self, npc, layer, now)
 end
 function act_ap_flavor:finalize()
     action_base.finalize(self)
     local npc = self.object
-    local held = self.begin_ms and (time_global() - self.begin_ms) or -1
     _requests[npc:id()] = nil
-    self.until_ms = nil
-    self.begin_ms = nil
-    if ap_core_debug.is_enabled() then ap_core_debug.debug("%s done id=%d held=%dms", FLAVOR_LOG, npc:id(), held) end
+    if self.phase then _clear_job(self, npc) end
+    self.phase = nil
 end
 
 -- @novalidate(reason:"xr_logic scheme-binder interface; name, signature, and export are fixed by the scheme manager, which calls these by name")
@@ -409,6 +672,7 @@ function configure_actions(npc, ini, scheme, section, stype, temp)
         temp.action:add_precondition(world_property(xagna_scheme_pda_idle.evaid, false))
     end
     local blocked = {
+        xr_actions_id.stohe_meet_base + 1,
         xr_danger.actid,
         stalker_ids.action_combat_planner,
         stalker_ids.action_danger_planner,

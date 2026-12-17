@@ -820,8 +820,9 @@ Per walked stalker: resolve `db.storage[id].object`, distance-filter against `dy
 
 The squad is never assumed. `get_object_squad(npc)` returns nil for level-placed and story NPCs (traders, static guards), and a squadless stalker still plays -- `get_squad_skip_reason(nil)` passes. A squad that EXISTS is skipped only when it has a `scripted_target`, is over `MAX_SQUAD_SIZE`, is already at `MAX_PER_SQUAD`, or is protected (owned by AlifePlus, permanent, active role, task target). The squad is resolved during collection (not at pick), so the owned/cap filters all run once in one place and the pick never lands on an excluded NPC. It is a soft input to the context conditions (commander, group, field), which nil-guard off when absent; the universal and npc-only states (military, drinker, monster-wary) play regardless.
 
-Selection starts from `STATE_CANDIDATES`, 26 standing self-contained recipes.
-`actor_on_first_update` filters the list against the live `state_lib.states`, since overlays alter it. An absent name is dropped, never ordered.
+Selection starts from `STATE_CANDIDATES`, 25 standing self-contained recipes; `use_pda` stays out because it sits.
+`actor_on_first_update` filters the list against the live `state_lib.states` and `state_mgr_animation_list.animations`, since overlays alter both: a state is kept only when its entry and the animation entry it names both exist.
+Vanilla 1.5.3 ships three states whose animation entry is missing (`wait_rac_stc`, `probe_stand_detector_advanced`, `probe_stand_detector_elite`), so they never play.
 Each row carries at most one condition from `COND`. The pool for one stalker is every row whose condition holds for him:
 
 | cond | gate | states |
@@ -841,9 +842,19 @@ The roll over the pool is uniform. The last state shown anywhere never repeats, 
 
 The passive plug follows the Improved Gestures Tool shape.
 The evaluator is one `_requests[id]` lookup, false until the director writes it. All decisions live in the director.
-While flagged, blocking preconditions hold off the combat planner, the danger planner, xr_danger, `state_mgr + 2` and alife.
-The action re-asserts `state_mgr.set_state(state, {fast_set = true})` each execute, a no-op while held.
-It self-releases on hold expiry (`dynamic_jobs_hold_sec`), enemy, or danger. `finalize` clears the request, so a planner preemption always releases cleanly.
+While flagged, blocking preconditions hold off the combat planner, the danger planner, xr_danger, the meet (`stohe_meet_base + 1`), `state_mgr + 2` and alife.
+A job runs three phases. Enter orders the state once with fast_set and waits until the animation layer plays the job's animation, the into done.
+Play holds `dynamic_jobs_hold_sec` from there and cuts on enemy, danger, dialogue or a surge.
+Exit starts when the hold ends or the player comes within 5 m, the meet's largest default far distance (`xr_meet.script:264,631`).
+The clean exit orders the stalker's state at pick first, then clears the clip and lets the layer play the out.
+The order matters: while the job is still the target, the state manager's animation check restarts the into after the out (`state_mgr_animation.script:15`).
+A looping idle (`smoking_stand`, `drink_vodka_stand`) never reports its end (`animation_blend.h:156-176`), so without that exit the layer keeps it after release.
+`finalize` runs vanilla's instant reset (`state_mgr.script:205-210`) when the layer still holds the job animation, ordering the prior state back only while the job is still the target.
+It then schedules one more pass of the out's `d=` steps after 1.5 s, for a prop whose delayed attach landed after the cut (`state_mgr_animation.script:480-489`).
+Safety exits cap a stall: an enter over 12 s, the longest into being 9.1 s, and an exit over 5 s, the longest out being 4.0 s.
+A dead stalker is never reset.
+A state whose hands need the weapon hidden is picked only while `active_item()` is nil: `weapon = "none"`, or strapped with an unstrappable best weapon such as a pistol.
+The state manager reaches it with a single `set_item(object.idle, nil)` (`state_mgr_weapon.script:99-108,152-154,203-212`), which an armed stalker ignores.
 xAGNA's pda scheme is excluded through its evaid precondition when present. `sidor_wounded_base` blocks a mid-play wounding.
 `npc_on_net_destroy` clears a dead id's request, because the engine recycles ids.
 `_add_vodka_prop` injects the `{a="vodka"}` and `{d="vodka"}` attach hooks GSC omitted from `drink_vodka_stand`. The state is untriggered in vanilla, so this module is its only consumer.
@@ -852,7 +863,9 @@ xAGNA's pda scheme is excluded through its evaid precondition when present. `sid
 
 Every line is gated on `ap_core_debug.is_enabled()` and costs nothing when debug is off.
 The log shows per-member `skip id reason`, `no_candidate` and `empty_pool` with ms, and `pick` with state, pool size, the field and monster facts, and ms.
-The play side adds `play`, `release reason` (held, enemy, danger), and `done held=ms`.
+The play side adds `play` with the animation and the prior state, `release reason`, and `exit way=clean|cut|safety reason held=ms layer=`.
+A safety exit writes `stall` with the state manager's operator and both layers.
+A released stalker whose layer still holds the job animation 10 s later writes `stuck`, in the decision log and in the world log when that is on.
 
 ---
 
