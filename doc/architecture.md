@@ -827,7 +827,7 @@ Each row carries at most one condition from `COND`. The pool for one stalker is 
 
 | cond | gate | states |
 |------|------|--------|
-| none | any eligible stalker | smoking_stand, binocular, use_pda, fold_arms, drink_vodka_stand, ward, ward_short, guard_chasovoy, wait_rac, wait_rac_noweap, wait_rac_stc |
+| none | any eligible stalker | smoking_stand, binocular, fold_arms, drink_vodka_stand, ward, ward_short, guard_chasovoy, wait_rac, wait_rac_noweap, wait_rac_stc |
 | field | `xsmart.is_artefact_anomaly_near` from his position, `FIELD_RADIUS_M` 30m, the af_radius a vanilla detector responds at | search, probe_stand, probe_stand_detector_advanced, probe_stand_detector_elite, scaner_stand |
 | wary | field, else any online monster within 60m of him | caution |
 | commander | squad leader with at least one man under him | give_orders, choose |
@@ -854,8 +854,10 @@ It then schedules one more pass of the out's `d=` steps after 1.5 s, for a prop 
 Safety exits cap a stall: an enter over 12 s, the longest into being 9.1 s, and an exit over 5 s, the longest out being 4.0 s.
 A dead stalker is never reset.
 A state whose hands need the weapon hidden is picked only while `active_item()` is nil: `weapon = "none"`, or strapped with an unstrappable best weapon such as a pistol.
+`npc_add_precondition` makes every scheme action that takes the common preconditions wait too, the walker, patrol and remark among them (`modules.script:276-292`), as every vanilla plug does.
 The state manager reaches it with a single `set_item(object.idle, nil)` (`state_mgr_weapon.script:99-108,152-154,203-212`), which an armed stalker ignores.
 xAGNA's pda scheme is excluded through its evaid precondition when present. `sidor_wounded_base` blocks a mid-play wounding.
+In enter and play, a state another system orders ends the job at once (reason `taken`) and stands: the state manager fires a callback the stalker's scheme left behind on every binder update (`state_mgr.script:425-450`, `xr_motivator.script:481-483`).
 `npc_on_net_destroy` clears a dead id's request, because the engine recycles ids.
 `_add_vodka_prop` injects the `{a="vodka"}` and `{d="vodka"}` attach hooks GSC omitted from `drink_vodka_stand`. The state is untriggered in vanilla, so this module is its only consumer.
 
@@ -865,7 +867,7 @@ Every line is gated on `ap_core_debug.is_enabled()` and costs nothing when debug
 The log shows per-member `skip id reason`, `no_candidate` and `empty_pool` with ms, and `pick` with state, pool size, the field and monster facts, and ms.
 The play side adds `play` with the animation and the prior state, `release reason`, and `exit way=clean|cut|safety reason held=ms layer=`.
 A safety exit writes `stall` with the state manager's operator and both layers.
-A released stalker whose layer still holds the job animation 10 s later writes `stuck`, in the decision log and in the world log when that is on.
+Skip lines are queued during the scan and written after its timer stops, so the `[ms]` figures time the scan alone.
 
 ---
 
