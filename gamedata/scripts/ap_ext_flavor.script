@@ -28,7 +28,7 @@ local STATE_CANDIDATES = {
     { name = "give_orders", cond = "commander" }, { name = "choose", cond = "commander" },
     { name = "stay_smirno", cond = "military" }, { name = "salut_free", cond = "military" },
     { name = "prisyad", cond = "military" }, { name = "otzhiman", cond = "military" },
-    { name = "smeh", cond = "group" }, { name = "punch", cond = "group" },
+    { name = "smeh", cond = "group" },
     { name = "drunk_stand", cond = "drinker" },
 }
 
@@ -410,6 +410,14 @@ local function _add_vodka_prop()
     })
 end
 
+-- The camper action takes no common precondition (xr_camper.script:442-488), so it gets ours here and waits for a pending job too.
+local function _add_camper_precondition(original, npc, ...)
+    original(npc, ...)
+    local manager = npc and npc:motivation_action_manager()
+    local action = manager and manager:action(xr_actions_id.stohe_camper_base + 1)
+    if action then action:add_precondition(world_property(EVAID, false)) end
+end
+
 -- The engine recycles freed ids, so a request left by a despawned NPC must not fire on the id's next owner.
 local function _on_npc_destroy(npc)
     local id = npc:id()
@@ -457,8 +465,6 @@ end
 
 -- Returns the reason a playing job is cut, else nil.
 local function _get_play_release(npc)
-    local reason = get_combat_release(npc)
-    if reason then return reason end
     if npc:is_talking() then return "talking" end
     if xlevel.is_surge() then return "surge" end
     return nil
@@ -562,7 +568,7 @@ function eva_ap_flavor:evaluate()
     if not _requests[id] then return false end
     local release = get_combat_release(self.object)
     if release then
-        _release_request(id, release .. "_pre")
+        _release_request(id, release)
         return false
     end
     return true
@@ -668,6 +674,8 @@ end
 
 function on_game_start()
     _add_vodka_prop()
+    local _ = xr_camper
+    xevent.register_hook("xr_camper", "add_to_binder", _add_camper_precondition)
     _ctx_cache = xttltable.create_ttl_table({ default_ttl = CTX_TTL_SEC })
     RegisterScriptCallback(CALLBACK.ACTOR_ON_FIRST_UPDATE, _collect_states)
     RegisterScriptCallback(CALLBACK.NPC_ON_NET_DESTROY, _on_npc_destroy)

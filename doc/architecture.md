@@ -832,7 +832,7 @@ Each row carries at most one condition from `COND`. The pool for one stalker is 
 | wary | field, else any online monster within 60m of him | caution |
 | commander | squad leader with at least one man under him | give_orders, choose |
 | military | army, dolg, killer, monolith | stay_smirno, salut_free, prisyad, otzhiman |
-| group | squad of 2 or more | smeh, punch |
+| group | squad of 2 or more | smeh |
 | drinker | bandit, renegade | drunk_stand |
 
 Both proximity tests measure from the stalker, never from his squad's smart terrain, whose coordinate can sit 100m from a member on a far job. Each is memoized per NPC for 15s (`xttltable`).
@@ -844,7 +844,8 @@ The passive plug follows the Improved Gestures Tool shape.
 The evaluator is one `_requests[id]` lookup, false until the director writes it. All decisions live in the director.
 While flagged, blocking preconditions hold off the combat planner, the danger planner, xr_danger, the meet (`stohe_meet_base + 1`), `state_mgr + 2` and alife.
 A job runs three phases. Enter orders the state once with fast_set and waits until the animation layer plays the job's animation, the into done.
-Play holds `dynamic_jobs_hold_sec` from there and cuts on enemy, danger, dialogue or a surge.
+Play holds `dynamic_jobs_hold_sec` from there and cuts on dialogue or a surge. Enemy and danger cut through the evaluator, which the planner re-evaluates before it runs the action (`problem_solver_inline.h:76-97`).
+In enter and play, a state another system orders ends the job at once (reason `taken`) and stands: the state manager fires a callback the stalker's scheme left behind on every binder update (`state_mgr.script:425-450`, `xr_motivator.script:481-483`).
 Exit starts when the hold ends or the player comes within 5 m, the meet's largest default far distance (`xr_meet.script:264,631`).
 The clean exit orders the stalker's state at pick first, then clears the clip and lets the layer play the out.
 The order matters: while the job is still the target, the state manager's animation check restarts the into after the out (`state_mgr_animation.script:15`).
@@ -854,6 +855,8 @@ It then schedules one more pass of the out's `d=` steps after 1.5 s, for a prop 
 Safety exits cap a stall: an enter over 12 s, the longest into being 9.1 s, and an exit over 5 s, the longest out being 4.0 s.
 A dead stalker is never reset.
 A state whose hands need the weapon hidden is picked only while `active_item()` is nil: `weapon = "none"`, or strapped with an unstrappable best weapon such as a pistol.
+`npc_add_precondition` makes every scheme action that takes the common preconditions wait too, the walker, patrol and remark among them (`modules.script:276-292`), as every vanilla plug does.
+The camper action takes none of them (`xr_camper.script:442-488`), so a hook on `xr_camper.add_to_binder` adds the same precondition to it; without it a request on a camper could wait for good.
 `npc_add_precondition` makes every scheme action that takes the common preconditions wait too, the walker, patrol and remark among them (`modules.script:276-292`), as every vanilla plug does.
 The state manager reaches it with a single `set_item(object.idle, nil)` (`state_mgr_weapon.script:99-108,152-154,203-212`), which an armed stalker ignores.
 xAGNA's pda scheme is excluded through its evaid precondition when present. `sidor_wounded_base` blocks a mid-play wounding.

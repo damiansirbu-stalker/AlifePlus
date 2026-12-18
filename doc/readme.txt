@@ -197,7 +197,7 @@ Flavor
 
 Dynamic jobs: a calm stalker near you, in camp, on patrol or mid-walk, takes a short job where he stands. Many of the jobs are animations the game carries and vanilla never plays.
 He smokes, drinks, checks his PDA or scans with binoculars, and near an anomaly he sweeps a detector or probes the ground, while a mutant nearby makes him wary.
-A leader gives orders as his men laugh and spar, Duty, Army, Mercenary and Monolith soldiers salute, squat and do push-ups, and bandits sway drunk until danger ends it.
+A leader gives orders as one of his men laughs, Duty, Army, Mercenary and Monolith soldiers salute, squat and do push-ups, and bandits sway drunk until danger ends it.
 
 ---
 
