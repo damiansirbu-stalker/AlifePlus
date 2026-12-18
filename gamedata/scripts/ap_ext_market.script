@@ -270,7 +270,7 @@ local function _resolve_trader_role(trader)
 end
 
 --- Strip an ammo section's condition suffix so every degraded variant collapses to one bullet type (ammo_9x18_fmj_verybad -> ammo_9x18_fmj).
---- NPCs buy the cheapest degraded variant, traders restock the clean one; matching on bullet type lets the two meet.
+--- Stalkers buy clean rounds only (ap_ext_trade drops degraded ones), and the bullet type lets that demand reach every variant a trader holds.
 local function _get_bullet_type(sec)
     return (sec:gsub("_verybad$", ""):gsub("_bad$", ""))
 end
@@ -284,11 +284,23 @@ local function _get_sellout_class(sec, rules)
     return key
 end
 
+--- Collect the eligible FIFO sections by sell-out class: { [class] = { section, ... } }, so a sold-out class can claim every demanded section in it.
+local function _collect_sellout_demand(sections, rules)
+    local out = {}
+    for i = 1, #sections do
+        local cls = _get_sellout_class(sections[i], rules)
+        local list = out[cls]
+        if not list then list = {}; out[cls] = list end
+        list[#list + 1] = sections[i]
+    end
+    return out
+end
+
 --- Walk the trader's freshly respawned stock once and bucket removable items by sell-out class, keeping only classes the demand FIFO wants.
 --- Skips tagged market goods (the sell-out never eats the injected echo) and the trader's equipped items.
 --- @cost O(items) | 1 iterate_inventory walk, O(1) per item
 --- @param trader game_object Online trader
---- @param wanted table { [class] = true } sell-out classes to collect
+--- @param wanted table { [class] = { section, ... } } sell-out classes to collect, each with its demanded FIFO sections
 --- @param rules table Trader-sell whitelist (for class resolution)
 --- @return table { [class] = { item_go, ... } } wanted classes actually present in stock
 local function _collect_trader_sold_stock(trader, wanted, rules)
@@ -307,9 +319,9 @@ local function _collect_trader_sold_stock(trader, wanted, rules)
     return stock
 end
 
---- Sell out one class: release floor(held x pct / 100) items at random, pct a fresh per-class roll in [sell_floor, sell_ceiling], claim each removed section.
---- The share rounds down so scarce stock survives; returns (removed_count, rep_section), ctx = { trader_id, faction, sell_floor, sell_ceiling, window }.
-local function _try_get_sellout_class(ctx, cls, items)
+--- Sell out one class: release floor(held x pct / 100) items at random, pct rolled in [sell_floor, sell_ceiling], and claim each removed and demanded section.
+--- Returns (removed_count, rep_section); ctx = { trader_id, faction, sell_floor, sell_ceiling, window }.
+local function _try_get_sellout_class(ctx, cls, items, demand)
     local held = items and #items or 0
     local pct = math_random(ctx.sell_floor, ctx.sell_ceiling)
     local remove = math_floor(held * pct / 100)
@@ -326,6 +338,9 @@ local function _try_get_sellout_class(ctx, cls, items)
     end
     for sec in pairs(removed_secs) do
         _claimed:set(ctx.faction .. "|" .. sec, true, ctx.window)
+    end
+    for i = 1, #demand do
+        _claimed:set(ctx.faction .. "|" .. demand[i], true, ctx.window)
     end
     if ap_core_debug.is_enabled() then
         ap_core_debug.debug("%s sellout trader=%d class=%s removed=%d/held=%d", LOG, ctx.trader_id, cls, remove, held)
@@ -376,8 +391,7 @@ local function _run_sellout(trader)
     end
     if #eligible == 0 then return end
 
-    local wanted = {}
-    for i = 1, #eligible do wanted[_get_sellout_class(eligible[i], rules)] = true end
+    local wanted = _collect_sellout_demand(eligible, rules)
     local stock = _collect_trader_sold_stock(trader, wanted, rules)
     local classes = {}
     for cls in pairs(stock) do classes[#classes + 1] = cls end
@@ -387,7 +401,7 @@ local function _run_sellout(trader)
     local sold_out, best_removed, best_sec = 0, 0, nil
     for i = 1, #classes do
         if sold_out >= cap then break end
-        local removed, sec = _try_get_sellout_class(ctx, classes[i], stock[classes[i]])
+        local removed, sec = _try_get_sellout_class(ctx, classes[i], stock[classes[i]], wanted[classes[i]])
         if removed > 0 then
             sold_out = sold_out + 1
             if removed > best_removed then best_removed, best_sec = removed, sec end
