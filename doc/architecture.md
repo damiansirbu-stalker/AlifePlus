@@ -859,7 +859,7 @@ A state whose hands need the weapon hidden is picked only while `active_item()` 
 The camper action takes none of them (`xr_camper.script:442-488`), so a hook on `xr_camper.add_to_binder` adds the same precondition to it; without it a request on a camper could wait for good.
 `npc_add_precondition` makes every scheme action that takes the common preconditions wait too, the walker, patrol and remark among them (`modules.script:276-292`), as every vanilla plug does.
 The state manager reaches it with a single `set_item(object.idle, nil)` (`state_mgr_weapon.script:99-108,152-154,203-212`), which an armed stalker ignores.
-xAGNA's pda scheme is excluded through its evaid precondition when present. `sidor_wounded_base` blocks a mid-play wounding.
+`sidor_wounded_base` blocks a mid-play wounding.
 In enter and play, a state another system orders ends the job at once (reason `taken`) and stands: the state manager fires a callback the stalker's scheme left behind on every binder update (`state_mgr.script:425-450`, `xr_motivator.script:481-483`).
 `npc_on_net_destroy` clears a dead id's request, because the engine recycles ids.
 `_add_vodka_prop` injects the `{a="vodka"}` and `{d="vodka"}` attach hooks GSC omitted from `drink_vodka_stand`. The state is untriggered in vanilla, so this module is its only consumer.

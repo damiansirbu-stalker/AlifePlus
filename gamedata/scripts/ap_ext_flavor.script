@@ -49,7 +49,6 @@ local NEUTRAL_STATES = {
 }
 
 local ZOMBIED_COMMUNITY = "zombied"
-local CHOOSE_STATE = "choose"
 local WEAPON_NONE = "none"
 local WEAPON_STRAPPED = "strapped"
 local DECOY_SECTION = "actor_visual_stalker"
@@ -432,16 +431,14 @@ local function _is_state_playable(states, animations, name)
 end
 
 -- state_lib is overlaid by modpacks, so only names this install can play are orderable.
--- choose is dropped under xagna, whose approach gate reroutes it (zzz_xagna_overrides.script:8-9,185-189).
 local function _collect_states()
     local states = state_lib and state_lib.states
     local animations = state_mgr_animation_list and state_mgr_animation_list.animations
     if not (states and animations) then return end
     for i = #STATES, 1, -1 do STATES[i] = nil end
-    local skip_choose = rawget(_G, "zzz_xagna_overrides") ~= nil
     for i = 1, #STATE_CANDIDATES do
         local row = STATE_CANDIDATES[i]
-        local is_kept = _is_state_playable(states, animations, row.name) and not (skip_choose and row.name == CHOOSE_STATE)
+        local is_kept = _is_state_playable(states, animations, row.name)
         if is_kept then row.weapon = states[row.name].weapon end
         if is_kept then STATES[#STATES + 1] = row end
     end
@@ -636,9 +633,6 @@ function configure_actions(npc, ini, scheme, section, stype, temp)
     local manager = npc:motivation_action_manager()
     if not manager or not temp.action then return end
     temp.action:add_precondition(world_property(xr_evaluators_id.sidor_wounded_base, false))
-    if _G.schemes["xagna_pda_idle"] then
-        temp.action:add_precondition(world_property(xagna_scheme_pda_idle.evaid, false))
-    end
     local blocked = {
         xr_actions_id.stohe_meet_base + 1,
         xr_danger.actid,
