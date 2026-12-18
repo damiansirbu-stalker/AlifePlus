@@ -3,7 +3,7 @@
 local RegisterScriptCallback, get_object_squad = RegisterScriptCallback, get_object_squad
 local IsStalker, IsWounded, character_community = IsStalker, IsWounded, character_community
 local math_random, os_clock, time_global, tostring, pairs = math.random, os.clock, time_global, tostring, pairs
-local type, rawget, string_format, alife_release_id = type, rawget, string.format, alife_release_id
+local type, rawget, string_format, alife_release_id, table_remove = type, rawget, string.format, alife_release_id, table.remove
 
 local cfg = ap_core_mcm.cfg
 local CALLBACK = ap_core_const.CALLBACK
@@ -73,10 +73,18 @@ local PLAYER_NEAR_SQR = 5 * 5
 -- A prop an a= step creates attaches 1 s later (state_mgr_animation.script:480-489); the d= pass after a cut runs past it.
 local PROP_SWEEP_SEC = 1.5
 local SWEEP_EV = "ap_ext_flavor_sweep"
+-- The animation layer's put-on and put-away markers (state_mgr_animation.script:4-5); a playing idle holds the third.
+local MARKER_IN, MARKER_OUT = 1, 2
+-- Phase timeouts after which a state this install cannot enter or leave in time stays out of the pool until the next level load.
+local MAX_TIMEOUTS = 2
+-- A request no action has started by then is dropped: until it starts, the plug blocks the stalker's travel and the meet.
+local REQUEST_START_MS = 10000
 
 local _npc_cooldown = {}
 local _global_next = 0
 local _requests = {}
+local _request_ms = {}
+local _timeouts = {}
 local _last_state = nil
 local _ctx_cache = nil
 local _candidates = {}
@@ -94,6 +102,7 @@ local _protection_opts = nil
 -- Clears the request and logs the release; shared by the evaluator (pre-selection) and the action (mid-play).
 local function _release_request(id, reason)
     _requests[id] = nil
+    _request_ms[id] = nil
     if ap_core_debug.is_enabled() then ap_core_debug.debug("%s release id=%d reason=%s", FLAVOR_LOG, id, reason) end
 end
 
@@ -115,6 +124,19 @@ end
 local function _is_layer_on(layer, anim)
     local states = layer.states
     return states.current_state == anim or states.target_state == anim
+end
+
+-- True when the layer is quiet or plays the ordered state's animation, no put-on or put-away in flight (state_mgr_animation.script:195-196).
+local function _is_layer_settled(id, state)
+    local layer = _get_layer(id)
+    if not layer then return false end
+    local states = layer.states
+    local marker = states.anim_marker
+    if marker == MARKER_IN or marker == MARKER_OUT then return false end
+    local current = states.current_state
+    if current == nil then return true end
+    local def = state_lib.states[state]
+    return current == (def and def.animation)
 end
 
 -- The instant reset, vanilla's own (state_mgr.script:205-210); prev is ordered back only while the job is still the target, so another system's order stands.
@@ -185,6 +207,7 @@ local function get_skip_reason(npc, id, now)
     if npc:is_talking() then return "talking" end
     local state = state_mgr.get_state(npc)
     if not NEUTRAL_STATES[state] then return "busy", state end
+    if not _is_layer_settled(id, state) then return "layer", state end
     if character_community(npc) == ZOMBIED_COMMUNITY then return "zombied" end
     if npc:section() == DECOY_SECTION then return "decoy" end
     if xcreature.is_unscriptable(npc) then return "unscriptable" end
@@ -351,9 +374,17 @@ local function _collect_candidates(actor, now, dbg)
     _scan_cursor = idx
 end
 
+-- Drops each request no action started within REQUEST_START_MS, whatever kept the action from running.
+local function _release_stale_requests(now)
+    for id, since in pairs(_request_ms) do
+        if now - since > REQUEST_START_MS then _release_request(id, "unstarted") end
+    end
+end
+
 -- Periodic proximity scan (dd_director tick shape): when the play cooldown is open, pick one eligible stalker near the actor and flag it.
 local function _on_tick()
     ResetTimeEvent(TIMER_EV, TIMER_ACT, SCAN_PERIOD_SEC)
+    _release_stale_requests(time_global())
     if not cfg.dynamic_jobs_enabled then return false end
     if #STATES == 0 then return false end
     local actor = db.actor
@@ -384,6 +415,7 @@ local function _on_tick()
         return false
     end
     _requests[id] = state
+    _request_ms[id] = time_global()
     _npc_cooldown[id] = now + cfg.dynamic_jobs_npc_cooldown_sec
     tmr:stop()
     if dbg then
@@ -421,6 +453,7 @@ end
 local function _on_npc_destroy(npc)
     local id = npc:id()
     _requests[id] = nil
+    _request_ms[id] = nil
 end
 
 -- True when this install can play the state: its state_lib entry, and the animation entry it names (state_mgr_animation.script:250-253 logs a missing one).
@@ -454,6 +487,7 @@ local function _start_job(job, npc, state)
     job.begin_ms = time_global()
     job.until_ms = job.begin_ms + ENTER_TIMEOUT_MS
     job.way, job.reason = nil, nil
+    _request_ms[npc:id()] = nil
     state_mgr.set_state(npc, state, nil, nil, {}, { fast_set = true })
     if ap_core_debug.is_enabled() then
         ap_core_debug.debug("%s play id=%d state=%s anim=%s prev=%s", FLAVOR_LOG, npc:id(), state, tostring(job.anim), tostring(job.prev))
@@ -500,7 +534,20 @@ local function _log_stall(job, npc, layer)
         tostring(pose.current_state), tostring(pose.anim_marker))
 end
 
+-- Counts a timeout the job's own put-on or put-away caused; at MAX_TIMEOUTS the state leaves the pool until the next level load.
+local function _add_timeout(job, layer)
+    if not (layer and job.anim and _is_layer_on(layer, job.anim)) then return end
+    local count = (_timeouts[job.state] or 0) + 1
+    _timeouts[job.state] = count
+    if count < MAX_TIMEOUTS then return end
+    for i = #STATES, 1, -1 do
+        if STATES[i].name == job.state then table_remove(STATES, i) end
+    end
+    ap_core_debug.warn("%s state=%s timed out %d times, out of the pool until the next level load", FLAVOR_LOG, job.state, count)
+end
+
 local function _reset_job(job, npc, layer)
+    _add_timeout(job, layer)
     if layer and ap_core_debug.is_enabled() then _log_stall(job, npc, layer) end
     if layer then _reset_layer(npc, layer, job.state, job.prev) end
     _stop_job(job, npc, "safety", "timeout")
@@ -664,6 +711,7 @@ end
 -- @novalidate(conventions.unused_export, reason:"probe/integration seam; forces a flavor request on an npc id for in-game testing")
 function add_request(id, state)
     _requests[id] = state
+    _request_ms[id] = time_global()
 end
 
 function on_game_start()
