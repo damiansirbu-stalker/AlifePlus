@@ -1,0 +1,106 @@
+--- ap_core_live: live smart wiring: installs xsmart's live smart decorators, saves their ids, and on each map rebuilds the live smarts the kinds add.
+
+local pairs, tostring, RegisterScriptCallback = pairs, tostring, RegisterScriptCallback
+local xsmart, xslice, xlevel, xevent, xprofiler, xdata = xsmart, xslice, xlevel, xevent, xprofiler, xdata
+
+local CALLBACK = ap_core_const.CALLBACK
+local RELEASE_QUEUE = "ap_core_live_release"
+local CREATE_QUEUE = "ap_core_live_create"
+
+-- [point_name] = the create options a kind added for that point.
+local _entries = {}
+-- [point_name] = the live smart id standing at that point on the player's map, in this Lua state.
+local _smart_ids = {}
+
+-- Create one entry's live smart; true drains it (xslice survivor protocol).
+-- @cost O(1) | 1 luabind heavy (xsmart.create_live_smart, about 1 ms)
+local function _create_entry(point_name)
+    local debug_on = ap_core_debug.is_enabled()
+    local tmr = xprofiler.new_if(debug_on):start()
+    local se = xsmart.create_live_smart(point_name, _entries[point_name])
+    tmr:stop()
+    _smart_ids[point_name] = se and se.id
+    if debug_on then ap_core_debug.debug("[CORE.LIVE] create: point=%s id=%s [%.2fms]", point_name, tostring(se and se.id), tmr:get_ms()) end
+    return true
+end
+
+-- Queue one live smart per entry whose point lies on the player's map, one per frame.
+-- @cost O(n) entries | 1 luabind per entry (xlevel.resolve_level_id, cached by name)
+local function _start_create()
+    local actor_level = xlevel.get_actor_level()
+    local queue = {}
+    for point_name in pairs(_entries) do
+        local point = xdata.points[point_name]
+        if point and xlevel.resolve_level_id(point.level) == actor_level then queue[#queue + 1] = point_name end
+    end
+    if #queue > 0 then xslice.start(CREATE_QUEUE, queue, { step = 1, func = _create_entry }) end
+end
+
+-- Release one live smart left in the save; true drains it.
+-- @cost O(1) | 1 luabind heavy (xsmart.release_live_smart, about 1 ms)
+local function _release_leftover(smart_id)
+    local debug_on = ap_core_debug.is_enabled()
+    local tmr = xprofiler.new_if(debug_on):start()
+    local released = xsmart.release_live_smart(smart_id)
+    tmr:stop()
+    if debug_on then ap_core_debug.debug("[CORE.LIVE] release: id=%d released=%s [%.2fms]", smart_id, tostring(released), tmr:get_ms()) end
+    return true
+end
+
+-- Each map, on every load and level change: release the live smarts the save holds, one per frame, then build this map's.
+local function _on_actor_first_update()
+    _smart_ids = {}
+    local queue = {}
+    for smart_id in pairs(xsmart.get_live_smarts()) do queue[#queue + 1] = smart_id end
+    if #queue == 0 then
+        _start_create()
+        return
+    end
+    xslice.start(RELEASE_QUEUE, queue, { step = 1, func = _release_leftover, on_done = _start_create })
+end
+
+--- Add a live smart to build on the player's map at a point of xdata.points; a kind calls it from its on_game_start.
+--- @cost O(1) | 0 luabind
+--- @param point_name string Name of a row in xdata.points
+--- @param opts table|nil xsmart.create_live_smart options { host_smart, look, max_population }
+function add_live_smart(point_name, opts)
+    _entries[point_name] = opts or {}
+end
+
+--- Get the id of the live smart standing at a point on the player's map: nil off that map, while it is built, or on exes without create_on_level.
+--- @cost O(1) | 0 luabind
+--- @param point_name string Name of a row in xdata.points
+--- @return number|nil Live smart id
+function get_live_smart_id(point_name)
+    return _smart_ids[point_name]
+end
+
+function on_game_start()
+    local smart_class = smart_terrain and smart_terrain.se_smart_terrain
+    if not smart_class then
+        ap_core_debug.err("[CORE.LIVE] smart_terrain.se_smart_terrain missing; live smarts not installed")
+        return
+    end
+    local orig_register, orig_read_params, orig_update = smart_class.on_register, smart_class.read_params, smart_class.update
+    smart_class.on_register = function(self)
+        xsmart.init_live_smart(self)
+        return orig_register(self)
+    end
+    smart_class.read_params = function(self)
+        if xsmart.try_apply_live_params(self) then return end
+        return orig_read_params(self)
+    end
+    smart_class.update = function(self)
+        xsmart.update_live_smart(self, orig_update)
+    end
+    local _ = gulag_general
+    xevent.register_hook("gulag_general", "load_job", function(original, smart, debug_save)
+        xsmart.add_live_job(smart, original)
+        return original(smart, debug_save)
+    end)
+    RegisterScriptCallback(CALLBACK.SAVE_STATE, xsmart.save_live_smarts)
+    RegisterScriptCallback(CALLBACK.LOAD_STATE, xsmart.load_live_smarts)
+    RegisterScriptCallback(CALLBACK.SERVER_ENTITY_ON_UNREGISTER, xsmart.unregister_live_smart)
+    RegisterScriptCallback(CALLBACK.ACTOR_ON_FIRST_UPDATE, _on_actor_first_update)
+    ap_core_debug.info("[CORE.LIVE] Initialized")
+end

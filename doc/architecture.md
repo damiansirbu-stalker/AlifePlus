@@ -12,6 +12,7 @@ Two layers: core (ap_core_*) and ext (ap_ext_*). Core never imports ext. All dom
 Built on xlibs. _ap_init asserts xlibs presence and version on load, reading identity from _ap_manifest. See conventions.md for naming, result codes, MCM, logging.
 
 Part of a three-mod alife family: **AlifePlus** extends A-Life with new behaviors (this mod), **AlifeBalance** modulates rates and counts the engine already owns and never releases anything, **AlifeGuard** owns all release work, entities and items, and repairs alife state.
+AlifePlus places and releases a live smart itself, since the mod that creates a transient object releases it.
 
 ![System Overview](img/system-overview.png)
 
@@ -109,6 +110,7 @@ Two layers. Core is the framework. Ext is the domain. Core never imports ext; al
 | ap_core_consumer | Dispatch Pipeline: xbus subscribe, consequence iteration, result codes, rate gating |
 | ap_core_broker | Squad lifecycle: protection, ownership registry, scripting, 20s scan, arrival, release, transit balance |
 | ap_core_chase | Squad-target chase hooks homing an AP-scripted chaser on another squad by live coordinates. Canonical section: Consequences -> Chase pattern |
+| ap_core_live | Live smart wiring: installs xsmart's four live smart decorators, saves their ids, and on each map releases the save's live smarts and builds the ones the kinds add. Canonical section: Engine integration -> Write surface |
 | ap_core_anomaly_fixes | Vanilla Anomaly bugfix monkeypatches (wrap, never replace). Canonical section: Engine integration -> Vanilla fixes |
 | ap_core_record | Activity record: FIFO of dispatched consequences with denormalized display facts; HUD / news / external integrators read from it |
 | ap_core_map | PDA map markers rendered from activity record entries; 10s apply timer, 20s validate pass, 60s linger before unmark |
@@ -393,11 +395,20 @@ NPC behavior is produced by a four-layer engine chain. AP routes squads to desti
 
 ### Write surface
 
-Two write paths, both squad-level or smart-level, never per-NPC job.
+Three write paths, squad-level or smart-level, and per-NPC job binding only through the point job of a live smart.
 
 Dispatch path (the cause/consequence core: `ap_core_broker` + the cause and consequence files). Writes exactly one engine field, `squad.scripted_target`, via `xsquad.acquire_squad` / `release_squad` / `reassert_target`. Routing a squad is the whole effect; the engine's gulag then decides each member's job unchanged.
 
 Mutator path (`ap_ext_smart_mutator`, the conquest / swarm / infest / outpost system). A heavier, declared write path: it sets `smart.faction` and `faction_controlled`, injects `respawn_params` rows (exclusive spawn), spawns persistent service NPCs and guard squads, applies trader visuals, and moves money via `give_money`. Its state persists in `m_data` and is re-applied by the 60s scan on load; decay leaves guards behind as ordinary residents. See Smart Mutator for the full lifecycle.
+
+The place path is `ap_core_live`, the live smarts. AlifePlus places a real smart terrain at a point (`xsmart.create_live_smart`), only as a place to send a squad and for its jobs.
+Its point job stands a man on the point, facing the look point. It is the only exclusive job AlifePlus writes, and it argues the three costs:
+- cleanup: `xsmart.release_live_smart` takes the squads off the smart and releases it, and the job section dies with the Lua state.
+- race: none. The job belongs to the smart, and vanilla's `select_npc_job` hands it out.
+- reload: the `gulag_general.load_job` decorator writes the job again before every job build.
+  At each map's first update `ap_core_live` releases the live smarts a save holds, one per frame, then builds the map's live smarts fresh. A load and a level change are one case.
+While a live smart exists, xsmart's finders skip it and `find_current_smart` answers its host smart. The place guards (below) read the hub or outpost behind it.
+The `update` decorator keeps a live smart out of vanilla's `nearest_to_actor_smart`.
 
 What NEITHER path writes is per-NPC job binding. AP does not write `npc_info`, `npc_by_job_section`, `job_info_by_job_type_id`, `db.storage[id].active_section` / `active_scheme` / `pstor`, `motivation_action_manager`, or any smart's `stalker_jobs` / `monster_jobs` tables. AP does not call `xr_logic.activate_by_section` or any scheme's `set_scheme`. AP does not push exclusive jobs. This is the layer the gulag owns and AP reads but never writes; a system that needs to write it (in-camp re-posture) is a new, third write path and must argue the cleanup, the race against the gulag's own reassignment, and the reload re-apply on its own.
 
@@ -820,7 +831,7 @@ Per walked stalker: resolve `db.storage[id].object`, distance-filter against `dy
 
 The squad is never assumed. `get_object_squad(npc)` returns nil for level-placed and story NPCs (traders, static guards), and a squadless stalker still plays -- `get_squad_skip_reason(nil)` passes. A squad that EXISTS is skipped only when it has a `scripted_target`, is over `MAX_SQUAD_SIZE`, is already at `MAX_PER_SQUAD`, or is protected (owned by AlifePlus, permanent, active role, task target). The squad is resolved during collection (not at pick), so the owned/cap filters all run once in one place and the pick never lands on an excluded NPC. It is a soft input to the context conditions (commander, group, field), which nil-guard off when absent; the universal and npc-only states (military, drinker, monster-wary) play regardless.
 
-Selection starts from `STATE_CANDIDATES`, 25 standing self-contained recipes; `use_pda` stays out because it sits.
+Selection starts from `STATE_CANDIDATES`, 24 standing self-contained recipes; `use_pda` stays out because it sits.
 `actor_on_first_update` filters the list against the live `state_lib.states` and `state_mgr_animation_list.animations`, since overlays alter both: a state is kept only when its entry and the animation entry it names both exist.
 Vanilla 1.5.3 ships three states whose animation entry is missing (`wait_rac_stc`, `probe_stand_detector_advanced`, `probe_stand_detector_elite`), so they never play.
 Each row carries at most one condition from `COND`. The pool for one stalker is every row whose condition holds for him:
@@ -843,6 +854,8 @@ The roll over the pool is uniform. The last state shown anywhere never repeats, 
 The passive plug follows the Improved Gestures Tool shape.
 The evaluator is one `_requests[id]` lookup, false until the director writes it. All decisions live in the director.
 While flagged, blocking preconditions hold off the combat planner, the danger planner, xr_danger, the meet (`stohe_meet_base + 1`), `state_mgr + 2` and alife.
+`npc_add_precondition` makes every scheme action that takes the common preconditions wait too, the walker, patrol and remark among them (`modules.script:276-292`), as every vanilla plug does.
+The camper action takes none of them (`xr_camper.script:442-488`), so a hook on `xr_camper.add_to_binder` adds the same precondition to it; without it a request on a camper could wait for good.
 A job runs three phases. Enter orders the state once with fast_set and waits until the animation layer plays the job's animation, the into done.
 Play holds `dynamic_jobs_hold_sec` from there and cuts on dialogue or a surge. Enemy and danger cut through the evaluator, which the planner re-evaluates before it runs the action (`problem_solver_inline.h:76-97`).
 In enter and play, a state another system orders ends the job at once (reason `taken`) and stands: the state manager fires a callback the stalker's scheme left behind on every binder update (`state_mgr.script:425-450`, `xr_motivator.script:481-483`).
@@ -860,12 +873,8 @@ A request no action started within 10 s is dropped at the next scan, reason `uns
 Until it starts, the plug blocks the stalker's travel, the meet and the state manager's idle action, and a stuck plug of another mod or a broken camper hook could keep it from ever starting.
 A dead stalker is never reset.
 A state whose hands need the weapon hidden is picked only while `active_item()` is nil: `weapon = "none"`, or strapped with an unstrappable best weapon such as a pistol.
-`npc_add_precondition` makes every scheme action that takes the common preconditions wait too, the walker, patrol and remark among them (`modules.script:276-292`), as every vanilla plug does.
-The camper action takes none of them (`xr_camper.script:442-488`), so a hook on `xr_camper.add_to_binder` adds the same precondition to it; without it a request on a camper could wait for good.
-`npc_add_precondition` makes every scheme action that takes the common preconditions wait too, the walker, patrol and remark among them (`modules.script:276-292`), as every vanilla plug does.
 The state manager reaches it with a single `set_item(object.idle, nil)` (`state_mgr_weapon.script:99-108,152-154,203-212`), which an armed stalker ignores.
 `sidor_wounded_base` blocks a mid-play wounding.
-In enter and play, a state another system orders ends the job at once (reason `taken`) and stands: the state manager fires a callback the stalker's scheme left behind on every binder update (`state_mgr.script:425-450`, `xr_motivator.script:481-483`).
 `npc_on_net_destroy` clears a dead id's request, because the engine recycles ids.
 `_add_vodka_prop` injects the `{a="vodka"}` and `{d="vodka"}` attach hooks GSC omitted from `drink_vodka_stand`. The state is untriggered in vanilla, so this module is its only consumer.
 

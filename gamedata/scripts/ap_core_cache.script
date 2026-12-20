@@ -5,6 +5,7 @@ local xlevel, xsmart, xsquad, xobject, xslice, xprofiler = xlevel, xsmart, xsqua
 
 local CALLBACK = ap_core_const.CALLBACK
 local CLSID_SQUAD = clsid.online_offline_group_s
+local CLSID_SMART = clsid.smart_terrain
 
 local SMART_BUILD_QUEUE = "ap_core_cache_smarts"
 local SMART_BUILD_STEP = 50
@@ -18,10 +19,12 @@ local _stashes_by_level = nil
 local _squads_by_level = nil
 local _initialized = false
 
--- Bucket one smart into _smarts_by_level. Returns true to drain (xslice survivor protocol).
--- @cost O(1) | 1-3 luabind (xlevel.get_level_id cached or 0-3 cold)
-local function _add_smart(smart)
-    if not smart then return true end
+-- Bucket one smart into _smarts_by_level, skipping live smarts. Returns true to drain (xslice survivor protocol).
+-- Re-resolves via get_se per frame: a smart released while the build runs is gone, never a dead ref.
+-- @cost O(1) | 1 xobject.get_se + 1-3 luabind (xlevel.get_level_id cached or 0-3 cold)
+local function _add_smart(id)
+    local smart = xobject.get_se(id)
+    if not smart or xsmart.is_live_smart(smart) then return true end
     local level_id = xlevel.get_level_id(smart)
     if not level_id then return true end
     local bucket = _smarts_by_level[level_id]
@@ -33,23 +36,23 @@ local function _add_smart(smart)
     return true
 end
 
--- Snapshot smart refs into an array, start xslice. Per-tick: 50 smarts x ~5us = ~0.25ms.
+-- Snapshot smart ids into an array, start xslice. Per-tick: 50 smarts x ~5us = ~0.25ms.
 -- ~300-500 smarts -> ~6-10 ticks -> ~0.1-0.2s wall-clock at 60fps.
--- @cost O(n) smarts for snapshot | 0 luabind; xslice ticks pay the per-smart bucketing cost
+-- @cost O(n) smarts for snapshot | 1 luabind trivial per smart (id); xslice ticks pay the per-smart bucketing cost
 local function _build_smart_bucket()
     if _smarts_by_level then return end
     if xslice.is_active(SMART_BUILD_QUEUE) then return end
     _smarts_by_level = {}
     local queue = {}
-    for smart in xsmart.iterate_smarts() do queue[#queue + 1] = smart end
+    for smart in xsmart.iterate_smarts() do queue[#queue + 1] = smart.id end
     local debug_on = ap_core_debug.is_enabled()
     local count = #queue
     local build_ms = 0
     xslice.start(SMART_BUILD_QUEUE, queue, {
         step = SMART_BUILD_STEP,
-        func = function(smart)
+        func = function(smart_id)
             local tmr = xprofiler.new_if(debug_on):start()
-            local drain = _add_smart(smart)
+            local drain = _add_smart(smart_id)
             tmr:stop()
             build_ms = build_ms + tmr:get_ms()
             return drain
@@ -213,12 +216,24 @@ local function _on_entity_register(se_obj)
     end
 end
 
--- Dispatch entity unregister to the squad bucket handler.
--- @cost O(1) typical | 1 luabind (clsid); O(levels) on squad fallback scan
+-- Remove a smart from its level bucket, so a released smart never stays behind as a dead ref.
+local function _unregister_smart(se_obj)
+    if not _smarts_by_level then return end
+    local id = se_obj.id
+    for _, bucket in pairs(_smarts_by_level) do
+        if bucket[id] then bucket[id] = nil; return end
+    end
+end
+
+-- Dispatch entity unregister to the squad or smart bucket handler.
+-- @cost O(1) typical | 1 luabind (clsid); O(levels) on squad fallback scan and on a smart
 local function _on_entity_unregister(se_obj)
     if not se_obj then return end
-    if se_obj:clsid() == CLSID_SQUAD then
+    local cls = se_obj:clsid()
+    if cls == CLSID_SQUAD then
         _unregister_squad(se_obj)
+    elseif cls == CLSID_SMART then
+        _unregister_smart(se_obj)
     end
 end
 
