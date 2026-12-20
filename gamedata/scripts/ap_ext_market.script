@@ -319,23 +319,49 @@ local function _collect_trader_sold_stock(trader, wanted, rules)
     return stock
 end
 
---- Sell out one class: release floor(held x pct / 100) items at random, pct rolled in [sell_floor, sell_ceiling], and claim each removed and demanded section.
---- Returns (removed_count, rep_section); ctx = { trader_id, faction, sell_floor, sell_ceiling, window }.
+--- Count a new section against its row's cap for this restock: the [ap_market_trader_sell] value is the most distinct sections of that key removed.
+--- Mirror of the cap half of _try_inject_section; false once the row is full (or the section's own row is 0).
+local function _try_take_section(ctx, sec)
+    local key, rule = _get_rule(sec, xinventory.get_section_category(sec), ctx.rules)
+    local used = ctx.cat_count[key] or 0
+    if not (rule and used < rule.max) then
+        if ap_core_debug.is_enabled() then ap_core_debug.debug("%s sellout skip %s row-cap %s full", LOG, sec, key) end
+        return false
+    end
+    ctx.cat_count[key] = used + 1
+    return true
+end
+
+--- Release up to quota of the shuffled items; a section the class already took goes at once, a new one only while its row has room.
+--- Returns (removed_count, { [section] = true }).
+local function _release_sellout_items(ctx, items, quota)
+    local removed, removed_secs = 0, {}
+    for j = 1, #items do
+        if removed >= quota then break end
+        local item = items[j]
+        local sec = item:section()
+        if removed_secs[sec] or _try_take_section(ctx, sec) then
+            removed_secs[sec] = true
+            xinventory.release_item(item)
+            removed = removed + 1
+        end
+    end
+    return removed, removed_secs
+end
+
+--- Sell out one class: release up to floor(held x pct / 100) items at random, each new section within its row cap, and claim each removed and demanded section.
+--- pct rolls in [sell_floor, sell_ceiling]; returns (removed, rep_section), ctx = { trader_id, faction, rules, cat_count, sell_floor, sell_ceiling, window }.
 local function _try_get_sellout_class(ctx, cls, items, demand)
     local held = items and #items or 0
     local pct = math_random(ctx.sell_floor, ctx.sell_ceiling)
-    local remove = math_floor(held * pct / 100)
-    if remove <= 0 then
+    local quota = math_floor(held * pct / 100)
+    if quota <= 0 then
         if ap_core_debug.is_enabled() then ap_core_debug.debug("%s sellout skip %s held=%d below-share", LOG, cls, held) end
         return 0
     end
     _shuffle(items)
-    local removed_secs = {}
-    for j = 1, remove do
-        local item = items[j]
-        removed_secs[item:section()] = true
-        xinventory.release_item(item)
-    end
+    local remove, removed_secs = _release_sellout_items(ctx, items, quota)
+    if remove == 0 then return 0 end
     for sec in pairs(removed_secs) do
         _claimed:set(ctx.faction .. "|" .. sec, true, ctx.window)
     end
@@ -397,7 +423,10 @@ local function _run_sellout(trader)
     for cls in pairs(stock) do classes[#classes + 1] = cls end
     _shuffle(classes)
 
-    local ctx = { trader_id = trader_id, faction = faction, sell_floor = sell_floor, sell_ceiling = sell_ceiling, window = _get_goods_window_sec() }
+    local ctx = {
+        trader_id = trader_id, faction = faction, rules = rules, cat_count = {},
+        sell_floor = sell_floor, sell_ceiling = sell_ceiling, window = _get_goods_window_sec(),
+    }
     local sold_out, best_removed, best_sec = 0, 0, nil
     for i = 1, #classes do
         if sold_out >= cap then break end
