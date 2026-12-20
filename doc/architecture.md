@@ -410,7 +410,11 @@ Its point job stands a man on the point, facing the look point. It is the only e
 While a live smart exists, xsmart's finders skip it and `find_current_smart` answers its host smart. The place guards (below) read the hub or outpost behind it.
 The `update` decorator keeps a live smart out of vanilla's `nearest_to_actor_smart`.
 
-What NEITHER path writes is per-NPC job binding. AP does not write `npc_info`, `npc_by_job_section`, `job_info_by_job_type_id`, `db.storage[id].active_section` / `active_scheme` / `pstor`, `motivation_action_manager`, or any smart's `stalker_jobs` / `monster_jobs` tables. AP does not call `xr_logic.activate_by_section` or any scheme's `set_scheme`. AP does not push exclusive jobs. This is the layer the gulag owns and AP reads but never writes; a system that needs to write it (in-camp re-posture) is a new, third write path and must argue the cleanup, the race against the gulag's own reassignment, and the reload re-apply on its own.
+Past the place path's point job, no path writes per-NPC job binding.
+AP does not write `npc_info`, `npc_by_job_section`, `job_info_by_job_type_id`, `motivation_action_manager` or a level smart's `stalker_jobs` / `monster_jobs` tables.
+It writes no `db.storage[id].active_section`, `active_scheme` or `pstor`, and calls neither `xr_logic.activate_by_section` nor any scheme's `set_scheme`.
+The gulag owns this layer. AP reads it and never writes it.
+A system that writes it, such as in-camp re-posture, is a new write path. Like the place path, it argues the cleanup, the race against the gulag's reassignment and the reload re-apply.
 
 ### Read surface
 
@@ -863,11 +867,19 @@ Exit starts when the hold ends or the player comes within 5 m, the meet's larges
 The clean exit orders the stalker's state at pick first, then clears the clip and lets the layer play the out.
 The order matters: while the job is still the target, the state manager's animation check restarts the into after the out (`state_mgr_animation.script:15`).
 A looping idle (`smoking_stand`, `drink_vodka_stand`) never reports its end (`animation_blend.h:156-176`), so without that exit the layer keeps it after release.
-`finalize` runs vanilla's instant reset (`state_mgr.script:205-210`) when the layer still holds the job animation, ordering the prior state back only while the job is still the target.
+`finalize` runs vanilla's instant reset (`state_mgr.script`) when the layer still holds the job animation or the job is still the ordered state.
+It orders the prior state back only while the job is still the target.
+A cut while the weapon is still being strapped comes before the layer takes the job, and without the second test the order would stand with nothing to end it.
 It then schedules one more pass of the out's `d=` steps after 1.5 s, for a prop whose delayed attach landed after the cut (`state_mgr_animation.script:480-489`).
-Safety exits cap a stall: an enter over 12 s, the longest into being 9.1 s, and an exit over 5 s, the longest out being 4.0 s.
+Safety exits cap a stall. On exes with `get_motion_length` each job's limits come from its real clips, read at pick on the stalker's model.
+The put-on gets its clip sum plus 5 s, and the put-away its clip sum plus 2 s.
+Measured 2026-12-20, the put-on starts up to 4.6 s after the order while the weapon is strapped, and the put-away at once.
+The pick skips a state whose put-on or put-away clip loops or is missing from the stalker's model, and tries the next.
+A looping clip never reports its end (`animation_blend.h`, the blend update).
+Older exes keep fixed limits: an enter over 12 s, the longest vanilla into being 9.1 s, and an exit over 5 s, the longest out being 4.0 s.
 They are transaction bounds. Animation packs ship clips far longer than vanilla's, or looping, such as xAGNA's 21.9 s guard put-on.
 A single whole-job cap would hold a clip that never ends for its full length.
+The job blocks the meet until it ends. A player near or talking ends it at once with the instant reset, during its put-on and during a put-away longer than 5 s.
 A state whose put-on or put-away timed out twice leaves the pool until the map is loaded again, with a WARN line naming it. An install that cannot play a state stops showing it.
 A request no action started within 10 s is dropped at the next scan, reason `unstarted`.
 Until it starts, the plug blocks the stalker's travel, the meet and the state manager's idle action, and a stuck plug of another mod or a broken camper hook could keep it from ever starting.

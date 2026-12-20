@@ -64,10 +64,13 @@ local MAX_SQUAD_SIZE = 6
 local MAX_PER_SQUAD = 2
 local MAX_CANDIDATES = 8
 
--- Job phases and their safety limits (ms): the longest measured into is 9.1 s (smeh), the longest out 4.0 s (use_pda).
+-- Job phases and their safety limits (ms) on exes without get_motion_length: the longest vanilla into is 9.1 s (smeh), the longest out 4.0 s (use_pda).
 local PHASE_ENTER, PHASE_PLAY, PHASE_EXIT = 1, 2, 3
 local ENTER_TIMEOUT_MS = 12000
 local EXIT_TIMEOUT_MS = 5000
+-- With get_motion_length a bound is the clip sum plus a margin: the into starts up to 4.6 s after the order (weapon strap), the out at once.
+local ENTER_MARGIN_MS = 5000
+local EXIT_MARGIN_MS = 2000
 -- The meet's largest default far distance (xr_meet.script:264,631): closer, the player starts the clean exit and no job is picked.
 local PLAYER_NEAR_SQR = 5 * 5
 -- A prop an a= step creates attaches 1 s later (state_mgr_animation.script:480-489); the d= pass after a cut runs past it.
@@ -85,6 +88,7 @@ local _global_next = 0
 local _requests = {}
 local _request_ms = {}
 local _timeouts = {}
+local _has_motion_length = nil
 local _last_state = nil
 local _ctx_cache = nil
 local _candidates = {}
@@ -284,17 +288,6 @@ local function _collect_eligible(npc, squad)
     return #_eligible
 end
 
--- Picks one state from the eligible pool, never repeating the last shown; also returns the pool size for tracing.
-local function _select_state(npc, squad)
-    local count = _collect_eligible(npc, squad)
-    if count == 0 then return nil, 0 end
-    local idx = math_random(count)
-    local state = _eligible[idx]
-    if state == _last_state and count > 1 then state = _eligible[idx % count + 1] end
-    _last_state = state
-    return state, count
-end
-
 -- Queues a debug skip line (debug-gated by the caller); the scan writes them once its timer stops.
 local function _add_skip(id, reason, detail)
     _skip_lines[#_skip_lines + 1] = string_format("%s skip id=%d reason=%s%s", FLAVOR_LOG, id, reason, detail and (":" .. detail) or "")
@@ -305,6 +298,53 @@ local function _write_skips()
         ap_core_debug.debug("%s", _skip_lines[i])
         _skip_lines[i] = nil
     end
+end
+
+-- Sums the clips of a slot-0 step list through get_motion_length; nil when a clip loops or the model lacks it, so it never ends.
+local function _get_clips_ms(npc, steps)
+    local total = 0
+    for i = 1, #steps do
+        local step = steps[i]
+        if type(step) == "string" then
+            local ms = npc:get_motion_length(step)
+            if ms == 0 then return nil end
+            total = total + ms
+        end
+    end
+    return total
+end
+
+-- The job's enter bound, exit bound and put-away length (ms) on this stalker's model; nil when a clip of the state never ends.
+-- Exes without get_motion_length keep the fixed limits.
+local function _get_job_bounds(npc, state)
+    if _has_motion_length == nil then _has_motion_length = type(npc.get_motion_length) == "function" end
+    if not _has_motion_length then return ENTER_TIMEOUT_MS, EXIT_TIMEOUT_MS, 0 end
+    local def = state_lib.states[state]
+    local entry = def and def.animation and state_mgr_animation_list.animations[def.animation]
+    local into_ms = _get_clips_ms(npc, entry and entry.into and entry.into[0] or _EMPTY)
+    local out_ms = _get_clips_ms(npc, entry and entry.out and entry.out[0] or _EMPTY)
+    if not (into_ms and out_ms) then return nil end
+    return into_ms + ENTER_MARGIN_MS, out_ms + EXIT_MARGIN_MS, out_ms
+end
+
+-- Picks one state from the eligible pool, never repeating the last shown, and skips a state whose clips never end on this stalker.
+-- Returns the job request and the pool size for tracing.
+local function _select_state(npc, squad, dbg)
+    local count = _collect_eligible(npc, squad)
+    while count > 0 do
+        local idx = math_random(count)
+        if _eligible[idx] == _last_state and count > 1 then idx = idx % count + 1 end
+        local state = _eligible[idx]
+        local enter_ms, exit_ms, out_ms = _get_job_bounds(npc, state)
+        if enter_ms then
+            _last_state = state
+            return { state = state, enter_ms = enter_ms, exit_ms = exit_ms, out_ms = out_ms }, count
+        end
+        if dbg then _add_skip(npc:id(), "loop", state) end
+        table_remove(_eligible, idx)
+        count = count - 1
+    end
+    return nil, 0
 end
 
 -- Returns nil when the squad passes the caps (a nil squad = squadless, always passes), else the reason to skip; pure, no mutation.
@@ -407,21 +447,22 @@ local function _on_tick()
     local npc = _candidates[pick]
     local id = npc:id()
     local squad = _candidate_squads[pick] or nil
-    local state, pool_count = _select_state(npc, squad)
-    if not state then
+    local request, pool_count = _select_state(npc, squad, dbg)
+    if not request then
         tmr:stop()
         if dbg then _write_skips() end
         if dbg then ap_core_debug.debug("%s id=%d empty_pool [%.2fms]", FLAVOR_LOG, id, tmr:get_ms()) end
         return false
     end
-    _requests[id] = state
+    _requests[id] = request
     _request_ms[id] = time_global()
     _npc_cooldown[id] = now + cfg.dynamic_jobs_npc_cooldown_sec
     tmr:stop()
     if dbg then
         _write_skips()
-        ap_core_debug.debug("%s pick id=%d npc=%s state=%s prev=%s pool=%d squad=%s cand=%d [%.2fms]", FLAVOR_LOG,
-            id, npc:name(), state, tostring(state_mgr.get_state(npc)), pool_count, tostring(squad and squad.id), count, tmr:get_ms())
+        ap_core_debug.debug("%s pick id=%d npc=%s state=%s enter=%dms exit=%dms prev=%s pool=%d squad=%s cand=%d [%.2fms]", FLAVOR_LOG,
+            id, npc:name(), request.state, request.enter_ms, request.exit_ms, tostring(state_mgr.get_state(npc)), pool_count,
+            tostring(squad and squad.id), count, tmr:get_ms())
     end
     return false
 end
@@ -477,15 +518,17 @@ local function _collect_states()
     end
 end
 
--- Orders the job state once and arms the enter phase.
-local function _start_job(job, npc, state)
+-- Orders the job state once and arms the enter phase with the request's bounds.
+local function _start_job(job, npc, request)
+    local state = request.state
     local def = state_lib.states[state]
     job.phase = PHASE_ENTER
     job.state = state
     job.anim = def and def.animation
     job.prev = state_mgr.get_state(npc)
     job.begin_ms = time_global()
-    job.until_ms = job.begin_ms + ENTER_TIMEOUT_MS
+    job.until_ms = job.begin_ms + request.enter_ms
+    job.exit_ms, job.out_ms = request.exit_ms, request.out_ms
     job.way, job.reason = nil, nil
     _request_ms[npc:id()] = nil
     state_mgr.set_state(npc, state, nil, nil, {}, { fast_set = true })
@@ -504,6 +547,13 @@ end
 local function _is_player_near(npc)
     local actor = db.actor
     return actor ~= nil and actor:position():distance_to_sqr(npc:position()) < PLAYER_NEAR_SQR
+end
+
+-- Returns why the player ends a put-on or a long put-away at once, else nil: the job blocks the meet until it ends.
+local function _get_player_release(npc)
+    if npc:is_talking() then return "talking" end
+    if _is_player_near(npc) then return "player" end
+    return nil
 end
 
 -- Ends the job with its way and reason; the planner then finalizes the action.
@@ -560,6 +610,8 @@ local function _update_enter(job, npc, layer, now)
         job.until_ms = now + cfg.dynamic_jobs_hold_sec * 1000
         return
     end
+    local cut = _get_player_release(npc)
+    if cut then return _stop_job(job, npc, "cut", cut) end
     if now > job.until_ms then _reset_job(job, npc, layer) end
 end
 
@@ -573,12 +625,14 @@ local function _update_play(job, npc, layer, now)
     _start_exit(npc, layer, job.prev)
     job.phase = PHASE_EXIT
     job.reason = reason
-    job.until_ms = now + EXIT_TIMEOUT_MS
+    job.until_ms = now + job.exit_ms
 end
 
--- Exit: done once the out has emptied the layer of the job animation.
+-- Exit: done once the out has emptied the layer of the job animation; an out longer than the fixed exit limit yields to the player.
 local function _update_exit(job, npc, layer, now)
     if not (layer and _is_layer_on(layer, job.anim)) then return _stop_job(job, npc, "clean", job.reason) end
+    local cut = job.out_ms > EXIT_TIMEOUT_MS and _get_player_release(npc)
+    if cut then return _stop_job(job, npc, "cut", cut) end
     if now > job.until_ms then _reset_job(job, npc, layer) end
 end
 
@@ -590,12 +644,14 @@ local function _trace_exit(job, npc, layer_anim)
         job.reason or "switch", time_global() - job.begin_ms, tostring(layer_anim))
 end
 
--- Finalize: the instant reset when the layer still holds the job, then a prop sweep for a delayed attach.
+-- Finalize: the instant reset when the layer still holds the job or the job is still the order, then a prop sweep for a delayed attach.
+-- A cut while the weapon is strapped comes before the layer takes the job, and the order would stand with nothing to end it.
 local function _clear_job(job, npc)
     local id = npc:id()
     local layer = _get_layer(id)
     local layer_anim = layer and layer.states.current_state
-    if layer and job.anim and npc:alive() and _is_layer_on(layer, job.anim) then
+    local is_held = layer and (_is_layer_on(layer, job.anim) or state_mgr.get_state(npc) == job.state)
+    if job.anim and npc:alive() and is_held then
         _reset_layer(npc, layer, job.state, job.prev)
         CreateTimeEvent(SWEEP_EV, tostring(id), PROP_SWEEP_SEC, _release_job_props, id, job.anim)
     end
@@ -630,9 +686,9 @@ function act_ap_flavor:execute()
     action_base.execute(self)
     local npc = self.object
     local id = npc:id()
-    local state = _requests[id]
-    if not state then return end
-    if not self.phase then return _start_job(self, npc, state) end
+    local request = _requests[id]
+    if not request then return end
+    if not self.phase then return _start_job(self, npc, request) end
     if self.phase ~= PHASE_EXIT and state_mgr.get_state(npc) ~= self.state then return _stop_job(self, npc, "cut", "taken") end
     local layer = _get_layer(id)
     local now = time_global()
@@ -710,7 +766,10 @@ end
 
 -- @novalidate(conventions.unused_export, reason:"probe/integration seam; forces a flavor request on an npc id for in-game testing")
 function add_request(id, state)
-    _requests[id] = state
+    local npc = xobject.get_go(id)
+    local enter_ms, exit_ms, out_ms = ENTER_TIMEOUT_MS, EXIT_TIMEOUT_MS, 0
+    if npc then enter_ms, exit_ms, out_ms = _get_job_bounds(npc, state) end
+    _requests[id] = { state = state, enter_ms = enter_ms or ENTER_TIMEOUT_MS, exit_ms = exit_ms or EXIT_TIMEOUT_MS, out_ms = out_ms or 0 }
     _request_ms[id] = time_global()
 end
 
