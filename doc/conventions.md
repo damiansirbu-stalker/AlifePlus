@@ -75,7 +75,9 @@ CONSEQUENCE = CAUSE + VERB
 
 ## Multi-answer drive (radiant generator pattern)
 
-Canonical description in architecture.md -> Causes -> Multi-answer drive (tables, picker flow, cfg key layout). Only the cfg-key consequence pair is a naming convention: `consequence_<answer>_enabled`, one per answer, and `consequence_<answer>_rush` for a stalker answer only, since a mutant pack's leader always walks (`bind_monster.script`).
+Canonical description in architecture.md -> Causes -> Multi-answer drive (tables, picker flow, cfg key layout).
+Only the cfg-key consequence pair is a naming convention: `consequence_<answer>_enabled` for every answer and `consequence_<answer>_rush` for a stalker answer.
+A mutant answer has no `_rush` key, because a pack's leader always walks (`bind_monster.script`).
 
 ---
 
