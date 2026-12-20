@@ -42,6 +42,9 @@ local DRINKER_COMMUNITY = { bandit = true, renegade = true }
 local STATES = {}
 local _eligible = {}
 
+-- GSC shipped drink_vodka_stand with no bottle step and nothing in vanilla plays it; the bottle is added to the live entry at first update.
+local DRINK_ANIM, DRINK_PROP = "drink_vodka_stand", "vodka"
+
 -- Neutral states (state_mgr.get_state): a statue doing nothing, or a calm walker halted by the state machine for the play. Any pose or activity is left alone.
 local NEUTRAL_STATES = {
     idle = true, wait = true, wait_na = true, guard = true, guard_na = true,
@@ -467,21 +470,6 @@ local function _on_tick()
     return false
 end
 
--- Add the bottle prop to drink_vodka_stand; GSC shipped that motion with no {a=} hook, and it is untriggered in vanilla so we are its only consumer.
-local function _add_vodka_prop()
-    local list = state_mgr_animation_list and state_mgr_animation_list.animations
-    if not (list and copy_table) then return end
-    copy_table(list, {
-        drink_vodka_stand = {
-            prop = { maxidle = 3, sumidle = 3, rnd = 100 },
-            into = { [0] = { "stoya_flyachka_in", { a = "vodka" } } },
-            out  = { [0] = { "stoya_flyachka_out", { d = "vodka" } } },
-            idle = { [0] = "stoya_flyachka_idle" },
-            rnd  = nil,
-        },
-    })
-end
-
 -- The camper action takes no common precondition (xr_camper.script:442-488), so it gets ours here and waits for a pending job too.
 local function _add_camper_precondition(original, npc, ...)
     original(npc, ...)
@@ -509,6 +497,7 @@ local function _collect_states()
     local states = state_lib and state_lib.states
     local animations = state_mgr_animation_list and state_mgr_animation_list.animations
     if not (states and animations) then return end
+    xanimation.add_prop(DRINK_ANIM, DRINK_PROP)
     for i = #STATES, 1, -1 do STATES[i] = nil end
     for i = 1, #STATE_CANDIDATES do
         local row = STATE_CANDIDATES[i]
@@ -774,7 +763,6 @@ function add_request(id, state)
 end
 
 function on_game_start()
-    _add_vodka_prop()
     local _ = xr_camper
     xevent.register_hook("xr_camper", "add_to_binder", _add_camper_precondition)
     _ctx_cache = xttltable.create_ttl_table({ default_ttl = CTX_TTL_SEC })

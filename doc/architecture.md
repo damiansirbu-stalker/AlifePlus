@@ -891,7 +891,8 @@ A state whose hands need the weapon hidden is picked only while `active_item()` 
 The state manager reaches it with a single `set_item(object.idle, nil)` (`state_mgr_weapon.script:99-108,152-154,203-212`), which an armed stalker ignores.
 `sidor_wounded_base` blocks a mid-play wounding.
 `npc_on_net_destroy` clears a dead id's request, because the engine recycles ids.
-`_add_vodka_prop` injects the `{a="vodka"}` and `{d="vodka"}` attach hooks GSC omitted from `drink_vodka_stand`. The state is untriggered in vanilla, so this module is its only consumer.
+At first update `xanimation.add_prop` adds the bottle steps GSC omitted from `drink_vodka_stand`, `{a="vodka"}` after the put-on and `{d="vodka"}` after the put-away.
+The call adds the two steps to the live entry and keeps the rest, so another mod's edit of the entry stays. The state is untriggered in vanilla, so this module is its only consumer.
 
 #### Tracing
 
