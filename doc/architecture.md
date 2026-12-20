@@ -411,9 +411,11 @@ While a live smart exists, xsmart's finders skip it and `find_current_smart` ans
 The `update` decorator keeps a live smart out of vanilla's `nearest_to_actor_smart`.
 
 Past the place path's point job, no path writes per-NPC job binding.
-AP does not write `npc_info`, `npc_by_job_section`, `job_info_by_job_type_id`, `motivation_action_manager` or a level smart's `stalker_jobs` / `monster_jobs` tables.
-It writes no `db.storage[id].active_section`, `active_scheme` or `pstor`, and calls neither `xr_logic.activate_by_section` nor any scheme's `set_scheme`.
-The gulag owns this layer. AP reads it and never writes it.
+AP does not write `npc_info`, `npc_by_job_section`, `job_info_by_job_type_id` or a level smart's `stalker_jobs` / `monster_jobs` tables.
+AP writes no `db.storage[id].active_section`, `active_scheme` or `pstor`, and calls neither `xr_logic.activate_by_section` nor any scheme's `set_scheme`.
+Dynamic Jobs adds its evaluator and action to a stalker's `motivation_action_manager` and its precondition to vanilla's actions there (Flavor, Scheme).
+That changes what he does inside his job and leaves the job itself alone.
+AP reads the job layer, which the gulag owns, and never writes it.
 A system that writes it, such as in-camp re-posture, is a new write path. Like the place path, it argues the cleanup, the race against the gulag's reassignment and the reload re-apply.
 
 ### Read surface
