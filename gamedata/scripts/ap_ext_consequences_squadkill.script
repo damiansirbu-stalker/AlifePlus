@@ -58,10 +58,11 @@ local function _run_revenge(event_data)
     elseif not is_player_kill and not target_squad then
         code, reason = RESULT.FAILED_SCAN, REASON.NO_KILLER_SQUAD
     else
+        local chase_opts = { check_relation = true, rush = cfg.consequence_squadkill_revenge_rush }
         if is_player_kill then
-            _move_actor_chasers(avengers, moved, { check_relation = true })
+            _move_actor_chasers(avengers, moved, chase_opts)
         else
-            _move_squad_chasers(avengers, killer_squad_id, moved, { check_relation = true })
+            _move_squad_chasers(avengers, killer_squad_id, moved, chase_opts)
         end
         if #moved == 0 then code, reason = RESULT.FAILED_ACTION, REASON.MOVE_FAILED end
     end

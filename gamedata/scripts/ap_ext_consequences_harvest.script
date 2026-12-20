@@ -68,10 +68,11 @@ local function _run_rob(event_data)
     elseif #robbers == 0 then
         code, reason = RESULT.FAILED_RULES, REASON.NO_ELIGIBLE_SQUAD
     else
+        local chase_opts = { check_relation = true, rush = cfg.consequence_harvest_rob_rush }
         if taker_is_player then
-            _move_actor_chasers(robbers, moved, { check_relation = true })
+            _move_actor_chasers(robbers, moved, chase_opts)
         else
-            _move_squad_chasers(robbers, taker_squad_id, moved, { check_relation = true })
+            _move_squad_chasers(robbers, taker_squad_id, moved, chase_opts)
         end
         if #moved == 0 then code, reason = RESULT.FAILED_ACTION, REASON.MOVE_FAILED end
     end
