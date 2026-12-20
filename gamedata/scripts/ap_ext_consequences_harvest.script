@@ -106,7 +106,7 @@ local function _run_haunt(event_data)
             allow_preempt = true,
         })
         local squads = ap_ext_util.filter_mutant_squads(candidates, _species_haunt, _personality_haunt)
-        moved, last_reason = ap_ext_common.register_squads(squads, target_smart, { rush = cfg.consequence_harvest_haunt_rush, interruptable = false })
+        moved, last_reason = ap_ext_common.register_squads(squads, target_smart, { interruptable = false })
         if #candidates == 0 then code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
         elseif #squads == 0 then code, reason = RESULT.FAILED_RULES, REASON.NO_ELIGIBLE_SQUAD
         elseif #moved == 0 then code, reason = RESULT.FAILED_ACTION, (last_reason or REASON.MOVE_FAILED) end
