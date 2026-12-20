@@ -213,7 +213,7 @@ local res = ap_api.register_actor_target(squad, {
 *register_squad* opts:
 
 ```
-rush               -- run + danger anim when online
+rush               -- run + danger anim near the target, stalker squads only (a mutant pack's leader always walks)
 on_arrive          -- dispatch key; must match a consequence registered with on_arrive_fn
 on_arrive_args     -- table passed to the arrival handler
 pre_release_gulag  -- seconds held after arrival (default from const)

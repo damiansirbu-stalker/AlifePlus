@@ -397,7 +397,7 @@ NPC behavior is produced by a four-layer engine chain. AP routes squads to desti
 
 Three write paths, squad-level or smart-level, and per-NPC job binding only through the point job of a live smart.
 
-Dispatch path (the cause/consequence core: `ap_core_broker` + the cause and consequence files). Writes exactly one engine field, `squad.scripted_target`, via `xsquad.acquire_squad` / `release_squad` / `reassert_target`. Routing a squad is the whole effect; the engine's gulag then decides each member's job unchanged.
+Dispatch path (the cause/consequence core: `ap_core_broker` + the cause and consequence files). Writes the squad's routing fields, `scripted_target` with `rush_to_target`, `assigned_target_id` and `current_action`, via `xsquad.set_target_smart` / `set_target_actor` / `set_target` / `release_squad` (`xsquad.script:688-746`); `rush_to_target` moves a stalker squad only, since a mutant pack's leader always walks (`bind_monster.script:135-143`). Routing a squad is the whole effect; the engine's gulag then decides each member's job unchanged.
 
 Mutator path (`ap_ext_smart_mutator`, the conquest / swarm / infest / outpost system). A heavier, declared write path: it sets `smart.faction` and `faction_controlled`, injects `respawn_params` rows (exclusive spawn), spawns persistent service NPCs and guard squads, applies trader visuals, and moves money via `give_money`. Its state persists in `m_data` and is re-applied by the 60s scan on load; decay leaves guards behind as ordinary residents. See Smart Mutator for the full lifecycle.
 
