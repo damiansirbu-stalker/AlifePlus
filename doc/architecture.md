@@ -894,7 +894,7 @@ The put-on gets its clip sum plus 5 s, and the put-away its clip sum plus 2 s.
 Measured 2026-12-20, the put-on starts up to 4.6 s after the order while the weapon is strapped, and the put-away at once.
 The pick skips a state whose put-on or put-away clip loops or is missing from the stalker's model, and tries the next.
 A looping clip never reports its end (`animation_blend.h`, the blend update).
-Older exes keep fixed limits: an enter over 12 s, the longest vanilla into being 9.1 s, and an exit over 5 s, the longest out being 4.0 s.
+Older exes keep fixed limits: an enter over 15 s, the longest vanilla into (9.1 s) plus the 5 s start margin, rounded up, and an exit over 5 s, the longest out being 4.0 s.
 They are transaction bounds. Animation packs ship clips far longer than vanilla's, or looping, such as xAGNA's 21.9 s guard put-on.
 A single whole-job cap would hold a clip that never ends for its full length.
 The job blocks the meet until it ends. A player near or talking ends it at once with the instant reset, during its put-on and during a put-away longer than 5 s.
