@@ -854,6 +854,7 @@ Per walked stalker: resolve `db.storage[id].object`, distance-filter against `dy
 The squad is never assumed. `get_object_squad(npc)` returns nil for level-placed and story NPCs (traders, static guards), and a squadless stalker still plays -- `get_squad_skip_reason(nil)` passes. A squad that EXISTS is skipped only when it has a `scripted_target`, is over `MAX_SQUAD_SIZE`, is already at `MAX_PER_SQUAD`, or is protected (owned by AlifePlus, permanent, active role, task target). The squad is resolved during collection (not at pick), so the owned/cap filters all run once in one place and the pick never lands on an excluded NPC. It is a soft input to the context conditions (commander, group, field), which nil-guard off when absent; the universal and npc-only states (military, drinker, monster-wary) play regardless.
 
 Selection starts from `STATE_CANDIDATES`, 24 standing self-contained recipes; `use_pda` stays out because it sits.
+`punch` stays out too: its put-on calls `xr_effects.actor_punch`, which knocks the weapon from the player's hands up close.
 `actor_on_first_update` filters the list against the live `state_lib.states` and `state_mgr_animation_list.animations`, since overlays alter both: a state is kept only when its entry and the animation entry it names both exist.
 Vanilla 1.5.3 ships three states whose animation entry is missing (`wait_rac_stc`, `probe_stand_detector_advanced`, `probe_stand_detector_elite`), so they never play.
 Each row carries at most one condition from `COND`. The pool for one stalker is every row whose condition holds for him:
@@ -889,7 +890,8 @@ A looping idle (`smoking_stand`, `drink_vodka_stand`) never reports its end (`an
 It orders the prior state back only while the job is still the target.
 A cut while the weapon is still being strapped comes before the layer takes the job, and without the second test the order would stand with nothing to end it.
 It then schedules one more pass of the out's `d=` steps after 1.5 s, for a prop whose delayed attach landed after the cut (`state_mgr_animation.script:480-489`).
-Safety exits cap a stall. On exes with `get_motion_length` each job's limits come from its real clips, read at pick on the stalker's model.
+Safety exits cap a stall, and every stall cause is fixed at its root: no check reacts to a symptom to hide an unknown cause (Damian, 2026-12-17).
+On exes with `get_motion_length` each job's limits come from its real clips, read at pick on the stalker's model.
 The put-on gets its clip sum plus 5 s, and the put-away its clip sum plus 2 s.
 Measured 2026-12-20, the put-on starts up to 4.6 s after the order while the weapon is strapped, and the put-away at once.
 The pick skips a state whose put-on or put-away clip loops or is missing from the stalker's model, and tries the next.
