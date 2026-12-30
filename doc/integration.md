@@ -140,7 +140,8 @@ cons_id, squad_id, cause_id, other_squad_id, smart_id, level_id
 cause_key, consequence_key, action_key
 subject_faction_key, subject_species_key, other_faction_key, other_species_key
 subject_name, other_name                  -- engine strings, no translation
-assigned (bool, true = live), game_hours  -- hour-of-write
+assigned (bool, the squad's newest record until its death or a newer dispatch, not "still directed"), game_hours  -- hour-of-write
+started_clock, reported (bool, gossiped), faded (bool, map marker faded)
 ```
 
 ---

@@ -179,6 +179,15 @@ function set_reported(cons_id)
     if entry then entry.reported = true end
 end
 
+--- Mark an entry's map marker as faded; the flag lives on the entry, so a reload or level change never redraws a marker that already faded.
+--- @safety SAFE - pure Lua table write
+--- @cost O(1) | 0 luabind
+--- @param cons_id number
+function set_faded(cons_id)
+    local entry = _ap_record:get(cons_id)
+    if entry then entry.faded = true end
+end
+
 --- Get all records matching opts (AND logic on field equality).
 --- assigned=true reads the live index (O(active squads)); else full FIFO scan (O(capacity)).
 --- @cost O(n) records | 0 luabind (FIFO scan, pure Lua)

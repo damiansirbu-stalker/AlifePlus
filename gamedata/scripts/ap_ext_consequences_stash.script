@@ -217,15 +217,13 @@ local function _on_arrive_loot(squad, args)
     local cmd_id = squad:commander_id()
     local st = cmd_id and db.storage[cmd_id]
     if not st or st.object == nil then
-        ap_core_debug.debug(LOG_LOOT .. " arrive: stash=%d squad=%d commander_offline, clearing stash", stash_id, squad.id)
-        xstash.collect_stash_items(stash_id)
+        ap_core_debug.debug(LOG_LOOT .. " arrive: stash=%d squad=%d commander_offline, stash left as is", stash_id, squad.id)
         return
     end
 
     local member_ids, member_opts, counts = _collect_squad_counts(squad)
     if #member_ids == 0 then
-        ap_core_debug.debug(LOG_LOOT .. " arrive: stash=%d squad=%d no_members, clearing stash", stash_id, squad.id)
-        xstash.collect_stash_items(stash_id)
+        ap_core_debug.debug(LOG_LOOT .. " arrive: stash=%d squad=%d no_members, stash left as is", stash_id, squad.id)
         return
     end
 

@@ -68,6 +68,7 @@ end
 
 -- Render one squad's map marker from its activity record; the level shown is the destination smart's, not the record's source level_id.
 local function _render_marker(entry)
+    if entry.faded then return end
     local state = _marker_state[entry.squad_id]
     if state and state.cons_id == entry.cons_id then return end
     if not _hint_labels then _update_labels() end
@@ -133,12 +134,17 @@ local function _check_markers()
         local entry = ap_core_record.get_record({ squad_id = squad_id, assigned = true })
         local se = entry and xobject.get_se(squad_id)
         local routing = entry and se and ap_core_broker.is_routing(squad_id)
+        if routing and state.remove_at and entry.cons_id == state.cons_id then
+            state.remove_at = nil
+            ap_core_debug.debug("[CORE.MAP] mark_resume: squad=%d cons=%d", squad_id, state.cons_id)
+        end
         if not routing and not state.remove_at then
             state.remove_at = now + ap_core_const.MARKER_LINGER_SEC
             local reason = (not entry) and "evicted" or (not se and "dead" or "unscripted")
             ap_core_debug.debug("[CORE.MAP] mark_linger: squad=%d reason=%s", squad_id, reason)
         end
         if not (state.remove_at and now >= state.remove_at) then goto continue end
+        ap_core_record.set_faded(state.cons_id)
         xpda.remove_squad_marker(squad_id)
         _marker_state[squad_id] = nil
         ap_core_debug.debug("[CORE.MAP] unmark: squad=%d", squad_id)

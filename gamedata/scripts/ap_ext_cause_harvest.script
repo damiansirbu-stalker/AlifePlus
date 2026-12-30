@@ -1,5 +1,5 @@
 --- ap_ext_cause_harvest: Artefact pickup by player or NPC
-local xsquad, xlevel, xconst, xttltable, xinventory = xsquad, xlevel, xconst, xttltable, xinventory
+local xsquad, xlevel, xconst, xttltable, xinventory, xsmart = xsquad, xlevel, xconst, xttltable, xinventory, xsmart
 local ap_core_debug, ap_core_broker, ap_core_limiter, ap_core_producer = ap_core_debug, ap_core_broker, ap_core_limiter, ap_core_producer
 
 local CAUSE = ap_core_const.CAUSE
@@ -52,6 +52,9 @@ local function _compute_cause(item, npc)
         level_id = xlevel.get_level_id(squad)
     end
     if not level_id then return { code = RESULT.FAILED_RULES, reason = REASON.NO_LEVEL_ID } end
+    if xsmart.is_base(xsmart.find_current_smart(taker_is_player and xconst.ACTOR_ENTITY_ID or taker_squad_id)) then
+        return { code = RESULT.FAILED_RULES, reason = REASON.AT_BASE }
+    end
 
     local taker_id = taker_is_player and xconst.ACTOR_ENTITY_ID or npc:id()
     if not ap_core_limiter.check_causer_rate_limit(taker_id) then

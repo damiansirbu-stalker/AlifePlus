@@ -1,7 +1,7 @@
 --- ap_ext_causes_instincts: Hull-scored mutant instinct generator; 5 drives, 7 specific causes (slumber splits 3 ways), picker emits one per call.
 
-local table_sort, pairs, math_random = table.sort, pairs, math.random
-local xobject, xsmart, xtime, xlevel, xcreature = xobject, xsmart, xtime, xlevel, xcreature
+local table_sort, math_random = table.sort, math.random
+local xsmart, xtime, xlevel, xcreature = xsmart, xtime, xlevel, xcreature
 local ap_core_debug, ap_core_limiter, ap_core_producer, ap_core_util = ap_core_debug, ap_core_limiter, ap_core_producer, ap_core_util
 local ap_ext_util, ap_ext_tracker = ap_ext_util, ap_ext_tracker
 
@@ -87,22 +87,12 @@ local function _create_roam_filter(player_id)
     end
 end
 
-local function _has_pack_kin(smart_id, community)
-    local squads = xsmart.get_smart_squads(smart_id)
-    if not squads then return false end
-    for squad_id in pairs(squads) do
-        local sq = xobject.get_se(squad_id)
-        if sq and sq.player_id == community then return true end
-    end
-    return false
-end
-
 local function _build_pack_filter(community, exclude_smart_id)
     return function(smart)
         if not xsmart.can_accept_faction(smart, community) then return false end
         if xsmart.is_hub(smart) then return false end
         if smart.id == exclude_smart_id then return false end
-        return _has_pack_kin(smart.id, community)
+        return xsmart.has_faction_squad(smart.id, community)
     end
 end
 
@@ -123,10 +113,8 @@ local function _build_scatter_filter(threats, player_id)
     return function(smart)
         if not xsmart.can_accept_faction(smart, player_id) then return false end
         if xsmart.is_hub(smart) then return false end
-        local squads = xsmart.get_smart_squads(smart.id)
-        if not squads then return true end
-        for sq_id in pairs(squads) do
-            local sp = xcreature.get_mutant_species(sq_id)
+        for se in xsmart.iterate_stationed_squads(smart.id) do
+            local sp = xcreature.get_mutant_species(se)
             if sp and threats[sp] then return false end
         end
         return true

@@ -16,6 +16,9 @@ local RESULT = ap_core_const.RESULT
 local REASON = ap_core_const.REASON
 local RANGE_RADIO = ap_core_const.RANGE_RADIO
 local HOURS_TO_SECONDS = ap_core_const.HOURS_TO_SECONDS
+-- What a destination smart may hold (xsmart.has_creatures): a peaceful trip avoids hostile stalkers and mutants, a hunt needs mutants and no hostile stalkers.
+local CREATURES_PEACEFUL = { enemy = false, mutants = false }
+local CREATURES_HUNT = { enemy = false, mutants = true }
 local PERSONALITY = ap_ext_const.PERSONALITY
 
 -- Vanilla story flags for _resolve_offmap_hops: X16 @src tm_yantar.ltx (X-16 quest), RADAR @src tm_radar.ltx (Brain Scorcher).
@@ -58,7 +61,7 @@ local NEEDS = {
       threshold_key = "cause_social_threshold" },
 }
 
---- 17 specific causes; each carries cause const, short name, parent need, per-cause RULES (alignment + personality) and SCAN (filter, exclude_enemy).
+--- 17 specific causes; each carries cause const, short name, parent need, per-cause RULES (alignment + personality) and SCAN (filter, creatures).
 local CAUSES
 
 -- In-place Fisher-Yates shuffle over CAUSES.
@@ -103,8 +106,8 @@ end
 local function _build_filter(entry, community)
     return function(smart)
         if entry.filter and not entry.filter(smart) then return false end
-        if entry.exclude_enemy and community and xsmart.has_enemy_squad(smart.id, community) then
-            ap_core_debug.debug(entry.log_prefix .. " hostility filter rejected smart=%d community=%s", smart.id, community)
+        if entry.creatures and community and not xsmart.has_creatures(smart.id, community, entry.creatures) then
+            ap_core_debug.debug(entry.log_prefix .. " creatures filter rejected smart=%d community=%s", smart.id, community)
             return false
         end
         return true
@@ -262,50 +265,50 @@ end
 function on_game_start()
     CAUSES = {
         { cause = CAUSE.HUNGER_CAMPFIRE,  name = "hunger_campfire",  need = "hunger",
-          filter = xsmart.has_campfire,       exclude_enemy = true,
+          filter = xsmart.has_campfire,       creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.SURVIVAL } },
         { cause = CAUSE.SLEEP_CAMPFIRE,   name = "sleep_campfire",   need = "sleep",
-          filter = xsmart.has_campfire,       exclude_enemy = true,
+          filter = xsmart.has_campfire,       creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.SURVIVAL } },
         { cause = CAUSE.REST_CAMPFIRE,    name = "rest_campfire",    need = "rest",
-          filter = xsmart.has_campfire,       exclude_enemy = true,
+          filter = xsmart.has_campfire,       creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.SURVIVAL } },
         { cause = CAUSE.HEAL_SHELTER,     name = "heal_shelter",     need = "heal",
           filter = function(s) return xsmart.has_surge_shelter(s) and xsmart.has_animated_jobs(s) end,
-          exclude_enemy = true,
+          creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.TERRITORY, PERSONALITY.SURVIVAL } },
         { cause = CAUSE.SHELTER_INDOOR,   name = "shelter_indoor",   need = "shelter",
           filter = function(s) return xsmart.has_surge_shelter(s) and xsmart.has_animated_jobs(s) end,
-          exclude_enemy = true,
+          creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.TERRITORY, PERSONALITY.DISCIPLINE } },
         { cause = CAUSE.SHELTER_OUTDOOR,  name = "shelter_outdoor",  need = "shelter",
-          filter = xsmart.has_campfire,       exclude_enemy = true,
+          filter = xsmart.has_campfire,       creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.PERCEPTION } },
         { cause = CAUSE.SUPPLY_TRADER,    name = "supply_trader",    need = "supply",
           filter = ap_core_util.has_smart_service_npc,
-          exclude_enemy = true,
+          creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.GREED, PERSONALITY.RELATION } },
         { cause = CAUSE.SUPPLY_TRADER_OFFMAP, name = "supply_trader_offmap", need = "supply",
-          filter = xsmart.is_hub, alignment = _alignment_offmap, exclude_enemy = true,
+          filter = xsmart.is_hub, alignment = _alignment_offmap, creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.GREED, PERSONALITY.INV_AGGRESSION }, offmap = true },
         { cause = CAUSE.BARTER, name = "barter", need = "supply",
-          filter = ap_core_util.has_smart_peer_squad, exclude_enemy = true,
+          filter = ap_core_util.has_smart_peer_squad, creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.GREED, PERSONALITY.RELATION } },
         { cause = CAUSE.BARTER_OFFMAP, name = "barter_offmap", need = "supply",
           filter = function(s) return ap_core_util.has_smart_peer_squad(s) and not xsmart.is_hub(s) end,
-          alignment = _alignment_offmap, exclude_enemy = true,
+          alignment = _alignment_offmap, creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.GREED, PERSONALITY.INV_AGGRESSION }, offmap = true },
         { cause = CAUSE.MONEY_HARVEST,    name = "money_harvest",    need = "money",
           filter = function(s) return _has_artefact_anomaly(s) and xsmart.has_animated_jobs(s) end,
-          alignment = _alignment_selfserving, exclude_enemy = true,
+          alignment = _alignment_selfserving, creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.GREED, PERSONALITY.PERCEPTION } },
         { cause = CAUSE.MONEY_HUNT,       name = "money_hunt",       need = "money",
           filter = function(s) return xsmart.is_lair(s) and xsmart.has_animated_jobs(s) end,
-          alignment = _alignment_naturalist, exclude_enemy = true,
+          alignment = _alignment_naturalist, creatures = CREATURES_HUNT,
           personality = { PERSONALITY.GREED, PERSONALITY.PERCEPTION } },
         { cause = CAUSE.JOB_OUTPOST,      name = "job_outpost",      need = "job",
           filter = function(s) return xsmart.is_outpost(s) and xsmart.has_animated_jobs(s) end,
-          alignment = _alignment_principled, exclude_enemy = true,
+          alignment = _alignment_principled, creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.TERRITORY, PERSONALITY.DISCIPLINE } },
         { cause = CAUSE.JOB_EXPLORE,      name = "job_explore",      need = "job",
           filter = function(s) return _is_unclaimed(s) and xsmart.has_animated_jobs(s) end,
@@ -317,16 +320,16 @@ function on_game_start()
           personality = { PERSONALITY.PERCEPTION, PERSONALITY.INV_AGGRESSION }, offmap = true },
         { cause = CAUSE.JOB_RESEARCH,     name = "job_research",     need = "job",
           filter = function(s) return _has_artefact_anomaly(s) and xsmart.has_animated_jobs(s) end,
-          alignment = _alignment_ecolog, exclude_enemy = true,
+          alignment = _alignment_ecolog, creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.PERCEPTION, PERSONALITY.DISCIPLINE } },
         { cause = CAUSE.SOCIAL_CAMPFIRE,  name = "social_campfire",  need = "social",
-          filter = xsmart.has_campfire,       exclude_enemy = true,
+          filter = xsmart.has_campfire,       creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.RELATION } },
         { cause = CAUSE.SOCIAL_BASE,      name = "social_base",      need = "social",
-          filter = xsmart.is_base,            alignment = _alignment_principled, exclude_enemy = true,
+          filter = xsmart.is_base,            alignment = _alignment_principled, creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.RELATION, PERSONALITY.TERRITORY } },
         { cause = CAUSE.SOCIAL_OFFMAP,    name = "social_offmap",    need = "social",
-          filter = xsmart.has_campfire,       alignment = _alignment_offmap, exclude_enemy = true,
+          filter = xsmart.has_campfire,       alignment = _alignment_offmap, creatures = CREATURES_PEACEFUL,
           personality = { PERSONALITY.RELATION, PERSONALITY.INV_AGGRESSION }, offmap = true },
     }
 
