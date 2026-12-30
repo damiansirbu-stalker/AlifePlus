@@ -3,7 +3,7 @@
 local RegisterScriptCallback, get_object_squad = RegisterScriptCallback, get_object_squad
 local IsStalker, IsWounded, character_community = IsStalker, IsWounded, character_community
 local math_random, os_clock, time_global, tostring, pairs = math.random, os.clock, time_global, tostring, pairs
-local type, rawget, string_format, alife_release_id, table_remove = type, rawget, string.format, alife_release_id, table.remove
+local type, rawget, string_format, table_remove = type, rawget, string.format, table.remove
 
 local cfg = ap_core_mcm.cfg
 local CALLBACK = ap_core_const.CALLBACK
@@ -114,7 +114,7 @@ local function _release_request(id, reason)
 end
 
 -- Returns "enemy" or "danger" when combat must preempt the play, else nil; shared by the evaluator and the action.
-local function get_combat_release(npc)
+local function _get_combat_release(npc)
     if npc:best_enemy() then return "enemy" end
     if xr_danger.has_danger(npc) then return "danger" end
     return nil
@@ -177,7 +177,7 @@ local function _release_prop(npc, step)
     local item = type(step) == "table" and step.d and npc:object(step.d)
     if not item then return end
     item:enable_attachable_item(false)
-    alife_release_id(item:id())
+    xinventory.release_item(item)
 end
 
 local function _release_out_props(npc, out)
@@ -196,7 +196,7 @@ local function _release_job_props(id, anim)
 end
 
 --- Returns nil when the NPC may play a flavor action, else the reason it is skipped (for tracing).
-local function get_skip_reason(npc, id, now)
+local function _get_skip_reason(npc, id, now)
     if not IsStalker(npc) then return "not_stalker" end
     local cooldown = _npc_cooldown[id]
     if cooldown then
@@ -351,7 +351,7 @@ local function _select_state(npc, squad, dbg)
 end
 
 -- Returns nil when the squad passes the caps (a nil squad = squadless, always passes), else the reason to skip; pure, no mutation.
-local function get_squad_skip_reason(squad)
+local function _get_squad_skip_reason(squad)
     if not squad then return nil end
     if squad.scripted_target then return "owned" end
     if squad:npc_count() > MAX_SQUAD_SIZE then return "big_squad" end
@@ -377,13 +377,13 @@ local function _collect_candidate(id, now, dbg)
         if dbg then _add_skip(id, "player_near") end
         return false
     end
-    local reason, detail = get_skip_reason(npc, id, now)
+    local reason, detail = _get_skip_reason(npc, id, now)
     if reason then
         if dbg then _add_skip(id, reason, detail) end
         return false
     end
     local squad = get_object_squad(npc)
-    local squad_reason = get_squad_skip_reason(squad)
+    local squad_reason = _get_squad_skip_reason(squad)
     if squad_reason then
         if dbg then _add_skip(id, squad_reason) end
         return false
@@ -655,7 +655,7 @@ end
 function eva_ap_flavor:evaluate()
     local id = self.id
     if not _requests[id] then return false end
-    local release = get_combat_release(self.object)
+    local release = _get_combat_release(self.object)
     if release then
         _release_request(id, release)
         return false

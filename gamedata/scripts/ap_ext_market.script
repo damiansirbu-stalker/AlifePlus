@@ -4,8 +4,8 @@ local RegisterScriptCallback = RegisterScriptCallback
 local math_random, math_floor = math.random, math.floor
 local pairs, tonumber, type, tostring, next = pairs, tonumber, type, tostring, next
 local table_remove, table_concat, table_sort = table.remove, table.concat, table.sort
-local xinventory, xsquad, xtime, xevent, xttltable, xobject, xprofiler =
-    xinventory, xsquad, xtime, xevent, xttltable, xobject, xprofiler
+local xinventory, xsquad, xtime, xevent, xttltable, xobject, xprofiler, xltx =
+    xinventory, xsquad, xtime, xevent, xttltable, xobject, xprofiler, xltx
 local CALLBACK = ap_core_const.CALLBACK
 local cfg = ap_core_mcm.cfg
 
@@ -86,23 +86,15 @@ local function _parse_chance_row(value)
     return row
 end
 
---- Invoke fn(key, value) for every non-empty key/value line of an ini section.
-local function _iterate_kv(ini, section, fn)
-    if not ini:section_exist(section) then return end
-    for i = 0, ini:line_count(section) - 1 do
-        local _, key, value = ini:r_line_ex(section, i, "", "")
-        if key and key ~= "" and value and value ~= "" then fn(key, value) end
-    end
-end
-
 --- Parse the two rank blocks into the get_rank_chance ruleset. Both optional.
 --- @cost O(lines) | 1 ini parse at on_game_start
 local function _load_rank_ruleset()
     local ini = ini_file(POLICY_PATH)
-    local floor, bands = {}, {}
-    _iterate_kv(ini, FLOOR_SECTION, function(key, value) floor[key] = value end)
-    _iterate_kv(ini, CHANCE_SECTION, function(key, value) bands[key] = _parse_chance_row(value) end)
-    RANK_RULESET = { floor = floor, bands = bands }
+    local bands = {}
+    for key, value in pairs(xltx.read_section(ini, CHANCE_SECTION)) do
+        if value ~= "" then bands[key] = _parse_chance_row(value) end
+    end
+    RANK_RULESET = { floor = xltx.read_section(ini, FLOOR_SECTION), bands = bands }
 end
 
 local function _get_premium()        return cfg.market_premium end
@@ -528,11 +520,10 @@ end
 --- Detect a real restock by trade_manager.update advancing resupply_time (an unchanged reference means no restock).
 --- Defer the inject 0.1s so the freshly spawned stock registers.
 local function _update_wrapper(orig, npc, force_refresh)
-    if not (npc and npc.alive and npc:alive()) then return orig(npc, force_refresh) end
+    if not cfg.market_enabled or not (npc and npc:alive()) then return orig(npc, force_refresh) end
     local id = npc:id()
     local before = trade_manager.get_trade_profile(id, "resupply_time")
     orig(npc, force_refresh)
-    if not cfg.market_enabled then return end
     local after = trade_manager.get_trade_profile(id, "resupply_time")
     if after and after ~= before then
         CreateTimeEvent("ap_market_restock", id, 0.1, _run_restock, id)
@@ -543,8 +534,9 @@ end
 --- No capability probe (RegisterScriptCallback on an undeclared name silently drops); touch trade_manager first so xevent.register_hook can rawget it.
 local function _init_restock()
     local _ = trade_manager
-    xevent.register_hook("trade_manager", "update", _update_wrapper)
-    ap_core_debug.info("%s restock via trade_manager.update hook", LOG)
+    if not xevent.register_hook("trade_manager", "update", _update_wrapper) then
+        ap_core_debug.warn("%s trade_manager.update hook not installed, restocks are not reshaped", LOG)
+    end
 end
 
 -- Debug: log one tagged good's live state at the viewed trader (online, current owner, condition).
@@ -684,7 +676,9 @@ local function _on_first_update()
     _subscribed = true
     _check_market_goods()
     local _ = ap_ext_trade
-    xevent.register_hook("ap_ext_trade", "execute_trade", _on_market_trade)
+    if not xevent.register_hook("ap_ext_trade", "execute_trade", _on_market_trade) then
+        ap_core_debug.warn("%s execute_trade hook not installed, NPC trades do not reach the market", LOG)
+    end
     RegisterScriptCallback(CALLBACK.ON_GET_ITEM_COST, _on_get_item_cost)
     _init_restock()
     CreateTimeEvent(RELEASE_EV, RELEASE_EV, RELEASE_PERIOD_MS / 1000, _release_expired)

@@ -16,6 +16,7 @@ local RANK_INDEX_VETERAN = 4
 local INVALID_ENTITY_ID  = xconst.INVALID_ENTITY_ID
 
 local _tier_index = nil
+local _consequence_key = {}
 local _rank_cache = xttltable.create_ttl_table({ default_ttl = RANK_TTL_S, cleanup_interval = RANK_SWEEP_S })
 
 -- The 0-based place of each tier name in xcreature.RANK_TIERS, built once.
@@ -44,13 +45,16 @@ local function _on_entity_unregister(se_obj)
 end
 
 --- Attempt one radiant sub-cause with uniform gating and tracing; returns the publish payload when the cause fires (result carries .cause), else nil.
---- The single per-sub-cause seam shared by every radiant generator; a disabled MCM toggle skips silently before any timer.
+--- The single per-sub-cause seam shared by every radiant generator; a disabled cause or consequence toggle skips silently before any timer.
 --- @param enabled_key string cfg key of the cause toggle (e.g. "cause_hunger_campfire_enabled")
 --- @param log_prefix string cached bracket label
 --- @param fn function evaluator returning a publish payload (with .cause) or { code, reason }
 --- @return table|nil publish payload when the cause fired, else nil
 function try_cause(enabled_key, log_prefix, fn, ...)
     if not cfg[enabled_key] then return nil end
+    local ckey = _consequence_key[enabled_key]
+    if not ckey then ckey = "consequence_" .. enabled_key:sub(7); _consequence_key[enabled_key] = ckey end
+    if not cfg[ckey] then return nil end
     local dbg = ap_core_debug.is_enabled()
     local tmr = xprofiler.new_if(dbg):start()
     local result = fn(...)

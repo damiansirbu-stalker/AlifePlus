@@ -247,25 +247,18 @@ local function _select_speaker(actor_comm, scope, channel_status)
     }
 end
 
--- Engine dispatch: route through dynamic_news_manager.PushToChannel when initialized, else xpda.publish_news during the cold-start window.
+-- Engine dispatch through dynamic_news_manager.PushToChannel; a modpack without it gets no news.
 -- Called after the compose timer stops, so vanilla PushToChannel cost is logged on its own dispatch line, not the AP compose span.
 local function _run_engine_dispatch(picked, msg)
     local dnm = dynamic_news_manager and dynamic_news_manager.get_dynamic_news
                 and dynamic_news_manager.get_dynamic_news() or nil
-    local use_queued = dnm and dnm.PushToChannel
+    if not (dnm and dnm.PushToChannel) then return end
     local dbg = ap_core_debug.is_enabled()
     local engine_timer = xprofiler.new_if(dbg):start()
-    if use_queued then
-        dnm:PushToChannel(picked.channel, {
-            Mg = msg, Se = picked.name, Ic = picked.icon,
-            Snd = "news", It = "npc",
-        })
-    else
-        xpda.publish_news(picked.name, msg, picked.icon)
-    end
+    dnm:PushToChannel(picked.channel, { Mg = msg, Se = picked.name, Ic = picked.icon, Snd = "news", It = "npc" })
     engine_timer:stop()
-    if dbg then ap_core_debug.debug("%s dispatch %s sender=%s channel=%s [%.2fms]", NEWS_LOG,
-        use_queued and "queued" or "fallback", picked.name, tostring(picked.channel), engine_timer:get_ms()) end
+    if dbg then ap_core_debug.debug("%s dispatch sender=%s channel=%s [%.2fms]", NEWS_LOG,
+        picked.name, tostring(picked.channel), engine_timer:get_ms()) end
 end
 
 -- Locale-cached template pool for a chatter prefix (rebuilt on language switch, like the news pools).
@@ -300,7 +293,7 @@ local function _build_news_tick()
     local dnm = dynamic_news_manager and dynamic_news_manager.get_dynamic_news
                 and dynamic_news_manager.get_dynamic_news() or nil
     local channel_status = dnm and dnm.channel_status or nil
-    if not channel_status then return { code = TRACE.NONE } end
+    if not (channel_status and dnm.PushToChannel) then return { code = TRACE.NONE } end
     local entries = _collect_eligible()
     if #entries == 0 then return { code = TRACE.NONE } end
     local entry = entries[math_random(#entries)]

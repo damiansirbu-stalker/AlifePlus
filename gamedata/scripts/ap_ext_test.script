@@ -1,7 +1,7 @@
 --- ap_ext_test: console test driver; seeds real world state (item kits, cash, stash fills, hostile spawns), never AP internals. See architecture.md.
 --- @novalidate(conventions.unused_export, reason:"console commands, invoked by name via run_string")
 
-local pairs, string_format, os_clock, table_concat = pairs, string.format, os.clock, table.concat
+local pairs, string_format, os_clock, table_concat, math_huge = pairs, string.format, os.clock, table.concat, math.huge
 local xobject, xlevel, xslice, xdata, xmath = xobject, xlevel, xslice, xdata, xmath
 local xinventory, xstash, xcreature, ap_core_debug = xinventory, xstash, xcreature, ap_core_debug
 local xsquad, xsmart_spawn, game_relations, math_random = xsquad, xsmart_spawn, game_relations, math.random
@@ -132,7 +132,7 @@ end
 
 -- The engine strict-reads item fields at spawn (inv_weight per item, k_ap for ammo), so a section missing one is a CTD on create_item.
 -- Only spawn sections that carry inv_weight; real items always do (ammo k_ap is filtered upstream in xinventory's spawnable pool).
-local function is_spawnable(sec)
+local function _is_spawnable(sec)
     return ini_sys:r_float_ex(sec, "inv_weight") ~= nil
 end
 
@@ -141,15 +141,15 @@ local function _add_npc_kit(npc_id)
     local spawned = 0
     for i = 1, #sections do
         local sec = sections[i]
-        if is_spawnable(sec) and xinventory.create_item(sec, npc_id) then spawned = spawned + 1 end
+        if _is_spawnable(sec) and xinventory.create_item(sec, npc_id) then spawned = spawned + 1 end
     end
     for _ = 1, WEAPONS_PER_NPC do
         local sec = xmath.select(WEAPONS)
-        if is_spawnable(sec) and xinventory.create_item(sec, npc_id) then spawned = spawned + 1 end
+        if _is_spawnable(sec) and xinventory.create_item(sec, npc_id) then spawned = spawned + 1 end
     end
     for i = 1, #PLATES do
         local sec = PLATES[i]
-        if is_spawnable(sec) and xinventory.create_item(sec, npc_id) then spawned = spawned + 1 end
+        if _is_spawnable(sec) and xinventory.create_item(sec, npc_id) then spawned = spawned + 1 end
     end
     return spawned
 end
@@ -351,7 +351,7 @@ local function _add_squad_gear(squad)
     local ammo = xinventory.get_category_sections("ammo_not_equipped")
     for member in squad:squad_members() do
         local wpn = xmath.select(WEAPONS)
-        if is_spawnable(wpn) then xinventory.create_item(wpn, member.id) end
+        if _is_spawnable(wpn) then xinventory.create_item(wpn, member.id) end
         if #ammo > 0 then xinventory.create_item(xmath.select(ammo), member.id, { ammo = TEST_AMMO_ROUNDS }) end
     end
 end
@@ -416,7 +416,7 @@ local function _update_runner()
     local now = os_clock()
     for i = 1, #ACTIONS do
         local entry = ACTIONS[i]
-        local last = _runner.last[entry.name] or 0
+        local last = _runner.last[entry.name] or -math_huge
         if now - last >= entry.every then
             _runner.last[entry.name] = now
             _runner.runs[entry.name] = (_runner.runs[entry.name] or 0) + 1

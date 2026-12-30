@@ -24,8 +24,7 @@ local _looted = {}
 -- Parallel to _looted: the sections an NPC took this pickup, so the trim can name a notable one. Same lifecycle (set in _on_loot, drained in the trim).
 local _looted_secs = {}
 
---- Per-item count unit matching xinventory.collect_policy_counts's _unit: ammo in ROUNDS, everything else in ITEMS.
---- Kept local, mirrors xinventory.script:766.
+--- Per-item count unit, the same rule xinventory's policy counts use: ammo in rounds, everything else in items.
 --- @cost O(1) | 1 string_sub + (ammo only) 1 ammo_get_count luabind
 --- @param category string Item category from xinventory.get_policy_key
 --- @param item game_object Inventory item
@@ -59,13 +58,14 @@ end
 --- @param ids table Array of looted item ids
 --- @param cat_opts table From xinventory.get_category_opts
 --- @param rules table Policy rules map
---- @return table { [key] = { cat, items = { { item, sec, cost }, ... } } }
+--- @return table { [key] = { cat, items = { { item, id, sec, cost }, ... } } }
 local function _collect_looted(npc_id, ids, cat_opts, rules)
     local want = {}
     for i = 1, #ids do want[ids[i]] = true end
     local buckets = {}
     xinventory.iterate_inventory(npc_id, function(_, item)
-        if not item or not want[item:id()] then return end
+        local id = item and item:id()
+        if not id or not want[id] then return end
         local key, cat, sec = xinventory.get_policy_key(item, cat_opts, rules)
         if not key then return end
         local rule = rules[key]
@@ -76,7 +76,7 @@ local function _collect_looted(npc_id, ids, cat_opts, rules)
             buckets[key] = bucket
         end
         local items = bucket.items
-        items[#items + 1] = { item = item, sec = sec, cost = xinventory.get_cost(sec) or DEFAULT_COST }
+        items[#items + 1] = { item = item, id = id, sec = sec, cost = xinventory.get_cost(sec) or DEFAULT_COST }
     end)
     return buckets
 end
@@ -99,6 +99,7 @@ local function _release_excess(npc_id, key, bucket, max, count)
         if count <= max then break end
         local entry = items[i]
         xinventory.release_item(entry.item)
+        entry.released = true
         count = count - _get_looted_unit(bucket.cat, entry.item)
         released = released + 1
         if ap_core_debug.is_enabled() then
@@ -107,6 +108,22 @@ local function _release_excess(npc_id, key, bucket, max, count)
         end
     end
     return released
+end
+
+--- The looted sections the trim left in the inventory, so chatter never names a released item.
+--- @cost O(looted) | 0 luabind
+local function _collect_kept_secs(buckets, ids, secs)
+    local gone = {}
+    for _, bucket in pairs(buckets) do
+        for i = 1, #bucket.items do
+            if bucket.items[i].released then gone[bucket.items[i].id] = true end
+        end
+    end
+    local kept = {}
+    for i = 1, #secs do
+        if not gone[ids[i]] then kept[#kept + 1] = secs[i] end
+    end
+    return kept
 end
 
 --- Trim one looter's fresh pickup to the policy, deferred to the frame after the loot.
@@ -141,10 +158,11 @@ local function _run_deferred_trim(npc_id)
         ap_core_debug.debug("%s trim npc=%d released=%d [%.2fms]", LOG, npc_id, released, tmr:get_ms())
     end
     if cfg.chatter_enabled and secs then
+        local kept = _collect_kept_secs(buckets, ids, secs)
         local se = xobject.get_se(npc_id)
         local level_id = se and xlevel.get_level_id(se)
         if level_id then
-            ap_ext_news.publish_item_chatter("st_ap_chatter_loot", secs, xcreature.get_community(npc), level_id)
+            ap_ext_news.publish_item_chatter("st_ap_chatter_loot", kept, xcreature.get_community(npc), level_id)
         end
     end
     return true

@@ -21,7 +21,7 @@ local cfg = ap_core_mcm.cfg
 local TRADE_POLICY = nil
 
 -- Load trade policy via xinventory.load_policy (the shared LTX shape across trade, stash, and inventory).
--- Keeps {entries, rules} per tier; the profit cap is the MCM trade_profit_max override applied in Phase 4, not per-tier LTX.
+-- Keeps {entries, rules} per tier; the profit cap is the MCM trade_profit_max override applied after the buy, not per-tier LTX.
 local function _load_trade_policy()
     local blocks = xinventory.load_policy(POLICY_PATH,
         { "ap_trade_policy_rookie", "ap_trade_policy_veteran" })
@@ -179,9 +179,9 @@ local function _on_trade_started()
 end
 
 --- Run a sell + buy trade between an NPC and a trader, per the NPC's rank-tier policy.
---- SELL releases anything over category max and credits the NPC, BUY fills anything under min from post-sell counts + cash, capped by MCM trade_profit_max.
+--- SELL releases anything over category max and credits the NPC; BUY fills anything under min, up to trade_max_items; profit past trade_profit_max goes back.
 --- @safety SAFE - nil-guarded npc/seller; iterate_inventory tolerant of nil items
---- @cost O(n inventory) | 2 iterate walks + buy loop per policy entry with cash check
+--- @cost O(n inventory) | 1 iterate walk + buy loop per policy entry with cash check
 --- @param npc game_object Trading NPC (gains money from sales, spends money on buys)
 --- @param seller game_object Trader paying for the NPC's ammo/consumable buys
 --- @return table { sold = { sec, ... }, bought = { sec, ... } }
@@ -196,11 +196,8 @@ function execute_trade(npc, seller)
     local cat_opts = xinventory.get_category_opts(npc)
     local cash_before = xcreature.get_money(npc)
 
-    local counts = xinventory.collect_policy_counts(npc, cat_opts, policy.rules)
-
-    xinventory.iterate_surplus(npc, cat_opts, {
+    local _, counts = xinventory.collect_surplus(npc, cat_opts, {
         rules = policy.rules,
-        counts = counts,
         on_surplus = function(item, _cat, sec, _unit)
             xinventory.release_item(item)
             xcreature.give_money(npc, floor((xinventory.get_cost(sec) or DEFAULT_COST) * SELL_MULT))

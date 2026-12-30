@@ -147,18 +147,6 @@ function publish_event(event_name, event_data)
     return result
 end
 
---- Increment a TTL counter by key and return the new running count.
---- Non-destructive: the caller clears the key once it acts, so a blocked action keeps the accumulated cluster for the next call.
---- @cost O(1) | 0 luabind
---- @param counter table TTL table instance (xttltable.create_ttl_table)
---- @param key any Counter key
---- @return number New running count (>= 1)
-function add_count(counter, key)
-    local count = (counter:get(key) or 0) + 1
-    counter:set(key, count)
-    return count
-end
-
 --- Extract entity ID from game_object or server_entity (handles both .id() method and .id field).
 --- @cost O(1) | 1 luabind trivial (id: field read)
 --- @param obj userdata|nil Game object or server entity

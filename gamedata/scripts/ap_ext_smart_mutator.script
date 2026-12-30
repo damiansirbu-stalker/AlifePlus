@@ -703,14 +703,15 @@ local function _update_entries(mut, now)
     end
 end
 
--- True when any exclusive respawn row has fewer live spawns than its quota.
+-- True when any respawn row the engine's faction gate lets through has fewer live spawns than its quota.
 -- row.num is a parsed condlist, resolved the way the engine's gate does (smart_terrain.script:1669), not a bare number.
 -- @cost O(rows) | pure Lua (condlist eval, no bridge)
 local function _is_below_quota(smart)
     local rp, spawned = smart.respawn_params, smart.already_spawned
     if not rp or not spawned then return false end
     for key, row in pairs(rp) do
-        local target = tonumber(xr_logic.pick_section_from_condlist(db.actor, smart, row.num) or 0) or 0
+        local is_open = smart.faction_controlled == nil or (smart.faction ~= nil and row.faction == smart.faction)
+        local target = is_open and tonumber(xr_logic.pick_section_from_condlist(db.actor, smart, row.num) or 0) or 0
         local have = spawned[key] and spawned[key].num or 0
         if have < target then return true end
     end
@@ -1092,8 +1093,8 @@ end
 local function _reset_bankroll(npc, id, role)
     local bankroll = _stock_money and _stock_money[role]
     if not bankroll then return end
-    local delta = bankroll - npc:money()
-    if delta ~= 0 then npc:give_money(delta) end
+    local delta = bankroll - xcreature.get_money(npc)
+    if delta ~= 0 then xcreature.give_money(npc, delta) end
     ap_core_debug.debug("[MUTATOR.SMART] bankroll: npc=%d role=%s money=%d", id, role, bankroll)
 end
 

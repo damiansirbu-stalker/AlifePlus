@@ -1,6 +1,6 @@
 --- ap_ext_cause_squadkill: Publishes cause:squadkill when squad's last member dies
 
-local xsquad, xsmart, xlevel = xsquad, xsmart, xlevel
+local xsquad, xsmart, xlevel, xconst = xsquad, xsmart, xlevel, xconst
 local ap_core_debug, ap_core_limiter, ap_core_producer = ap_core_debug, ap_core_limiter, ap_core_producer
 
 local CAUSE = ap_core_const.CAUSE
@@ -38,6 +38,10 @@ local function _on_squad_npc_death(squad, npc, killer)
         killer_id = killer.id
         killer_squad = xsquad.get_member_squad(killer_id)
         killer_faction = killer_squad and killer_squad:get_squad_community()
+    end
+    if killer_id ~= xconst.ACTOR_ENTITY_ID and not killer_squad then return { code = RESULT.FAILED_RULES, reason = REASON.NO_KILLER } end
+    if killer_squad and not _alignment_human[killer_squad.player_id] then
+        return { code = RESULT.FAILED_RULES, reason = REASON.WRONG_ALIGNMENT, community = killer_squad.player_id }
     end
 
     if not ap_core_limiter.check_causer_rate_limit(killer_id) then
