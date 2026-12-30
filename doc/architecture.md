@@ -506,7 +506,7 @@ An NPC picks loot targets from its visual memory and never walks to a body it ha
 - block-npc (loot_block_npc): the actor cannot open a living NPC squad's kill while the killer or a squadmate is within range with a clear line to the body; that clear-line member sends the PDA tip, so a block always carries a message and vice versa. Behind a wall, or out of range, the actor loots it.
 - npc-vs-npc (loot_block_npc_vs_npc): a passing squad cannot strip another squad's kill while a member of the owning squad is within range. Distance only, silent.
 
-The ledger. `_owner` maps victim id to { killer, squad, death game_sec }. An NPC kill is owned by the killer's SQUAD (any living member with a clear line holds the claim); a lone killer or the actor falls back to individual ownership. A ttl_table swept at 6 game hours, each flow honouring it only within its own freshness window (1 game hour default). Saved and loaded, with the game-clock import deferred to first update since `game_sec` AVs during load_state. Each row reloads with its death time plus 6 game hours as expiry, and a reload never extends a claim. The `ap_v189_to_v1810_clear_loot_claim` migration empties a save from 1.8.9 or older once.
+The ledger. `_owner` maps victim id to { killer, squad, death game_sec }. An NPC kill is owned by the killer's SQUAD (any living member with a clear line holds the claim); a lone killer or the actor falls back to individual ownership. A ttl_table swept at 6 game hours, each flow honouring it only within its own freshness window (1 game hour default). The claim reads and the freshness test share one game-second reading, `_get_owner_now`, refreshed at most once a real second, so the corpse scan pays no clock read per check; a second-old reading changes no outcome against a window of at least 1 game hour. Saved and loaded, with the game-clock import deferred to first update since `game_sec` AVs during load_state. Each row reloads with its death time plus 6 game hours as expiry, and a reload never extends a claim. The `ap_v189_to_v1810_clear_loot_claim` migration empties a save from 1.8.9 or older once.
 
 Invariants:
 - One concept - distance plus a clear line where the player is involved - applied the same to the actor's kills and to the actor looting; npc-vs-npc drops the ray as an AI-only, invisible case, not a second rule.
@@ -515,7 +515,7 @@ Invariants:
 - Relation is read at block time, so a faction turning hostile lapses its claim live.
 - Block and warn share one test: the squadmate with the clear line is the warn speaker, so the player-facing block is never silent and the warn never fires without a block (bar a 5s per-corpse anti-spam throttle). The NPC-yields cases (reserve-own, npc-vs-npc) are silent by default and only rarely voice an overheard line - an MCM chance roll (`loot_yield_chance`, 0 silences them), a shared cooldown, and the actor within earshot of the yielding NPC.
 - Pure veto: no item transfer, no money, no save-side effect beyond the ledger.
-- No frame or timer hook: recording is death-driven, the block fires on the player's input or the engine's throttled corpse scan (once per 250ms per NPC), and the ray runs only for a claimed, in-range corpse.
+- No frame or timer hook: recording is death-driven, the block fires on the player's input or the engine's corpse scan (once per 250ms per NPC, plus every evaluator tick for an NPC holding a selected corpse, `xr_corpse_detection.script:300-303`), and the ray runs only for a claimed, in-range corpse.
 
 Release. A claim ends by time (per-flow freshness, then the 6h sweep) or by the owner squad or the actor leaving the radius or losing the line. It does not end when the body is looted, so an emptied corpse stays claimed for the freshness window.
 
@@ -932,7 +932,7 @@ Domain state manager.
 |-------|---------|-------|
 | Killers | _ap_killers (kill counts per entity) | populated on squad_on_npc_death |
 | Alphas | _ap_alphas (level / kills / name) | only mutants become alphas; stalker rank handled natively by engine |
-| Alpha-dead grace | _ap_alpha_dead (xttltable TTL, 3600s) | is_alpha returns true during grace |
+| Alpha-dead grace | _ap_alpha_dead (xttltable TTL, 3600s) | is_alpha returns true during grace, false after it; the id is dropped when its entity unregisters |
 | Stalker NEEDS DTO | _ap_stalker_needs (per squad, one timestamp per drive) | NEED_FIELDS in ap_ext_const |
 | Mutant INSTINCTS DTO | _ap_mutant_instincts (per squad, one timestamp per drive) | INSTINCT_FIELDS in ap_ext_const |
 | Squad OPPORTUNITY DTO | _ap_squad_opportunities (per squad, one timestamp per cause) | OPPORTUNITY_FIELDS in ap_ext_const: stash_loot, stash_ambush, stash_fill, area_conquer, area_swarm, area_infest |

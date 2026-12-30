@@ -194,8 +194,8 @@ end
 
 --- Decide whether one FIFO section is actionable at a faction trader: not claimed this window, whitelisted with a positive cap, role-accepted, rank-rolled.
 --- The one market filter chain; injection and sell-out run it identically against their own whitelist ([ap_market_trader_buy] / [ap_market_trader_sell]).
-local function _is_section_eligible(section, faction, role_info, rules, dir)
-    if _claimed:has(faction .. "|" .. section) then return _log_skip(dir, section, "claimed") end
+local function _is_section_eligible(section, faction, role_info, rules, dir, now)
+    if _claimed:has(faction .. "|" .. section, now) then return _log_skip(dir, section, "claimed") end
     local category = xinventory.get_section_category(section)
     local _, rule = _get_rule(section, category, rules)
     if not (rule and rule.max and rule.max > 0) then return _log_skip(dir, section, "not-whitelisted cat=%s", category) end
@@ -215,9 +215,10 @@ local function _collect_eligible_sections(store, faction, role_info, rules, dir)
     local out = {}
     local list = store[faction]
     if not list then return out end
+    local now = xtime.get_game_sec()
     for i = 1, #list do
         local section = list[i]
-        if _is_section_eligible(section, faction, role_info, rules, dir) then out[#out + 1] = section end
+        if _is_section_eligible(section, faction, role_info, rules, dir, now) then out[#out + 1] = section end
     end
     return out
 end

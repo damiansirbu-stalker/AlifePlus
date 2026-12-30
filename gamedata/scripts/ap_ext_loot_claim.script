@@ -1,7 +1,7 @@
 --- ap_ext_loot_claim: corpse loot ownership; kill belongs to the killer, held by distance + clear-line where the player is involved. See architecture.md.
 
 local type, tostring, rawget, RegisterScriptCallback = type, tostring, rawget, RegisterScriptCallback
-local string_format, math_random = string.format, math.random
+local string_format, math_random, os_clock = string.format, math.random, os.clock
 local xevent, xttltable, xcreature, xsquad, xprofiler = xevent, xttltable, xcreature, xsquad, xprofiler
 local xtime, xobject, xpda, xinventory, xcombat = xtime, xobject, xpda, xinventory, xcombat
 local INVALID_BONE_ID = xconst.INVALID_BONE_ID
@@ -37,7 +37,7 @@ local _owner = nil
 local _tip_ttl = nil
 -- actor id, captured at first update (avoids depending on AC_ID load-time global)
 local _ac_id = nil
--- owner map stashed at load_state, imported at first_update; _owner:import calls game_sec which AVs before Level() loads. @src xtime.get_game_sec
+-- owner map stashed at load_state, imported at first_update; _owner:load calls game_sec which AVs before Level() loads. @src xtime.get_game_sec
 local _saved_owner = nil
 -- number of st_ap_loot_claim_warn_NNN variants present, counted at on_game_start
 local _warn_n = 0
@@ -74,11 +74,25 @@ local function _get_corpse_pos(obj)
     return obj:position()
 end
 
+-- The last game-second reading for the claim reads, and the os.clock time it was taken.
+local _owner_now, _owner_now_at = 0, -1
+
+--- Game seconds for the claim reads, refreshed at most once a real second; a claim lives hours, so a second-old reading changes no outcome.
+--- @cost O(1) | 1 os.clock; 1 game_sec (2 luabind) at most once a real second
+local function _get_owner_now()
+    local real = os_clock()
+    if real - _owner_now_at >= 1 then
+        _owner_now = xtime.get_game_sec()
+        _owner_now_at = real
+    end
+    return _owner_now
+end
+
 --- Is the claim still within the given half's TTL (game hours)?
 --- Compares against the stored death timestamp, so each half ages the same row independently.
---- @cost O(1) | 1 game_sec (2 luabind) + arithmetic
+--- @cost O(1) | _get_owner_now + arithmetic
 local function _is_fresh(v, ttl_hours)
-    return (xtime.get_game_sec() - v.t) < ttl_hours * HOURS_TO_SECONDS
+    return (_get_owner_now() - v.t) < ttl_hours * HOURS_TO_SECONDS
 end
 
 --- True when target is within radius of pos (squared compare; avoids the distance_to sqrt).
@@ -114,7 +128,7 @@ local function _show_yield_tip(npc, prefix, pool_n, name)
     if not npc or math_random() * 100 >= cfg.loot_yield_chance then return end
     local actor = db.actor
     if not actor or xcreature.is_actor_enemy(npc) then return end
-    local now = os.clock()
+    local now = os_clock()
     if now < _show_yield_tip_next then return end
     if not _is_in_range(npc:position(), actor:position(), YIELD_EARSHOT) then return end
     if ap_ext_news.is_feed_busy() then return end
@@ -265,7 +279,7 @@ end
 --- @cost O(1) | 1 ttl lookup + two rule checks that early-out before any luabind on the common path
 local function _is_npc_loot_excluded(orig, obj)
     if not obj or not _ac_id then return orig(obj) end
-    local v = _owner:get(obj:id())
+    local v = _owner:get(obj:id(), _get_owner_now())
     if _is_reserve_own_excluded(v, obj) then return true end
     if _is_squad_claim_excluded(v, obj, _current_looker) then return true end
     return orig(obj)
@@ -315,7 +329,7 @@ end
 local function _find_claim_owner(corpse)
     if not corpse then return nil end
     local id = corpse:id()
-    local v = id and _owner:get(id)
+    local v = id and _owner:get(id, _get_owner_now())
     if not v then return nil end
     local dbg = ap_core_debug.is_enabled()
     local tmr = xprofiler.new_if(dbg):start()
