@@ -3,7 +3,7 @@
 local pairs, next, type, tonumber, tostring, RegisterScriptCallback = pairs, next, type, tonumber, tostring, RegisterScriptCallback
 local math_floor, math_random, string_match, string_sub, string_format = math.floor, math.random, string.match, string.sub, string.format
 local xobject, xsmart, xsmart_spawn, xtime, xprofiler, xlevel = xobject, xsmart, xsmart_spawn, xtime, xprofiler, xlevel
-local xsquad, xcreature, xinventory, xevent, xpda, get_object_squad = xsquad, xcreature, xinventory, xevent, xpda, get_object_squad
+local xsquad, xcreature, xinventory, xpda, get_object_squad = xsquad, xcreature, xinventory, xpda, get_object_squad
 
 local CALLBACK = ap_core_const.CALLBACK
 local cfg = ap_core_mcm.cfg
@@ -1186,16 +1186,6 @@ local function _on_squad_npc_death(squad, se_npc, _)
         entry.smart_id, entry.role, se_npc.id)
 end
 
--- Restore the missing fallback in xr_logic.get_customdata_or_ini_file for a saved "*" generated-ini name.
--- db.dynamic_ltx (xr_logic.script:1234-1236) has no fallback and would be an engine fatal; warn + default.
-local function _resolve_logic_ini(original, npc, filename)
-    local ini, name = original(npc, filename)
-    if ini then return ini, name end
-    ap_core_debug.warn("[MUTATOR.SMART] unresolved logic ini '%s' on npc=%s, loading empty logic",
-        tostring(filename), npc:name())
-    return ini_file("default_custom_data.ltx"), "default_custom_data.ltx"
-end
-
 --- True when the npc is an outpost service by section identity, ledgered or not: the permanent key for the task/hub-dialog gates and the dynamic jobs skip.
 --- An unmade leftover stays gated for life; guards never match.
 --- @cost O(1) | get_object_squad + 1 heavy (section_name)
@@ -1280,7 +1270,6 @@ function apply_infest(smart_id, faction, level_id)
 end
 
 function on_game_start()
-    xevent.register_hook("xr_logic", "get_customdata_or_ini_file", _resolve_logic_ini)
     for _, mut in pairs(MUTATIONS) do
         _state[mut.name] = {}
         _pending[mut.name] = nil
