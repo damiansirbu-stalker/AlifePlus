@@ -1,6 +1,6 @@
 --- ap_ext_consequences_harvest: Harvest consequences; rob (outlaws chase the artefact taker), haunt (aberrant mutants converge on the pickup site).
 
-local ipairs, xobject, xsmart = ipairs, xobject, xsmart
+local xobject, xsmart = xobject, xsmart
 local game_relations, get_actor_true_community = game_relations, get_actor_true_community
 local ap_core_debug, ap_ext_common, ap_core_record, ap_core_consumer, ap_core_util, ap_ext_util = ap_core_debug, ap_ext_common, ap_core_record, ap_core_consumer, ap_core_util, ap_ext_util
 
@@ -21,21 +21,18 @@ local _personality_rob = { PERSONALITY.GREED, PERSONALITY.AGGRESSION }
 local _alignment_haunt = ap_ext_const.alignment_mutant
 local _species_haunt = ap_ext_const.alignment_mutant_aberrant
 local _personality_haunt = { PERSONALITY.PERCEPTION, PERSONALITY.TERRITORY }
+local _match_haunt = ap_ext_util.create_mutant_predicate(_species_haunt, _personality_haunt)
 
 local _move_actor_chasers = ap_ext_common.register_actor_chasers
 
 local _move_squad_chasers = ap_ext_common.register_squad_chasers
 
--- Keep chasers hostile to the taker's community that pass the rob personality roll.
-local function _find_eligible_robbers(chasers, target_community)
-    local robbers = {}
-    for _, squad in ipairs(chasers) do
-        if game_relations.is_factions_enemies(squad.player_id, target_community)
-            and ap_ext_util.check_personality(_personality_rob, squad.player_id) then
-            robbers[#robbers + 1] = squad
-        end
+-- A find_squads match test: the squad is hostile to the taker's community and passes the rob personality roll.
+local function _create_robber_match(target_community)
+    return function(squad)
+        return game_relations.is_factions_enemies(squad.player_id, target_community)
+            and ap_ext_util.check_personality(_personality_rob, squad.player_id)
     end
-    return robbers
 end
 
 local function _run_rob(event_data)
@@ -59,20 +56,18 @@ local function _run_rob(event_data)
         level_id = level_id, max_count = cfg.consequence_harvest_rob_max_squads,
         exclude_squad_id = event_data.taker_squad_id,
         allow_preempt = true,
+        match = _create_robber_match(target_community),
     })
-    local robbers = _find_eligible_robbers(chasers, target_community)
     local moved = {}
     local code, reason = RESULT.SUCCESS, nil
     if #chasers == 0 then
         code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
-    elseif #robbers == 0 then
-        code, reason = RESULT.FAILED_RULES, REASON.NO_ELIGIBLE_SQUAD
     else
         local chase_opts = { check_relation = true, rush = cfg.consequence_harvest_rob_rush }
         if taker_is_player then
-            _move_actor_chasers(robbers, moved, chase_opts)
+            _move_actor_chasers(chasers, moved, chase_opts)
         else
-            _move_squad_chasers(robbers, taker_squad_id, moved, chase_opts)
+            _move_squad_chasers(chasers, taker_squad_id, moved, chase_opts)
         end
         if #moved == 0 then code, reason = RESULT.FAILED_ACTION, REASON.MOVE_FAILED end
     end
@@ -105,11 +100,10 @@ local function _run_haunt(event_data)
             level_id = level_id, max_count = cfg.consequence_harvest_haunt_max_squads,
             exclude_at_smart_id = target_smart.id,
             allow_preempt = true,
+            match = _match_haunt,
         })
-        local squads = ap_ext_util.filter_mutant_squads(candidates, _species_haunt, _personality_haunt)
-        moved, last_reason = ap_ext_common.register_squads(squads, target_smart, { interruptable = false })
+        moved, last_reason = ap_ext_common.register_squads(candidates, target_smart, { interruptable = false })
         if #candidates == 0 then code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
-        elseif #squads == 0 then code, reason = RESULT.FAILED_RULES, REASON.NO_ELIGIBLE_SQUAD
         elseif #moved == 0 then code, reason = RESULT.FAILED_ACTION, (last_reason or REASON.MOVE_FAILED) end
     end
     if code ~= RESULT.SUCCESS then return { code = code, reason = reason } end

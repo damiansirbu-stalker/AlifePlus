@@ -143,22 +143,16 @@ function check_personality(traits, community)
     return math_random() < chance
 end
 
---- Keep candidates whose mutant species is in species_set and that pass the personality roll.
---- Shared by the mutant reactive consequences (scavenge, hunt, haunt); species resolved per squad.
---- @param candidates table Array of squad server objects
+--- A find_squads match test: the squad's mutant species is in species_set and passes the personality roll.
+--- Shared by the mutant reactive consequences, so the sample is drawn from eligible squads only.
 --- @param species_set table Hash set { [species] = true }
 --- @param personality table Array of PERSONALITY trait keys
---- @return table Array of eligible squads
-function filter_mutant_squads(candidates, species_set, personality)
-    local out = {}
-    for i = 1, #candidates do
-        local squad = candidates[i]
+--- @return function fn(squad) -> boolean
+function create_mutant_predicate(species_set, personality)
+    return function(squad)
         local species = xcreature.get_mutant_species(squad.id)
-        if species and species_set[species] and check_personality(personality, species) then
-            out[#out + 1] = squad
-        end
+        return species ~= nil and species_set[species] == true and check_personality(personality, species)
     end
-    return out
 end
 
 --- Roll a tactical-soundness check against random; true when the candidate passes.

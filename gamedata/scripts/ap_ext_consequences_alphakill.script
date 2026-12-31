@@ -1,7 +1,6 @@
 --- ap_ext_consequences_alphakill: Same-species mutants hunt the alpha's killer (alphakill_targeted)
 
-local ipairs = ipairs
-local xsquad, xcreature, xconst = xsquad, xcreature, xconst
+local xsquad, xconst = xsquad, xconst
 local ap_core_debug, ap_core_record, ap_core_consumer, ap_core_util, ap_ext_util = ap_core_debug, ap_core_record, ap_core_consumer, ap_core_util, ap_ext_util
 
 local RESULT = ap_core_const.RESULT
@@ -20,18 +19,6 @@ local _personality = { PERSONALITY.AGGRESSION }
 local _move_actor_chasers = ap_ext_common.register_actor_chasers
 
 local _move_squad_chasers = ap_ext_common.register_squad_chasers
-
--- Keep candidates of the victim's exact species that pass the aggression roll.
-local function _find_same_species_hunters(candidates, victim_species)
-    local hunters = {}
-    for _, squad in ipairs(candidates) do
-        local species = xcreature.get_mutant_species(squad.id)
-        if species == victim_species and ap_ext_util.check_personality(_personality, species) then
-            hunters[#hunters + 1] = squad
-        end
-    end
-    return hunters
-end
 
 local function _run_hunt(event_data)
     local killer_id, level_id = event_data.killer_id, event_data.level_id
@@ -54,19 +41,17 @@ local function _run_hunt(event_data)
         factions = _alignment_mutant, min_distance = ap_core_const.RADIUS_CLOSE_MAX, max_distance = RANGE_SCENT,
         level_id = level_id, max_count = cfg.consequence_alphakill_targeted_max_squads,
         allow_preempt = true,
+        match = ap_ext_util.create_mutant_predicate({ [victim_species] = true }, _personality),
     })
-    local hunters = _find_same_species_hunters(candidates, victim_species)
     local moved = {}
     local code, reason = RESULT.SUCCESS, nil
     if #candidates == 0 then
         code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
-    elseif #hunters == 0 then
-        code, reason = RESULT.FAILED_RULES, REASON.NO_ELIGIBLE_SQUAD
     else
         if is_player_kill then
-            _move_actor_chasers(hunters, moved)
+            _move_actor_chasers(candidates, moved)
         else
-            _move_squad_chasers(hunters, killer_squad.id, moved)
+            _move_squad_chasers(candidates, killer_squad.id, moved)
         end
         if #moved == 0 then code, reason = RESULT.FAILED_ACTION, REASON.MOVE_FAILED end
     end
