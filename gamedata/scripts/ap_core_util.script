@@ -8,22 +8,8 @@ local ap_core_debug, ap_core_broker, ap_core_cache = ap_core_debug, ap_core_brok
 local VERDICT = ap_core_const.VERDICT
 local REASON = ap_core_const.REASON
 
-local SERVICE_ROLES = { "trader", "medic", "mechanic" }
 -- Real seconds a service NPC's role answer is reused, so a job swap shows within it (xsmart.get_npc_roles).
 local ROLE_CACHE_SEC = 10
-
---- Dynamic-walk dispatch tables for the role resolvers (smart.npc_info roster, online-only).
-local _DYN_GET = {
-    trader   = function(s) return xsmart.get_smart_trader(s, ROLE_CACHE_SEC)   end,
-    medic    = function(s) return xsmart.get_smart_medic(s, ROLE_CACHE_SEC)    end,
-    mechanic = function(s) return xsmart.get_smart_mechanic(s, ROLE_CACHE_SEC) end,
-}
-
-local _DYN_HAS = {
-    trader   = function(s) return xsmart.has_smart_trader(s, ROLE_CACHE_SEC)   end,
-    medic    = function(s) return xsmart.has_smart_medic(s, ROLE_CACHE_SEC)    end,
-    mechanic = function(s) return xsmart.has_smart_mechanic(s, ROLE_CACHE_SEC) end,
-}
 
 local function _format_factions(factions)
     if not factions then return "any" end
@@ -31,25 +17,6 @@ local function _format_factions(factions)
     local keys = {}
     for k in pairs(factions) do keys[#keys + 1] = tostring(k) end
     return #keys > 0 and table_concat(keys, ",") or "empty"
-end
-
---- Resolve a service NPC at a smart by role via the dynamic walk (smart.npc_info, online truth); nil for offline smarts.
---- Arrival trade always runs online, so the online answer is what matters.
---- @param smart smart_terrain
---- @param role string "trader" | "medic" | "mechanic"
---- @return game_object|nil Online live NPC of this role at this smart, or nil
-local function _get_role_at_smart(smart, role)
-    if not smart then return nil end
-    return _DYN_GET[role] and _DYN_GET[role](smart)
-end
-
---- Boolean predicate. Dynamic walk (online truth); false for offline smarts.
---- @param smart smart_terrain
---- @param role string "trader" | "medic" | "mechanic"
---- @return boolean
-local function _has_role_at_smart(smart, role)
-    if not smart then return false end
-    return _DYN_HAS[role] and _DYN_HAS[role](smart) or false
 end
 
 local function _is_actor_chase(entry)
@@ -247,28 +214,38 @@ function find_first_smart(opts)
     return xsmart.find_first_smart(local_opts)
 end
 
---- Any service NPC (trader / medic / mechanic) at smart.
---- Tries roles in priority order so trader wins when multiple are present.
---- @cost O(n) entries | 0 luabind (pure Lua table walk)
+--- Any service NPC (trader / medic / mechanic) at smart, in one walk of smart.npc_info (online truth).
+--- The first trader wins, else the first medic, else the first mechanic, in the roster's walk order.
+--- @cost O(n) entries | about 5 luabind per entry on a stored role (get_go, alive, id, section), 2-3 more on a detection
 --- @param smart smart_terrain
 --- @return game_object|nil
 function get_smart_service_npc(smart)
-    if not smart then return nil end
-    for i = 1, #SERVICE_ROLES do
-        local npc = _get_role_at_smart(smart, SERVICE_ROLES[i])
-        if npc then return npc end
+    if not smart or not smart.npc_info then return nil end
+    local medic, mechanic
+    for npc_id in pairs(smart.npc_info) do
+        local npc = xobject.get_go(npc_id)
+        if npc and npc:alive() then
+            local roles = xsmart.get_npc_roles(npc, ROLE_CACHE_SEC)
+            if roles.trader then return npc end
+            if roles.medic and not medic then medic = npc end
+            if roles.mechanic and not mechanic then mechanic = npc end
+        end
     end
-    return nil
+    return medic or mechanic
 end
 
---- True if any service NPC (trader / medic / mechanic) is present at smart.
---- @cost O(n) entries | 0 luabind (pure Lua table walk)
+--- True if any service NPC (trader / medic / mechanic) is present at smart, in one walk of smart.npc_info.
+--- @cost O(n) entries | about 5 luabind per entry on a stored role, 2-3 more on a detection; stops at the first service NPC
 --- @param smart smart_terrain
 --- @return boolean
 function has_smart_service_npc(smart)
-    if not smart then return false end
-    for i = 1, #SERVICE_ROLES do
-        if _has_role_at_smart(smart, SERVICE_ROLES[i]) then return true end
+    if not smart or not smart.npc_info then return false end
+    for npc_id in pairs(smart.npc_info) do
+        local npc = xobject.get_go(npc_id)
+        if npc and npc:alive() then
+            local roles = xsmart.get_npc_roles(npc, ROLE_CACHE_SEC)
+            if roles.trader or roles.medic or roles.mechanic then return true end
+        end
     end
     return false
 end
