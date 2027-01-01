@@ -1165,7 +1165,7 @@ Three gates filter who participates: alignment (hard, deterministic), species (h
 
 - Alignment: can this faction do this consequence at all. Static set lookup.
 - Species: filters mutant kinds (cowardly, feral, predator, aberrant). Stalkers have no species and pass automatically. Resolved once per squad, cached.
-- Personality: rolls the probability of acting given relevant trait scores. avg(traits), clamped to [PERSONALITY_FLOOR, PERSONALITY_CEILING]. Inverted traits (only INV_AGGRESSION, INV_DISCIPLINE, INV_TERRITORY are defined) resolve as 1 - base before averaging.
+- Personality: rolls the probability of acting given relevant trait scores. avg(traits), clamped to [PERSONALITY_FLOOR, PERSONALITY_CEILING]. Inverted traits (INV_AGGRESSION, INV_DISCIPLINE, INV_TERRITORY and INV_GREED) resolve as 1 - base before averaging.
 
 Not every consequence uses all three. Human-only consequences skip species. Some have no gates beyond the toggle. When gates are present, order is alignment -> species -> personality.
 
@@ -1226,7 +1226,7 @@ Stalker factions carry the traits aggression, greed, survival, perception, terri
 
 Formula: chance = clamp(avg(relevant_traits), PERSONALITY_FLOOR, PERSONALITY_CEILING). PERSONALITY_FLOOR = 0.10, PERSONALITY_CEILING = 0.70 (ap_ext_const). No per-consequence weight. Floor ensures even unfavorable factions act occasionally; ceiling ensures even favorable factions fail sometimes.
 
-Inverted traits: traits prefixed with INV_ resolve as 1 - base_value before averaging. Used for behaviors driven by absence of a quality (fleeing gated by INV_DISCIPLINE + INV_TERRITORY: low discipline and low territorial attachment = more likely to flee). Only INV_AGGRESSION, INV_DISCIPLINE, INV_TERRITORY are defined (ap_ext_const).
+Inverted traits: traits prefixed with INV_ resolve as 1 - base_value before averaging. Used for behaviors driven by absence of a quality (fleeing gated by INV_DISCIPLINE + INV_TERRITORY: low discipline and low territorial attachment = more likely to flee). INV_AGGRESSION, INV_DISCIPLINE, INV_TERRITORY and INV_GREED are defined (ap_ext_const).
 
 Trait value design: tiered values in 0.10 steps (0.10, 0.20, ..., 0.90) to ensure clean math. Survival is a flat band (0.40-0.60) for all factions and species. Biological needs are universal drives, not faction differentiators. Each value is a direct probability grounded in GSC lore (monstry.doc, Ai.doc).
 
@@ -1265,15 +1265,15 @@ Stalker needs:
 
 | Drive | Flag | Effect |
 |-------|------|--------|
-| hunger | active_period | day only |
+| hunger | (none) | any time |
 | sleep | dormant_period | night only |
-| rest | dormant_period | night only |
-| heal | active_period | day only |
+| rest | (none) | any time |
+| heal | (none) | any time |
 | shelter | dormant_period | night only |
 | supply | active_period | day only |
 | money | active_period | day only |
 | job | active_period | day only |
-| social | active_period | day only |
+| social | (none) | any time |
 
 Mutant instincts:
 
@@ -1357,7 +1357,7 @@ Subscribe to cause events via xbus. No AP code dependency - xlibs only.
 
 ```lua
 xbus.subscribe("cause:massacre", function(data)
-    -- data.position, data.level_id, data.squad_id
+    -- data.position, data.level_id, data.smart, data.victim_squad, data.killer_squad
 end, "my_mod")
 ```
 

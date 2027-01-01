@@ -61,7 +61,7 @@ Zero AP code dependency. Subscribe via xbus. Good for telemetry, journals, sound
 
 ```lua
 xbus.subscribe("cause:massacre", function(data)
-    -- data.position, data.level_id, data.squad_id, plus payload
+    -- data.position, data.level_id, data.smart, data.victim_squad, data.killer_squad
     log("massacre at level %d", data.level_id)
 end, "my_mod")
 ```
