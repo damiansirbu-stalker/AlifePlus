@@ -659,16 +659,19 @@ cfg, get_config, load_config = xmcm.create_config("ap", defaults, _build_path)
 -- Uses functor_ui (gui arg) and closes via On_Cancel to dodge the ui_mcm scroll_opt:Clear use-after-free.
 local function _apply_profile(gui, overrides, msg)
     local config = axr_main.config
+    local paths = {}
     for k, v in pairs(defaults) do
         local path = _build_path(k)
         if path then
             local val = v
             if overrides and overrides[k] ~= nil then val = overrides[k] end
             config:w_value("mcm", path, val)
+            paths[#paths + 1] = path
         end
     end
     config:save()
     load_config()
+    xmcm.clear_pending(gui, paths)
     SendScriptCallback(ap_core_const.CALLBACK.MCM_OPTION_RESTORE_DEFAULT)
     if gui then
         if gui.owner and gui.owner.SetMsg then
