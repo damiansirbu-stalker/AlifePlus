@@ -512,6 +512,7 @@ Invariants:
 - One concept - distance plus a clear line where the player is involved - applied the same to the actor's kills and to the actor looting; npc-vs-npc drops the ray as an AI-only, invisible case, not a second rule.
 - Ownership is the killer's squad, not the individual; losing one member never frees the body while another holds range and line.
 - Companions, zombified killers, and story corpses never hold a claim against the actor.
+- A killer hostile to the actor holds no claim, so the actor may loot an enemy's kill: a squad is judged by its relation to the actor, a lone killer by his faction's.
 - Relation is read at block time, so a faction turning hostile lapses its claim live.
 - Block and warn share one test: the squadmate with the clear line is the warn speaker, so the player-facing block is never silent and the warn never fires without a block (bar a 5s per-corpse anti-spam throttle). The NPC-yields cases (reserve-own, npc-vs-npc) are silent by default and only rarely voice an overheard line - an MCM chance roll (`loot_yield_chance`, 0 silences them), a shared cooldown, and the actor within earshot of the yielding NPC.
 - Pure veto: no item transfer, no money, no save-side effect beyond the ledger.
