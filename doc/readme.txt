@@ -40,7 +40,7 @@ Collaborations:
 
 [ Hero image: alifeplus-hero.gif - squads react across the Zone ]
 
-My work is free and open source, ships in most modpacks, and integrates with established projects.
+My work is free and open source, comes in most modpacks, and integrates with established projects.
 An organized group copies my work, defames, impersonates and review-bombs me across platforms.
 You can help with a review, a rating, a proper bug report, or a coffee on Ko-fi: https://ko-fi.com/damiansirbu
 
@@ -141,7 +141,7 @@ Infest: a pack led by an alpha turns its den into a nest, which holds more mutan
 
 Creatures
 
-Alpha: a mutant that keeps on killing rises in level, hitting harder, shrugging off more damage and carrying more trophy parts with each one, and it never flees when hurt.
+Alpha: a mutant that keeps on killing rises in level, hitting harder, shrugging off more damage and carrying more trophy parts with each one, and it keeps fighting when hurt.
 
 Economy
 
@@ -272,7 +272,7 @@ See the Health and JitProfiler links up top for every test and smoke result, and
 ---
 
 Compatibility:
-Depends only on xlibs. Install and uninstall mid-save work. Tested: Anomaly 1.5.3, GAMMA, EFP, Zona, Forgotten Zone.
+Needs xlibs only. Add or remove mid-save. Tested: Anomaly 1.5.3, GAMMA, EFP, Zona, Forgotten Zone.
 Drop:
 - Clash Routing and Alife Pathing manager (CRAP) - it overwrites the squad targets AlifePlus owns to force random squads into fights, and keeps those squads always online.
 - Cypret's SafeSpawn - it force-toggles NPC online-switching and sweeps alife on every level change, fighting the AlifePlus squad and online-state handling.
@@ -293,10 +293,10 @@ Interferes:
   A squad under both takes orders from both.
 Coexists:
 - More Aggressive NPC Looting (on by default in EFP) - NPCs keep looting while you stand nearby, and more corpses count as lootable. The loot claim and the inventory bounds apply on top.
-- Warfare A-Life Overhaul (Vintar0 via the ownership flag, erepb via the integration API), current Better A-Life Overhaul - AlifePlus recognizes their squads and never routes them.
+- Warfare A-Life Overhaul (Vintar0 via the ownership flag, erepb via the integration API), current Better A-Life Overhaul - AlifePlus recognizes their squads and leaves their routing to them.
 - GAMMA Ballistics Overhaul, Actor Damage Balancer - both scale the hit power instead of replacing it, so AP's alpha damage modifier survives into final damage.
 - New Levels - AlifePlus knows its Promzona, Grimwood, Town Yuzhniy and Bunker A1 maps, their campfires, traders and danger (needs xlibs 1.10.2).
-Everything else coexists, as long as it extends X-Ray and Anomaly and never overrides them.
+Everything else coexists, as long as it extends X-Ray and Anomaly and leaves their files in place.
 
 ---
 
@@ -363,7 +363,7 @@ Credits:
 
 Usage and License:
   Modpacks: allowed and encouraged. Keep the readme and license files.
-  Addons, patches, integrations: allowed. Credit "AlifePlus by Damian Sirbu" visibly on your mod page.
+  Addons, patches and integrations are allowed with visible credit.
   Reproducing the implementation in other software: not allowed, even with credit.
   The full license is in the LICENSE file and on GitHub.
 

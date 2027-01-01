@@ -22,7 +22,7 @@ Where AlifePlus goes past GSC's design, the text says so, and nothing in the Zon
 
 Every decision AlifePlus makes answers an event.
 Where X-Ray raises one, such as a death, a healing or an artefact taken, AlifePlus listens to it.
-Where X-Ray raises none, AlifePlus adds the event itself.
+For every other moment, AlifePlus adds the event itself.
 ap_squad_on_change fires when a squad moves, comes online, changes smart terrain or stops, and a quiet squad gets the same event on its turn. ap_npc_medkit_use fires when an NPC uses a medkit.
 There is no director and no script of what should happen. What happens next comes from what happened before.
 GSC designed the distress signal the same way, an event weighed by distance, gain and character.
@@ -79,7 +79,7 @@ Every system runs through the same two gates GSC designed: what a faction is all
 Alignment decides what a faction or species can do at all.
 GSC sorted characters on 2 axes. The first runs from principled through independent to unprincipled, and the second from good to evil. Each type carries rules of its own.
 AlifePlus carries the first axis onto factions.
-A principled faction, such as the military or Duty, never flees a base.
+A principled faction, such as the military or Duty, stays to defend a base.
 Ecologists leave every smart terrain to others, and outlaws pass the wounded by.
 Mutants take the same treatment by species, grounded in GSC's four creature groups and the fear between them.
 The humanoid mutants avoid the bloodsucker, the pseudogiant and the poltergeist.
