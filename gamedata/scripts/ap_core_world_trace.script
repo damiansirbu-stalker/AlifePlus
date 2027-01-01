@@ -2,7 +2,7 @@
 local pairs, tostring, table_sort, table_concat = pairs, tostring, table.sort, table.concat
 local string_format, RegisterScriptCallback = string.format, RegisterScriptCallback
 local xlog, xlevel, xsmart, xsquad = xlog, xlevel, xsmart, xsquad
-local xcreature, xobject, xslice, xprofiler = xcreature, xobject, xslice, xprofiler
+local xcreature, xobject, xslice, xprofiler, xinventory = xcreature, xobject, xslice, xprofiler, xinventory
 local CALLBACK = ap_core_const.CALLBACK
 
 local DIAG_INTERVAL_SEC = 60
@@ -203,11 +203,23 @@ function is_enabled()
     return _enabled
 end
 
---- Write one world-log line, no-op when the toggle is off. Also the sink passed to xinventory.log_inventory.
+--- Write one world-log line, no-op when the toggle is off.
 --- @cost O(1) | 0 luabind
 function debug(fmt, ...)
     if not _enabled then return end
     log.debug(fmt, ...)
+end
+
+--- Write an NPC's inventory as one inv_dump line of per-section counts, no-op when the toggle is off.
+--- @cost O(inventory) | 1 walk + 1 section read per item (xinventory.collect_section_counts)
+--- @param npc game_object trader or NPC to dump
+--- @param tag string the calling feature: "trade", "market", "service"
+function log_inventory(npc, tag)
+    if not (_enabled and npc) then return end
+    local counts, order, total = xinventory.collect_section_counts(npc)
+    local parts = {}
+    for k = 1, #order do parts[k] = order[k] .. " x" .. counts[order[k]] end
+    log.debug("inv_dump(%s) npc=%d n=%d [%s]", tag, npc:id(), total, table_concat(parts, ", "))
 end
 
 function on_game_start()

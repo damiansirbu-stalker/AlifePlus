@@ -17,6 +17,8 @@ local SERVICE_RANK = 0
 local CONQUEST_KEY = "ap_conquest"
 local SWARM_KEY = "ap_swarm"
 local INFEST_KEY = "ap_infest"
+-- Conquest squad sections per xlevel danger tier over the {novice, advanced, veteran} pool.
+local TIER_CEILING = { [0] = 1, [1] = 2, [2] = 2, [3] = 3, [4] = 3, [5] = 3 }
 
 local TIMER_EV = "ap_ext_smart_mutator"
 local SCAN_ID = "mutation_scan"
@@ -105,7 +107,8 @@ end
 local MUTATIONS = {
     conquest = {
         name = MUT_CONQUEST, key = CONQUEST_KEY, id_word = "faction", refresh = true, grows_services = true,
-        apply = xsmart_spawn.set_exclusive_tiered, clear = xsmart_spawn.clear_exclusive_spawn,
+        apply = function(smart, key, faction, num) return xsmart_spawn.set_exclusive_tiered(smart, key, faction, { spawn_num = num, ceiling = TIER_CEILING }) end,
+        clear = xsmart_spawn.clear_exclusive_spawn,
         mutate_cfg = "mutator_area_conquest_mutate_smart",
         decay_cfg = "mutator_area_conquest_decay_hours",
         num_cfg = "mutator_area_conquest_spawn_num",
@@ -336,7 +339,7 @@ local function _apply_service_entries(smart, data)
         xsmart_spawn.set_exclusive_section(smart, _get_service_key(role), _get_service_section(data.faction, role), 1)
     end
     if (data.guards or 0) > 0 then
-        local pool = xsmart_spawn.get_tiered_squads(smart, data.faction)
+        local pool = xsmart_spawn.get_tiered_squads(smart, data.faction, TIER_CEILING)
         if pool then xsmart_spawn.set_exclusive_section(smart, GUARD_KEY, pool, data.guards) end
     end
 end
@@ -1181,7 +1184,7 @@ local function _on_squad_npc_death(squad, se_npc, _)
             entry.smart_id, entry.role, se_npc.id)
         return
     end
-    if ap_core_world_trace.is_enabled() then xinventory.log_inventory(victim, "service", ap_core_world_trace.debug) end
+    ap_core_world_trace.log_inventory(victim, "service")
     xinventory.iterate_inventory(victim:id(), _release_item)
     ap_core_debug.debug("[MUTATOR.SMART] service_loot_null: smart=%d role=%s npc=%d",
         entry.smart_id, entry.role, se_npc.id)
