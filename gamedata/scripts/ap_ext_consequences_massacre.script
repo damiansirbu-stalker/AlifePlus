@@ -23,11 +23,7 @@ local _personality_scavenge = { PERSONALITY.SURVIVAL, PERSONALITY.PERCEPTION }
 
 local _alignment_loot = ap_ext_const.alignment_outlaw
 local _personality_loot = { PERSONALITY.GREED, PERSONALITY.PERCEPTION }
-local _match_scavenge = ap_ext_util.create_mutant_predicate(_species_scavenge, _personality_scavenge)
-
-local function _is_looter(squad)
-    return ap_ext_util.check_personality(_personality_loot, squad.player_id)
-end
+local _match_scavenge = ap_ext_util.create_mutant_predicate(_species_scavenge)
 
 local function _run_investigate(event_data)
     local position, smart, level_id = event_data.position, event_data.smart, event_data.level_id
@@ -37,22 +33,21 @@ local function _run_investigate(event_data)
     if not ap_ext_util.check_alignment(_alignment_investigate, investigate_faction) then
         return { code = RESULT.FAILED_RULES, reason = REASON.WRONG_ALIGNMENT, community = investigate_faction }
     end
-    if not ap_ext_util.check_personality(_personality_investigate, investigate_faction) then
-        return { code = RESULT.FAILED_RULES, reason = REASON.LOW_PERSONALITY }
-    end
 
     local squads = ap_core_util.find_squads(position, {
         factions = investigate_faction, min_distance = ap_core_const.RADIUS_CLOSE_MAX, max_distance = ap_core_const.RANGE_RADIO,
         level_id = level_id, max_count = cfg.consequence_massacre_investigate_max_squads,
         exclude_at_smart_id = smart.id, allow_preempt = true,
     })
-    local moved, last_reason = ap_ext_common.register_squads(squads, smart, {
+    local investigators = ap_ext_util.filter_squads_by_personality(squads, _personality_investigate, "massacre_investigate")
+    local moved, last_reason = ap_ext_common.register_squads(investigators, smart, {
         rush = cfg.consequence_massacre_investigate_rush,
         pre_release_gulag = PRE_RELEASE_GULAG.MASSACRE_INVESTIGATE,
         interruptable = false,
     })
     local code, reason = RESULT.SUCCESS, nil
     if #squads == 0 then code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
+    elseif #investigators == 0 then code, reason = RESULT.FAILED_RULES, REASON.LOW_PERSONALITY
     elseif #moved == 0 then code, reason = RESULT.FAILED_ACTION, (last_reason or REASON.MOVE_FAILED) end
     if code ~= RESULT.SUCCESS then return { code = code, reason = reason } end
     for i = 1, #moved do
@@ -75,12 +70,14 @@ local function _run_scavenge(event_data)
         exclude_at_smart_id = smart.id, allow_preempt = true,
         match = _match_scavenge,
     })
-    local moved, last_reason = ap_ext_common.register_squads(candidates, smart, {
+    local scavengers = ap_ext_util.filter_squads_by_personality(candidates, _personality_scavenge, "massacre_scavenge")
+    local moved, last_reason = ap_ext_common.register_squads(scavengers, smart, {
         pre_release_gulag = PRE_RELEASE_GULAG.MASSACRE_SCAVENGE,
         interruptable = false,
     })
     local code, reason = RESULT.SUCCESS, nil
     if #candidates == 0 then code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
+    elseif #scavengers == 0 then code, reason = RESULT.FAILED_RULES, REASON.LOW_PERSONALITY
     elseif #moved == 0 then code, reason = RESULT.FAILED_ACTION, (last_reason or REASON.MOVE_FAILED) end
     if code ~= RESULT.SUCCESS then return { code = code, reason = reason } end
     for i = 1, #moved do
@@ -101,15 +98,16 @@ local function _run_loot(event_data)
         factions = _alignment_loot, min_distance = ap_core_const.RADIUS_CLOSE_MAX, max_distance = ap_core_const.RANGE_RADIO,
         level_id = level_id, max_count = cfg.consequence_massacre_loot_max_squads,
         exclude_at_smart_id = smart.id, allow_preempt = true,
-        match = _is_looter,
     })
-    local moved, last_reason = ap_ext_common.register_squads(candidates, smart, {
+    local looters = ap_ext_util.filter_squads_by_personality(candidates, _personality_loot, "massacre_loot")
+    local moved, last_reason = ap_ext_common.register_squads(looters, smart, {
         rush = cfg.consequence_massacre_loot_rush,
         pre_release_gulag = PRE_RELEASE_GULAG.MASSACRE_LOOT,
         interruptable = false,
     })
     local code, reason = RESULT.SUCCESS, nil
     if #candidates == 0 then code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
+    elseif #looters == 0 then code, reason = RESULT.FAILED_RULES, REASON.LOW_PERSONALITY
     elseif #moved == 0 then code, reason = RESULT.FAILED_ACTION, (last_reason or REASON.MOVE_FAILED) end
     if code ~= RESULT.SUCCESS then return { code = code, reason = reason } end
     for i = 1, #moved do

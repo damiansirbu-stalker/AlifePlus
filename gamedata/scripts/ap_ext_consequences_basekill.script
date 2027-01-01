@@ -26,9 +26,6 @@ local function _run_support(event_data)
     local factions, position, level_id = event_data.factions, event_data.position, event_data.level_id
     if not smart or not factions or not position then return { code = RESULT.FAILED_RULES, reason = REASON.NIL_ARGS } end
     if not ap_ext_util.check_alignment(_alignment_support, event_data.faction) then return { code = RESULT.FAILED_RULES, reason = REASON.WRONG_ALIGNMENT, community = event_data.faction } end
-    if not ap_ext_util.check_personality(_personality_support, event_data.faction) then
-        return { code = RESULT.FAILED_RULES, reason = REASON.LOW_PERSONALITY }
-    end
 
     local squads = ap_core_util.find_squads(position, {
         factions = factions,
@@ -38,13 +35,15 @@ local function _run_support(event_data)
         exclude_at_smart_id = smart.id,
         allow_preempt = true,
     })
-    local moved, last_reason = ap_ext_common.register_squads(squads, smart, {
+    local supporters = ap_ext_util.filter_squads_by_personality(squads, _personality_support, "basekill_support")
+    local moved, last_reason = ap_ext_common.register_squads(supporters, smart, {
         rush = cfg.consequence_basekill_support_rush,
         pre_release_gulag = PRE_RELEASE_GULAG.BASEKILL_SUPPORT,
         interruptable = false,
     })
     local code, reason = RESULT.SUCCESS, nil
     if #squads == 0 then code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
+    elseif #supporters == 0 then code, reason = RESULT.FAILED_RULES, REASON.LOW_PERSONALITY
     elseif #moved == 0 then code, reason = RESULT.FAILED_ACTION, (last_reason or REASON.MOVE_FAILED) end
     if code ~= RESULT.SUCCESS then return { code = code, reason = reason } end
     for i = 1, #moved do
@@ -62,9 +61,6 @@ local function _run_flee(event_data)
     local level_id = event_data.level_id
     if not smart or not factions then return { code = RESULT.FAILED_RULES, reason = REASON.NIL_ARGS } end
     if not ap_ext_util.check_alignment(_alignment_flee, event_data.faction) then return { code = RESULT.FAILED_RULES, reason = REASON.WRONG_ALIGNMENT, community = event_data.faction } end
-    if not ap_ext_util.check_personality(_personality_flee, event_data.faction) then
-        return { code = RESULT.FAILED_RULES, reason = REASON.LOW_PERSONALITY }
-    end
 
     local destination = ap_core_util.find_smart(smart.position, { factions = event_data.faction, level_id = level_id, exclude_id = smart.id, filter = xsmart.is_base })
     local moved, last_reason
@@ -79,12 +75,14 @@ local function _run_flee(event_data)
             exclude_at_smart_id = destination.id,
             allow_preempt = true,
         })
-        moved, last_reason = ap_ext_common.register_squads(fleeing, destination, {
+        local fleers = ap_ext_util.filter_squads_by_personality(fleeing, _personality_flee, "basekill_flee")
+        moved, last_reason = ap_ext_common.register_squads(fleers, destination, {
             rush = cfg.consequence_basekill_flee_rush,
             pre_release_gulag = PRE_RELEASE_GULAG.BASEKILL_FLEE,
             interruptable = false,
         })
         if #fleeing == 0 then code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
+        elseif #fleers == 0 then code, reason = RESULT.FAILED_RULES, REASON.LOW_PERSONALITY
         elseif #moved == 0 then code, reason = RESULT.FAILED_ACTION, (last_reason or REASON.MOVE_FAILED) end
     end
     if code ~= RESULT.SUCCESS then return { code = code, reason = reason } end

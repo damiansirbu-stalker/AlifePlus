@@ -1122,7 +1122,9 @@ Two shapes by cause type.
 
 Radiant: action-only. The cause generator delivered the squad and the destination smart in the payload. The handler routes the squad to the smart, registers the on-arrival action, calls ap_core_record.add_record to write the activity record (HUD marker + news compose), returns SUCCESS. No alignment, no species, no personality, no find - those happened in the cause generator.
 
-Reactive RESPOND. Three phases: RULES (alignment, species, personality, payload validation) -> SCAN (find responder squads, optionally a destination smart) -> ACTION (per responder, route and record). At least one responder routed = SUCCESS. Examples: massacre_investigate, massacre_scavenge, basekill_support, basekill_flee, wounded_hunt, wounded_help, harvest_rob, harvest_haunt, squadkill_revenge, alphakill_targeted.
+Reactive RESPOND runs three phases: RULES (alignment, payload validation) -> SCAN (find responder squads of the right kind, optionally a destination smart)
+-> ACTION (each picked squad rolls its personality, and each passing responder is routed and recorded).
+At least one responder routed = SUCCESS. Examples: massacre_investigate, massacre_scavenge, basekill_support, basekill_flee, wounded_hunt, wounded_help, harvest_rob, harvest_haunt, squadkill_revenge, alphakill_targeted.
 
 Reactive TRANSFORM. Two phases: RULES (payload validation, threshold or cap checks) -> ACTION (mutate state, register, dispatch on the entity in the cause payload). No responder loop. Examples: alpha_promote.
 
@@ -1170,8 +1172,10 @@ Not every consequence uses all three. Human-only consequences skip species. Some
 Where they apply by cause type:
 
 - Radiant: gates run in the cause generator on the ticking squad. Squad is both sensor and responder.
-- Reactive same-faction: gates run in the consequence handler on the event faction (victim, wounded). Responders inherit that faction.
-- Reactive cross-faction: alignment set is passed as the responder filter to find_squads. Species and personality run per-responder inside the find loop.
+- Reactive same-faction: alignment runs in the consequence handler on the event faction (victim, wounded), and responders inherit that faction.
+- Reactive cross-faction: the alignment set is the responder filter of find_squads, and species or hostility runs inside the find loop as `opts.match`, with no dice.
+- Reactive, both: find_squads takes up to the consequence's max squads of the right kind, and each picked squad rolls the personality of its species or faction.
+  `ap_ext_util.filter_squads_by_personality` keeps the passers, and a reaction whose picked squads all fail returns LOW_PERSONALITY.
 
 ### Alignment
 

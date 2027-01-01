@@ -41,17 +41,20 @@ local function _run_hunt(event_data)
         factions = _alignment_mutant, min_distance = ap_core_const.RADIUS_CLOSE_MAX, max_distance = RANGE_SCENT,
         level_id = level_id, max_count = cfg.consequence_alphakill_targeted_max_squads,
         allow_preempt = true,
-        match = ap_ext_util.create_mutant_predicate({ [victim_species] = true }, _personality),
+        match = ap_ext_util.create_mutant_predicate({ [victim_species] = true }),
     })
+    local hunters = ap_ext_util.filter_squads_by_personality(candidates, _personality, "alphakill_targeted")
     local moved = {}
     local code, reason = RESULT.SUCCESS, nil
     if #candidates == 0 then
         code, reason = RESULT.FAILED_SCAN, REASON.NO_SQUAD
+    elseif #hunters == 0 then
+        code, reason = RESULT.FAILED_RULES, REASON.LOW_PERSONALITY
     else
         if is_player_kill then
-            _move_actor_chasers(candidates, moved)
+            _move_actor_chasers(hunters, moved)
         else
-            _move_squad_chasers(candidates, killer_squad.id, moved)
+            _move_squad_chasers(hunters, killer_squad.id, moved)
         end
         if #moved == 0 then code, reason = RESULT.FAILED_ACTION, REASON.MOVE_FAILED end
     end

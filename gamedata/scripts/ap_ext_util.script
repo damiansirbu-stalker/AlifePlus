@@ -145,16 +145,33 @@ function check_personality(traits, community)
     return math_random() < chance
 end
 
---- A find_squads match test: the squad's mutant species is in species_set and passes the personality roll.
---- Shared by the mutant reactive consequences, so the sample is drawn from eligible squads only.
+--- A find_squads match test: the squad's mutant species is in species_set. No dice, so the sample is drawn from squads of the right kind.
 --- @param species_set table Hash set { [species] = true }
---- @param personality table Array of PERSONALITY trait keys
 --- @return function fn(squad) -> boolean
-function create_mutant_predicate(species_set, personality)
+function create_mutant_predicate(species_set)
     return function(squad)
         local species = xcreature.get_mutant_species(squad.id)
-        return species ~= nil and species_set[species] == true and check_personality(personality, species)
+        return species ~= nil and species_set[species] == true
     end
+end
+
+--- Keep the squads a reaction picked that pass their own personality roll: a mutant squad rolls on its species, any other on its faction.
+--- Each picked squad rolls once, so a max of 2 squads means 2 rolls; find_squads draws the squads first and the dice come after.
+--- @cost O(n) picked squads | 1 luabind medium per squad (get_mutant_species)
+--- @param squads table Squads find_squads returned
+--- @param personality table Array of PERSONALITY trait keys
+--- @param label string Consequence name for the trace line
+--- @return table The squads that passed, in pick order
+function filter_squads_by_personality(squads, personality, label)
+    local passed = {}
+    for i = 1, #squads do
+        local squad = squads[i]
+        if check_personality(personality, xcreature.get_mutant_species(squad.id) or squad.player_id) then passed[#passed + 1] = squad end
+    end
+    if #squads > 0 and ap_core_debug.is_enabled() then
+        ap_core_debug.debug("[CONSEQUENCE.PERSONALITY] %s picked=%d passed=%d", label, #squads, #passed)
+    end
+    return passed
 end
 
 --- Roll a tactical-soundness check against random; true when the candidate passes.
