@@ -13,6 +13,8 @@ local TACTICS_WEIGHT_SMART_TARGETED  = 0.20
 local RANK_TTL_S         = 600
 local RANK_SWEEP_S       = 60
 local RANK_INDEX_VETERAN = 4
+-- Real seconds a level's faction occupancy snapshot is reused across candidate smarts (xsmart.get_faction_count).
+local OCCUPANCY_CACHE_SEC = 1
 local INVALID_ENTITY_ID  = xconst.INVALID_ENTITY_ID
 
 local _tier_index = nil
@@ -183,7 +185,7 @@ function is_last_faction_smart(smart)
     local level_id = xlevel.get_level_id(smart)
     if not level_id then return false end
     for se in xsmart.iterate_stationed_squads(smart.id) do
-        if xsmart.get_faction_count(se.player_id, level_id) <= 1 then return true end
+        if xsmart.get_faction_count(se.player_id, level_id, OCCUPANCY_CACHE_SEC) <= 1 then return true end
     end
     return false
 end

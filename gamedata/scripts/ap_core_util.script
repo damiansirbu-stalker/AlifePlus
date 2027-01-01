@@ -9,18 +9,20 @@ local VERDICT = ap_core_const.VERDICT
 local REASON = ap_core_const.REASON
 
 local SERVICE_ROLES = { "trader", "medic", "mechanic" }
+-- Real seconds a service NPC's role answer is reused, so a job swap shows within it (xsmart.get_npc_roles).
+local ROLE_CACHE_SEC = 10
 
 --- Dynamic-walk dispatch tables for the role resolvers (smart.npc_info roster, online-only).
 local _DYN_GET = {
-    trader   = function(s) return xsmart.get_smart_trader(s)   end,
-    medic    = function(s) return xsmart.get_smart_medic(s)    end,
-    mechanic = function(s) return xsmart.get_smart_mechanic(s) end,
+    trader   = function(s) return xsmart.get_smart_trader(s, ROLE_CACHE_SEC)   end,
+    medic    = function(s) return xsmart.get_smart_medic(s, ROLE_CACHE_SEC)    end,
+    mechanic = function(s) return xsmart.get_smart_mechanic(s, ROLE_CACHE_SEC) end,
 }
 
 local _DYN_HAS = {
-    trader   = function(s) return xsmart.has_smart_trader(s)   end,
-    medic    = function(s) return xsmart.has_smart_medic(s)    end,
-    mechanic = function(s) return xsmart.has_smart_mechanic(s) end,
+    trader   = function(s) return xsmart.has_smart_trader(s, ROLE_CACHE_SEC)   end,
+    medic    = function(s) return xsmart.has_smart_medic(s, ROLE_CACHE_SEC)    end,
+    mechanic = function(s) return xsmart.has_smart_mechanic(s, ROLE_CACHE_SEC) end,
 }
 
 local function _format_factions(factions)
