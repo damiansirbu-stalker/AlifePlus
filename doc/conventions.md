@@ -87,7 +87,7 @@ Causes are predicates. Return `{ cause = CAUSE.X, ...payload }` or `nil`.
 
 ### Signature
 
-`function(trace, ...callback_args) -> { cause = CAUSE.X, ...payload } | nil`
+`function(...callback_args) -> { cause = CAUSE.X, ...payload } | nil`
 
 ### Ownership
 
@@ -113,7 +113,7 @@ Each predicate publishes exactly one specific cause. Umbrella cause files (`ap_e
 
 ## Consequence Standard Pattern
 
-Consequence handlers receive trace from consumer. Rate limiting handled by consumer.
+Consequence handlers receive event_data from the consumer. Rate limiting handled by consumer.
 
 ### Signature
 
