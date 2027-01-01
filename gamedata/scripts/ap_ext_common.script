@@ -23,7 +23,7 @@ end
 --- Dispatch chasers via engine actor targeting; used when the target is the player.
 --- @param squads table chasers
 --- @param moved table accumulator of successfully-dispatched chasers
---- @param opts table|nil Forwarded to register_actor_target { check_relation, check_arrival, rush }
+--- @param opts table|nil Forwarded to register_actor_target { check_relation, rush }
 function register_actor_chasers(squads, moved, opts)
     local chase_opts = opts and xtable.clone(opts) or {}
     chase_opts.interruptable = false
@@ -34,11 +34,11 @@ function register_actor_chasers(squads, moved, opts)
 end
 
 --- Dispatch chasers to pursue a target squad via continuous homing (register_squad_target), committed.
---- opts.check_relation disengages when relation flips friendly, opts.check_arrival when the chaser reaches the target.
+--- opts.check_relation disengages when relation flips friendly.
 --- @param squads table chasers
 --- @param target_squad_id number
 --- @param moved table accumulator of successfully-dispatched chasers
---- @param opts table|nil Forwarded to register_squad_target { check_relation, check_arrival, rush }
+--- @param opts table|nil Forwarded to register_squad_target { check_relation, rush }
 function register_squad_chasers(squads, target_squad_id, moved, opts)
     local chase_opts = opts and xtable.clone(opts) or {}
     chase_opts.interruptable = false
