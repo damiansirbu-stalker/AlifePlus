@@ -295,7 +295,7 @@ Coexists:
 - More Aggressive NPC Looting (on by default in EFP) - NPCs keep looting while you stand nearby, and more corpses count as lootable. The loot claim and the inventory bounds apply on top.
 - Warfare A-Life Overhaul (Vintar0 via the ownership flag, erepb via the integration API), current Better A-Life Overhaul - AlifePlus recognizes their squads and leaves their routing to them.
 - GAMMA Ballistics Overhaul, Actor Damage Balancer - both scale the hit power instead of replacing it, so AP's alpha damage modifier survives into final damage.
-- New Levels - AlifePlus knows its Promzona, Grimwood, Town Yuzhniy and Bunker A1 maps, their campfires, traders and danger (needs xlibs 1.10.2).
+- New Levels - AlifePlus knows its Promzona, Grimwood, Town Yuzhniy and Bunker A1 maps, their campfires, traders and danger.
 Everything else coexists, as long as it extends X-Ray and Anomaly and leaves their files in place.
 
 ---
@@ -307,7 +307,7 @@ Requirements:
 - MCM
 
 Update check:
-On the first save load of each game launch, the mod asks GitHub during the loading screen whether a newer release is out. It needs xlibs 1.10.1 or newer.
+On the first save load of each game launch, the mod asks GitHub during the loading screen whether a newer release is out.
 A newer version shows at the foot of its MCM page. Check for updates at launch in the Development tab turns the check off, and Check for update asks right away, whenever you want.
 GitHub sees your IP address and the names of the mods it checks. Each request carries only the mod's name and the word xlibs, with no save data, settings or player name.
 
